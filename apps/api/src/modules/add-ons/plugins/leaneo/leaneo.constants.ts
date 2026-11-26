@@ -5,6 +5,28 @@ export const MAX_MESSAGE_LENGTH = 500;
 export const PROJECT_ROOT = /^.*?\/(?=(?:src|vendor|public|bin|config)\/)/;
 
 export const UNCAUGHT_EXCEPTION_PREFIX = 'Uncaught PHP Exception';
+/** Channels of exceptions raised while handling an HTTP request */
+export const REQUEST_CHANNELS: readonly string[] = ['request', 'app'];
+/** Logged by Leaneo after the exception of a request, with the path of the request in `context.api` */
+export const API_EXCEPTION_MESSAGE = 'API exception';
+/** Longest delay between an exception and the `API exception` line of its request */
+export const API_EXCEPTION_DELAY_MS = 1000;
+/** Exceptions held at most while waiting for their `API exception` line */
+export const MAX_HELD_EXCEPTIONS = 100;
+
+/** Where the cause is, in `context`, of a log without exception; the first text found wins */
+export const DETAIL_PATHS: readonly (readonly string[])[] = [
+  ['error'],
+  ['message'],
+  ['report', 'failure', 'message'],
+  ['event', 'details', 'message'],
+];
+/** A detail made only of numbers (a duration…) says nothing once normalised */
+export const DETAIL_TEXT = /\p{L}/u;
+export const CAUSE_SEPARATOR = ' ← caused by ';
+
+/** Frame separators of a Dart stack trace (`#0      main (package:app/main.dart:12)`), async gaps included */
+export const DART_FRAME_SEPARATOR = /\n|#\d+\s+|<asynchronous suspension>/;
 export const SERVER_ERROR_STATUS = 500;
 
 export const HTTP_STATUS_BY_EXCEPTION: Readonly<Record<string, number>> = {

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { apiMetricRequests } from '../../../files/api-metric-requests';
 import { queryRows } from '../../../files/duckdb-query';
 import { convertWith } from '../../add-ons.testing';
+import { perLine } from '../../convert-lines';
 import { convertSlowApiLine } from './slow-api.converter';
 
 const slowLine = (overrides: Record<string, unknown> = {}, request: Record<string, unknown> = {}) =>
@@ -23,7 +24,7 @@ const slowLine = (overrides: Record<string, unknown> = {}, request: Record<strin
     datetime: '2026-10-27T21:47:51.493638+00:00',
   });
 
-const convert = (lines: string[]) => convertWith(convertSlowApiLine, lines.join('\n'));
+const convert = (lines: string[]) => convertWith(perLine(convertSlowApiLine), lines.join('\n'));
 
 const lineOf = (content: string, index = 0) => JSON.parse(content.trim().split('\n')[index]);
 
@@ -96,7 +97,7 @@ describe('convertSlowApiLine', () => {
   });
 
   it('accepts windows line endings and ends the output with a newline', async () => {
-    const { content, converted } = await convertWith(convertSlowApiLine, `${slowLine()}\r\n${slowLine()}\r\n`);
+    const { content, converted } = await convertWith(perLine(convertSlowApiLine), `${slowLine()}\r\n${slowLine()}\r\n`);
     expect(converted).toBe(2);
     expect(content.endsWith('\n')).toBe(true);
   });

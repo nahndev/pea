@@ -20,12 +20,17 @@ apps/api/src/modules/add-ons/plugins/<id>/
 ## Converter contract
 
 ```ts
-type LineConverter = (line: string) => object | null;
+interface LogConverter {
+  convert(line: string): object[] | null; // records to write, `null` (or a thrown error) to skip the line
+  flush(): object[];                      // records still held at the end
+}
+type LogConverterFactory = () => LogConverter;
 ```
 
-One input line in, one output record out, `null` (or a thrown error) to skip the line. The host
-(`convert-lines.ts`) reads the upload line by line, skips blank lines, writes each record as one NDJSON line and
-counts converted and skipped lines. Uploads are written to a temporary folder by multer and streamed from disk to
+The host (`convert-lines.ts`) creates one converter per upload, reads the upload line by line, skips blank lines,
+writes each record as one NDJSON line, then writes what `flush` returns. `converted` counts written records and
+`skipped` counts skipped lines. A converter may return `[]` to hold a line back and merge it with a later one.
+`perLine(fn)` wraps a one-line-one-record `LineConverter` that keeps no state. Uploads are written to a temporary folder by multer and streamed from disk to
 storage, so a 50 MB log is never held in memory; the temporary files are removed when the request ends.
 
 ## Leaneo
@@ -78,26 +83,37 @@ for the `BUG` schema.
 
 #### Mapping
 
-One line in, one `bug_log` line out.
+One line in, one `bug_log` line out, except the `API exception` line of a request (see below).
 
 | bug_log                     | Source                                                                                         |
 | --------------------------- | ---------------------------------------------------------------------------------------------- |
 | `@timestamp`                | `datetime`, ISO 8601 in UTC (milliseconds)                                                     |
 | `log.level`                 | `level_name`, lower-cased                                                                      |
 | `message`                   | `message`, normalised, 255 characters                                                          |
-| `error.type`                | short class of `context.exception.class`                                                       |
-| `error.message`             | `context.exception.message`, normalised, 500 characters                                        |
-| `error.stack_trace`         | `context.exception.file` then `trace`, one per line, server path dropped (`src/…`, `vendor/…`) |
-| `http.request.method`, `url.path` | `context.api`, or the url of `No route found for "GET https://…"`, ids as `{id}`         |
-| `http.response.status_code` | HTTP exceptions by class (`NotFoundHttpException` 404, `TooManyRequestsHttpException` 429…), other uncaught exceptions 500, else an exception `code` between 400 and 599 |
+| `error.type`                | short class of `context.exception.class`, else `context.event.details.errorType` (mobile)      |
+| `error.message`             | `context.exception.message` then `← caused by <class>: <message>` for each `previous` exception; without exception the first text of `context.error`, `context.message`, `context.report.failure.message`, `context.event.details.message`. Normalised, 500 characters |
+| `error.stack_trace`         | `context.exception.file` then `trace`, or `file:line` of a `context` logged as a backtrace, server path dropped (`src/…`, `vendor/…`); else the frames of `context.event.details.stackTrace` (Dart) |
+| `http.request.method`, `url.path` | `context.api`, the path of the request's `API exception` line, `context.event.details.path`/`method` (mobile), or the url of `No route found for "GET https://…"`; ids as `{id}` |
+| `http.response.status_code` | HTTP exceptions by class (`NotFoundHttpException` 404, `TooManyRequestsHttpException` 429…), other uncaught exceptions 500, else an exception `code` or `details.statusCode` between 400 and 599 |
 
 `service.name` and `trace.id` are not written: the Leaneo log has neither.
 
+#### `API exception` lines
+
+Leaneo logs a request error twice: the exception (channel `request` or `app`), then `API exception` with only the
+request path in `context.api`, a few milliseconds later. The converter holds an exception without path until the next
+`API exception` line, at most 1 s (`API_EXCEPTION_DELAY_MS`): that line gives the exception its `url.path` and is not
+written. So the error keeps its type, location and status and gets its endpoint, and a request is counted once.
+An exception no `API exception` line follows is written as is; an `API exception` line no exception precedes is
+written as `message` `API exception` with its path. Exceptions of concurrent requests may swap paths.
+
+#### Personal data
+
 Normalising drops `[…]` prefixes and replaces emails (`{email}`), uuids and long hex ids (`{id}`), IPv4 (`{ip}`) and
 numbers of 3+ digits or with decimals (`{n}`), so one error keeps one type and no personal data is copied.
-Nothing else of `context` is carried over (form fields, user, IP, mobile diagnostics).
-Lines that are blank, not valid JSON, or have neither an exception class nor a message are skipped and counted.
-`channel` is dropped: nothing reads it.
+A detail with no letter (a duration…) is not written. Nothing else of `context` is carried over (form fields, user,
+IP, device, tenant slug). Lines that are blank, not valid JSON, or have neither an exception class nor a message are
+skipped and counted. `channel` is dropped once the lines are paired.
 
 ### `frontend-performance`
 

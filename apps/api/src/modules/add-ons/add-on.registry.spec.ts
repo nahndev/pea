@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { AnalysisSchema, ErrorCode } from '@tomato/constants';
 import { AddOnRegistry } from './add-on.registry';
 import type { AddOnPlugin } from './add-ons.types';
+import { perLine } from './convert-lines';
 
 const plugin = (id: string, overrides: Partial<AddOnPlugin> = {}): AddOnPlugin => ({
   manifest: {
@@ -11,7 +12,7 @@ const plugin = (id: string, overrides: Partial<AddOnPlugin> = {}): AddOnPlugin =
     description: '',
     converters: [{ id: 'api', schemas: [AnalysisSchema.API], input: 'a.log', hint: '' }],
   },
-  converters: { api: () => ({}) },
+  converters: { api: perLine(() => ({})) },
   ...overrides,
 });
 
@@ -27,7 +28,7 @@ describe('AddOnRegistry', () => {
   });
 
   it('returns the converter of an add-on for a schema', () => {
-    const converter = () => ({ ok: true });
+    const converter = perLine(() => ({ ok: true }));
     registry.register(plugin('acme', { converters: { api: converter } }));
 
     expect(registry.converterFor('acme', AnalysisSchema.API)).toBe(converter);

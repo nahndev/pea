@@ -4,17 +4,27 @@ import { join } from 'node:path';
 import { bugLogEvents } from '../../../files/bug-log-events';
 import { queryRows } from '../../../files/duckdb-query';
 import { convertWith } from '../../add-ons.testing';
-import { convertExceptionLine } from './exceptions.converter';
+import { createExceptionConverter } from './exceptions.converter';
 
 const DATETIME = '2026-11-02T20:17:09.844689+00:00';
+const LATER = '2026-11-02T20:17:11.000000+00:00';
 
 const entry = (message: string, context: Record<string, unknown> = {}, overrides: Record<string, unknown> = {}) =>
   JSON.stringify({ message, context, level: 400, level_name: 'ERROR', channel: 'request', datetime: DATETIME, extra: {}, ...overrides });
 
-const uncaught = (className: string, message: string, file: string, trace: string[] = [], code = 0) =>
-  entry(`Uncaught PHP Exception ${className}: "${message}" at ${file}`, { exception: { class: className, message, code, file, trace } });
+const uncaught = (className: string, message: string, file: string, trace: string[] = [], code = 0, overrides: Record<string, unknown> = {}) =>
+  entry(`Uncaught PHP Exception ${className}: "${message}" at ${file}`, { exception: { class: className, message, code, file, trace } }, overrides);
 
-const convert = (lines: string[]) => convertWith(convertExceptionLine, lines.join('\n'));
+const apiException = (api: string, overrides: Record<string, unknown> = {}) =>
+  entry('API exception', { api, IP: ['172.68.229.98'], email: null, slug: null }, { level_name: 'CRITICAL', channel: 'app', ...overrides });
+
+const mobile = (step: string, details: Record<string, unknown>) =>
+  entry(`[startup-1793594602872][anonymous] ${step}`, {
+    event: { step, level: 'error', username: 'someone@example.com', details },
+    batch: { username: 'someone@example.com', device: { platform: 'ios' }, clientIp: '172.69.166.112' },
+  }, { channel: 'mobile_diagnostic' });
+
+const convert = (lines: string[]) => convertWith(createExceptionConverter, lines.join('\n'));
 
 const lineOf = (content: string, index = 0) => JSON.parse(content.trim().split('\n')[index]);
 
@@ -52,7 +62,7 @@ describe('convertExceptionLine', () => {
           'No route found for "GET https://www.leaneo.com/api/system/fileView/12"',
           '/srv/websites/leaneo/vendor/symfony/http-kernel/EventListener/RouterListener.php:127',
         ),
-        entry('API exception', { api: '/api/v2/conversation?processId=87633', IP: ['172.68.229.98'], email: null }, { level_name: 'CRITICAL' }),
+        apiException('/api/v2/conversation?processId=87633'),
       ]);
 
     expect(lineOf(content, 0)).toMatchObject({
@@ -111,6 +121,124 @@ describe('convertExceptionLine', () => {
       expect(content).not.toContain(leak);
   });
 
+  it('gives the path of the API exception line of a request to its exception, without writing that line', async () => {
+    const notFound = uncaught('Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException', 'Not Found', '/srv/websites/leaneo/src/A.php:1');
+    const captcha = uncaught('Exception', 'Missing captcha', '/srv/websites/leaneo/src/B.php:2', [], 0, { level_name: 'CRITICAL' });
+    const login = entry('Identifiant ou mot de passe incorrect.', {
+      exception: { class: 'App\\Models\\Exception\\Auth\\ValidationException', message: 'Identifiant ou mot de passe incorrect.', code: 1030, file: '/srv/websites/leaneo/src/C.php:3' },
+    }, { channel: 'app' });
+    const failedMessage = uncaught('Exception', 'Handler failed', '/srv/websites/leaneo/src/D.php:4', [], 0, { channel: 'messenger' });
+    const { content, converted, skipped } = await convert([
+      notFound,
+      captcha,
+      apiException('/.env'),
+      apiException('/contact-email-sent'),
+      login,
+      failedMessage,
+      apiException('/iam/basic'),
+      apiException('/favicon.ico'),
+    ]);
+
+    expect({ converted, skipped }).toEqual({ converted: 5, skipped: 0 });
+    expect([0, 1, 2, 3, 4].map((index) => lineOf(content, index))).toEqual([
+      expect.objectContaining({ 'error.type': 'NotFoundHttpException', 'log.level': 'error', 'url.path': '/.env', 'http.response.status_code': 404 }),
+      expect.objectContaining({ 'error.type': 'Exception', 'log.level': 'critical', 'url.path': '/contact-email-sent', 'http.response.status_code': 500 }),
+      expect.objectContaining({ 'error.message': 'Handler failed' }),
+      expect.objectContaining({ 'error.type': 'ValidationException', 'url.path': '/iam/basic' }),
+      expect.objectContaining({ message: 'API exception', 'url.path': '/favicon.ico' }),
+    ]);
+    expect(lineOf(content, 2)).not.toHaveProperty('url.path');
+  });
+
+  it('writes an uncaught exception without path once no API exception line follows it in time, or at the end', async () => {
+    const held = (message: string) => uncaught('Exception', message, '/srv/websites/leaneo/src/A.php:1');
+    const { content } = await convert([held('first'), apiException('/late', { datetime: LATER }), held('last')]);
+
+    expect([0, 1, 2].map((index) => lineOf(content, index))).toEqual([
+      expect.not.objectContaining({ 'url.path': expect.anything() }),
+      expect.objectContaining({ message: 'API exception', 'url.path': '/late' }),
+      expect.objectContaining({ 'error.message': 'last' }),
+    ]);
+    expect(lineOf(content, 0)['error.message']).toBe('first');
+  });
+
+  it('adds the previous exceptions to the message', async () => {
+    const { content } = await convert([
+      entry('Uncaught PHP Exception Doctrine\\DBAL\\Exception\\DeadlockException: "An exception occurred" at A.php', {
+        exception: {
+          class: 'Doctrine\\DBAL\\Exception\\DeadlockException',
+          message: 'An exception occurred',
+          file: '/srv/websites/leaneo/src/A.php:1',
+          previous: { class: 'Doctrine\\DBAL\\Driver\\PDO\\Exception', message: 'SQLSTATE[40001]: Deadlock found', previous: { class: 'PDOException', message: 'Deadlock' } },
+        },
+      }),
+    ]);
+
+    expect(lineOf(content)['error.message']).toBe('An exception occurred ← caused by Exception: SQLSTATE : Deadlock found ← caused by PDOException: Deadlock');
+  });
+
+  it('reads the cause of a log without exception from its context', async () => {
+    const { content } = await convert([
+      entry('PDF Generate Api Convert', { message: 'Error message: Idle timeout reached for "http://localhost:8091/convert/".' }),
+      entry('PDF Api Convert Duration', { message: '3.0016250610351562' }),
+      entry('Message failed permanently after retries', { message_class: 'App\\Message\\ProcessMessage', error: 'Redelivered message from AMQP detected' }),
+      entry('Import job finished', { jobId: 70, report: { status: 'failed', failure: { type: 'other', message: 'Aucune ligne importée' } } }),
+    ]);
+
+    expect([0, 1, 2, 3].map((index) => lineOf(content, index)['error.message'])).toEqual([
+      'Error message: Idle timeout reached for "http://localhost:{n}/convert/".',
+      undefined,
+      'Redelivered message from AMQP detected',
+      'Aucune ligne importée',
+    ]);
+  });
+
+  it('reads the error, endpoint and Dart stack trace of a mobile diagnostic', async () => {
+    const { content } = await convert([
+      mobile('main:uncaught', {
+        errorType: 'PlatformException',
+        message: 'PlatformException(no_active_sessions, Session is not active., null, null)',
+        stackTrace: '#0      _extractReplyValueOrThrow (package:nfc_manager/src/pigeon.g.dart:23)#1      HostApiPigeon.tagSessionInvalidate (package:nfc_manager/src/pigeon.g.dart:1674)<asynchronous suspension>\n#2      main (package:app/main.dart:12)',
+      }),
+      mobile('validate_failed', { errorType: 'DioException', message: 'status 401', path: '/iam/basic?x=1', statusCode: 401 }),
+      mobile('forced_logout_401', { path: '/api/mc/etat_manoeuvre_modele/get/16', method: 'put' }),
+    ]);
+
+    expect([0, 1, 2].map((index) => lineOf(content, index))).toEqual([
+      {
+        '@timestamp': '2026-11-02T20:17:09.844Z',
+        'log.level': 'error',
+        message: 'main:uncaught',
+        'error.type': 'PlatformException',
+        'error.message': 'PlatformException(no_active_sessions, Session is not active., null, null)',
+        'error.stack_trace': [
+          '_extractReplyValueOrThrow (package:nfc_manager/src/pigeon.g.dart:23)',
+          'HostApiPigeon.tagSessionInvalidate (package:nfc_manager/src/pigeon.g.dart:1674)',
+          'main (package:app/main.dart:12)',
+        ].join('\n'),
+      },
+      expect.objectContaining({ 'error.type': 'DioException', 'url.path': '/iam/basic', 'http.response.status_code': 401 }),
+      expect.objectContaining({ message: 'forced_logout_{n}', 'http.request.method': 'PUT', 'url.path': '/api/mc/etat_manoeuvre_modele/get/{id}' }),
+    ]);
+    expect(content).not.toContain('someone@example.com');
+  });
+
+  it('reads a stack trace logged as the context', async () => {
+    const { content } = await convert([
+      entry('[android_sms|0672958855]  Error sending SMS via : Device SMS sending failed.', [
+        { file: '/srv/websites/leaneo/src/Services/MMS/Provider/AndroidSMSProvider.php', line: 68, function: 'assertResponse' },
+        { file: '/srv/websites/leaneo/src/Services/MMS/SMSService.php', line: 97, function: 'sendByMainFlow' },
+        { function: 'closure' },
+      ] as unknown as Record<string, unknown>),
+    ]);
+
+    expect(lineOf(content)).toMatchObject({
+      message: 'Error sending SMS via : Device SMS sending failed.',
+      'error.stack_trace': 'src/Services/MMS/Provider/AndroidSMSProvider.php:68\nsrc/Services/MMS/SMSService.php:97',
+    });
+    expect(content).not.toContain('0672958855');
+  });
+
   it('skips blank, malformed and untyped lines and counts them', async () => {
     const { content, converted, skipped } = await convert([entry('API exception'), '', 'not json', '42', JSON.stringify({ context: {} }), entry('  '), entry('[only an id]')]);
     expect({ converted, skipped }).toEqual({ converted: 1, skipped: 5 });
@@ -118,7 +246,7 @@ describe('convertExceptionLine', () => {
   });
 
   it('accepts windows line endings and ends the output with a newline', async () => {
-    const { content, converted } = await convertWith(convertExceptionLine, `${entry('a')}\r\n${entry('b')}\r\n`);
+    const { content, converted } = await convertWith(createExceptionConverter, `${entry('a')}\r\n${entry('b')}\r\n`);
     expect(converted).toBe(2);
     expect(content.endsWith('\n')).toBe(true);
   });
@@ -135,7 +263,8 @@ describe('convertExceptionLine', () => {
     it('reads the converted file as bug_log events', async () => {
       const { content } = await convert([
           uncaught('Doctrine\\DBAL\\Exception\\DeadlockException', 'Deadlock', '/srv/websites/leaneo/src/Repository/A.php:9'),
-          entry('API exception', { api: '/favicon.ico' }, { level_name: 'CRITICAL' }),
+          apiException('/favicon.ico'),
+          apiException('/.env'),
         ]);
       const path = join(dir, 'bug_log.log');
       await writeFile(path, content);
@@ -143,8 +272,8 @@ describe('convertExceptionLine', () => {
       const events = await queryRows(`SELECT error_group, is_critical, endpoint, status FROM ${bugLogEvents(path)} ORDER BY error_group`);
 
       expect(events).toEqual([
-        { error_group: 'API exception', is_critical: true, endpoint: '/favicon.ico', status: null },
-        { error_group: 'DeadlockException at src/Repository/A.php:9', is_critical: false, endpoint: null, status: 500 },
+        { error_group: 'API exception', is_critical: true, endpoint: '/.env', status: null },
+        { error_group: 'DeadlockException at src/Repository/A.php:9', is_critical: false, endpoint: '/favicon.ico', status: 500 },
       ]);
     });
   });

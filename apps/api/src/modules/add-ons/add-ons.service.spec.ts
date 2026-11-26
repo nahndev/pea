@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import type { StorageService, StoredFile } from '../files/storage.service';
 import type { AddOnRegistry } from './add-on.registry';
 import { AddOnsService } from './add-ons.service';
+import { perLine } from './convert-lines';
 
 const UPLOAD = { originalname: 'raw.log' } as Express.Multer.File;
 const STORED: StoredFile = { file: 'raw.log', path: 'p-1' };
@@ -18,7 +19,7 @@ describe('AddOnsService', () => {
 
   beforeEach(() => {
     written = '';
-    registry = { list: jest.fn(), converterFor: jest.fn().mockReturnValue((line: string) => (line === 'bad' ? null : { line })) };
+    registry = { list: jest.fn(), converterFor: jest.fn().mockReturnValue(perLine((line) => (line === 'bad' ? null : { line }))) };
     storageService = {
       open: jest.fn(),
       saveStream: jest.fn(async (_file: string, source: Readable) => {

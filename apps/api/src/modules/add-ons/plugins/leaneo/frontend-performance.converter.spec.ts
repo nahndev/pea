@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { queryRows } from '../../../files/duckdb-query';
 import { frontendPageLoads } from '../../../files/frontend-page-loads';
 import { convertWith } from '../../add-ons.testing';
+import { perLine } from '../../convert-lines';
 import { convertFrontendPerformanceLine } from './frontend-performance.converter';
 
 const performanceLine = (metric: Record<string, unknown> = {}, entry: Record<string, unknown> = {}) =>
@@ -37,7 +38,7 @@ const performanceLine = (metric: Record<string, unknown> = {}, entry: Record<str
     ...entry,
   });
 
-const convert = (lines: string[]) => convertWith(convertFrontendPerformanceLine, lines.join('\n'));
+const convert = (lines: string[]) => convertWith(perLine(convertFrontendPerformanceLine), lines.join('\n'));
 
 describe('convertFrontendPerformanceLine', () => {
   it('converts a page load to a flat frontend_metric line without ids nor urls', async () => {
