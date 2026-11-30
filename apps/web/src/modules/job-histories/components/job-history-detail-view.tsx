@@ -149,7 +149,7 @@ export function JobHistoryDetailView({ jobHistoryId }: JobHistoryDetailViewProps
         <PageHeader title={data.job.name} description={`Run of ${formatDateTime(data.startedAt)}`}>
           <Breadcrumbs
             entries={[
-              { label: 'Job history', href: '/job-histories' },
+              { label: 'Jobs', href: '/jobs' },
               { label: data.job.name, href: `/jobs/${data.job.id}` },
               { label: formatDateTime(data.startedAt) },
             ]}

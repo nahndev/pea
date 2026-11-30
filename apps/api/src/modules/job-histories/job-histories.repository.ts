@@ -29,7 +29,8 @@ export class JobHistoriesRepository {
     return this.prismaService.jobHistory.findUnique({ where: { id }, include: JOB_HISTORY_INCLUDE });
   }
 
-  async findPage(where: JobHistoryFilter, limit: number, offset: number): Promise<{ items: JobHistoryListRecord[]; total: number }> {
+  async findPage({ jobId, status, from, to }: JobHistoryFilter, limit: number, offset: number): Promise<{ items: JobHistoryListRecord[]; total: number }> {
+    const where: Prisma.JobHistoryWhereInput = { jobId, status, startedAt: from || to ? { gte: from, lt: to } : undefined };
     const [items, total] = await this.prismaService.$transaction([
       this.prismaService.jobHistory.findMany({
         where,

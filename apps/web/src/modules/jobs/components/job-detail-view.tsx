@@ -1,10 +1,11 @@
 'use client';
 
 import { Skeleton } from '@tomato/ui';
-import { type JobHistoryListParams, JobHistories, RunJobButton } from '@/modules/job-histories';
+import { type JobHistoryListParams, JobHistories, RunJobButton, jobHistorySearchParams } from '@/modules/job-histories';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { PageHeader } from '@/shared/components/page-header';
+import { buildHref } from '@/shared/lib/pagination';
 import { useJob } from '../hooks/use-jobs';
 import { JobDeleteSection } from './job-delete-section';
 import { JobForm } from './job-form';
@@ -31,7 +32,7 @@ export function JobDetailView({ jobId, historyParams }: JobDetailViewProps) {
       <JobForm key={data.updatedAt} job={data} />
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-medium">Runs</h2>
-        <JobHistories params={historyParams} pathname={`/jobs/${jobId}`} jobId={jobId} />
+        <JobHistories params={historyParams} hrefOf={(next) => buildHref(`/jobs/${jobId}`, jobHistorySearchParams(next))} jobId={jobId} />
       </section>
       <JobDeleteSection job={data} />
     </div>

@@ -18,8 +18,9 @@ export class JobHistoriesService {
     private readonly jobRunnerService: JobRunnerService,
   ) {}
 
-  async findPage({ jobId, status, limit, offset }: ListJobHistoriesQueryDto): Promise<Paginated<JobHistorySummary>> {
-    const { items, total } = await this.jobHistoriesRepository.findPage({ jobId, status }, limit, offset);
+  async findPage({ jobId, status, from, to, limit, offset }: ListJobHistoriesQueryDto): Promise<Paginated<JobHistorySummary>> {
+    const filter = { jobId, status, from: from ? new Date(from) : undefined, to: to ? new Date(to) : undefined };
+    const { items, total } = await this.jobHistoriesRepository.findPage(filter, limit, offset);
     return { items: items.map((history) => this.toSummary(history)), total };
   }
 

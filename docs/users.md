@@ -18,7 +18,7 @@ what the user can do.
 | `manager:database`   | Databases menu                                                                      |
 | `manager:user`       | Users and Groups menus                                                              |
 | `manager:log-source` | Log sources menu                                                                    |
-| `manager:job`        | Jobs and Job history menus, Run now (also lists log sources and repos)              |
+| `manager:job`        | Jobs menu with job runs, Run now (also lists log sources and repos)                 |
 
 A new permission is added to `Permission`, to `PERMISSION_SECTIONS` (web, `groups.constants.ts`) for its switch,
 and to the routes that need it. The seed grants it to `Administrators`.

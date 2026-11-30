@@ -21,6 +21,10 @@ export interface CreateJobHistoryData {
 export interface JobHistoryFilter {
   jobId?: string;
   status?: JobHistoryStatus;
+  /** Inclusive */
+  from?: Date;
+  /** Exclusive */
+  to?: Date;
 }
 
 /** What a run writes while it goes */

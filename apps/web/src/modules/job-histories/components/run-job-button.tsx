@@ -7,6 +7,7 @@ import { ErrorState } from '@/shared/components/error-state';
 import { getApiError } from '@/shared/lib/api-client';
 import { getErrorMessage } from '@/shared/lib/error-messages';
 import { useStartJobHistory } from '../hooks/use-job-histories';
+import { jobHistoryHref } from '../job-history-href';
 
 interface RunJobButtonProps {
   jobId: string;
@@ -17,7 +18,7 @@ interface RunJobButtonProps {
 export function RunJobButton({ jobId, isCompact = false }: RunJobButtonProps) {
   const router = useRouter();
   const { mutate, isPending, error } = useStartJobHistory(jobId);
-  const run = () => mutate(undefined, { onSuccess: ({ id }) => router.push(`/job-histories/${id}`) });
+  const run = () => mutate(undefined, { onSuccess: ({ id }) => router.push(jobHistoryHref(id)) });
 
   if (isCompact)
     return (

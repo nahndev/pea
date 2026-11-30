@@ -9,28 +9,33 @@ import { PaginationBar } from '@/shared/components/pagination-bar';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { formatDateTime } from '@/shared/lib/format';
-import { buildHref } from '@/shared/lib/pagination';
 import { useJobHistories } from '../hooks/use-job-histories';
 import { JOB_HISTORY_STATUS_STYLE, JOB_TRIGGER_LABEL } from '../job-histories.constants';
 import { formatRunDuration } from '../job-histories.format';
 import type { JobHistoryListParams } from '../job-histories.schemas';
+import { jobHistoryHref } from '../job-history-href';
 
 interface JobHistoriesProps {
   params: JobHistoryListParams;
-  /** Page of the list, for the pagination links */
-  pathname: string;
+  /** Link of the list with other params, e.g. another page */
+  hrefOf: (params: JobHistoryListParams) => string;
   /** Runs of one job only; hides the job column */
   jobId?: string;
 }
 
-export function JobHistories({ params, pathname, jobId }: JobHistoriesProps) {
-  const { data, error, isPending } = useJobHistories(params, jobId);
+export function JobHistories({ params, hrefOf, jobId }: JobHistoriesProps) {
+  const { data, error, isPending } = useJobHistories(jobId ? { ...params, jobId } : params);
+  const hasFilters = Boolean((!jobId && params.jobId) || params.status || params.from || params.to);
 
   return (
     <section className="flex flex-col gap-4">
       {isPending ? <TableSkeleton /> : null}
       {error ? <ErrorState error={error} /> : null}
-      {data?.items.length === 0 ? <EmptyState title="No run yet">Runs appear here once the schedule fires or you run a job now.</EmptyState> : null}
+      {data?.items.length === 0 ? (
+        <EmptyState title={hasFilters ? 'No run matches these filters' : 'No run yet'}>
+          {hasFilters ? 'Clear a filter to see more.' : 'Runs appear here once the schedule fires or you run a job now.'}
+        </EmptyState>
+      ) : null}
       {data && data.items.length > 0 ? (
         <>
           <div className="rounded-lg border bg-card shadow-card">
@@ -47,9 +52,9 @@ export function JobHistories({ params, pathname, jobId }: JobHistoriesProps) {
               </TableHeader>
               <TableBody>
                 {data.items.map(({ id, job, trigger, status, taskCount, failedTaskCount, startedAt, finishedAt }) => (
-                  <LinkTableRow key={id} href={`/job-histories/${id}`}>
+                  <LinkTableRow key={id} href={jobHistoryHref(id)}>
                     <TableCell className="font-medium">
-                      <Link href={`/job-histories/${id}`} className="hover:underline focus-ring rounded-sm">
+                      <Link href={jobHistoryHref(id)} className="hover:underline focus-ring rounded-sm">
                         {formatDateTime(startedAt)}
                       </Link>
                     </TableCell>
@@ -77,7 +82,7 @@ export function JobHistories({ params, pathname, jobId }: JobHistoriesProps) {
           <PaginationBar
             page={params.page}
             total={data.total}
-            buildHref={(target) => buildHref(pathname, { page: target > 1 ? target : undefined, status: params.status })}
+            buildHref={(target) => hrefOf({ ...params, page: target })}
           />
         </>
       ) : null}

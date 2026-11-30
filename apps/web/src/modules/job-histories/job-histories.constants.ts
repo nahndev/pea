@@ -25,3 +25,6 @@ export const JOB_LOG_LEVEL_CLASS: Record<JobLogLevel, string> = {
 };
 
 export const JOB_HISTORY_POLL_INTERVAL_MS = 2000;
+
+/** Select value for "no filter" */
+export const ALL_FILTER = 'all';

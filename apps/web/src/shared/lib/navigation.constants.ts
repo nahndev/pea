@@ -7,7 +7,6 @@ import {
   FileTextIcon,
   FolderIcon,
   GitBranchIcon,
-  HistoryIcon,
   ListChecksIcon,
   type LucideIcon,
   UserIcon,
@@ -48,10 +47,7 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     title: 'Automation',
-    items: [
-      { href: '/jobs', label: 'Jobs', icon: ClockIcon, permission: Permission.MANAGER_JOB },
-      { href: '/job-histories', label: 'Job history', icon: HistoryIcon, permission: Permission.MANAGER_JOB },
-    ],
+    items: [{ href: '/jobs', label: 'Jobs', icon: ClockIcon, permission: Permission.MANAGER_JOB }],
   },
   {
     title: 'Access',

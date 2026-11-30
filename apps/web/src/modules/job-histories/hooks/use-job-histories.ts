@@ -6,10 +6,10 @@ import { jobHistoriesService } from '../services/job-histories.service';
 
 const isRunning = ({ status }: { status: JobHistoryStatus }) => status === JobHistoryStatus.RUNNING;
 
-export const useJobHistories = (params: JobHistoryListParams, jobId?: string) =>
+export const useJobHistories = (params: JobHistoryListParams) =>
   useQuery({
-    queryKey: ['job-histories', 'list', { ...params, jobId }],
-    queryFn: () => jobHistoriesService.list(params, jobId),
+    queryKey: ['job-histories', 'list', params],
+    queryFn: () => jobHistoriesService.list(params),
     refetchInterval: ({ state }) => (state.data?.items.some(isRunning) ? JOB_HISTORY_POLL_INTERVAL_MS : false),
   });
 

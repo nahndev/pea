@@ -87,6 +87,18 @@ describe('JobHistoriesService', () => {
     expect(jobHistoriesRepository.create).not.toHaveBeenCalled();
   });
 
+  it('filters on the start time range', async () => {
+    jobHistoriesRepository.findPage.mockResolvedValue({ items: [], total: 0 });
+
+    await jobHistoriesService.findPage({ jobId: job.id, from: '2026-11-29T17:00:00.000Z', to: '2026-11-30T17:00:00.000Z', limit: 20, offset: 0 });
+
+    expect(jobHistoriesRepository.findPage).toHaveBeenCalledWith(
+      { jobId: job.id, status: undefined, from: new Date('2026-11-29T17:00:00.000Z'), to: new Date('2026-11-30T17:00:00.000Z') },
+      20,
+      0,
+    );
+  });
+
   it('counts the failed tasks', async () => {
     const details = [{ status: JobTaskStatus.FAILED }, { status: JobTaskStatus.COMPLETED }];
     jobHistoriesRepository.findById.mockResolvedValue(record({ status: JobHistoryStatus.PARTIAL, details, finishedAt: at }));

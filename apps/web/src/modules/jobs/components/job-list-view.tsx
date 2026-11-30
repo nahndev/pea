@@ -19,11 +19,13 @@ import type { JobListParams } from '../jobs.schemas';
 
 interface JobListViewProps {
   params: JobListParams;
+  /** Other params of the page, kept in the sort links */
+  extraParams?: Record<string, string | number | undefined>;
 }
 
-export function JobListView({ params }: JobListViewProps) {
+export function JobListView({ params, extraParams }: JobListViewProps) {
   const { data, error, isPending } = useJobs(params);
-  const sortHref = (next: string | undefined) => buildHref('/jobs', { ordering: next });
+  const sortHref = (next: string | undefined) => buildHref('/jobs', { ...extraParams, ordering: next });
 
   return (
     <section className="flex flex-col gap-4">
