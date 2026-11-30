@@ -1,9 +1,3 @@
-import { AnalysisSchema } from '@tomato/constants';
-
-export type JobAnalysisSchema = Exclude<AnalysisSchema, typeof AnalysisSchema.DATABASE>;
-
-export const JOB_ANALYSIS_SCHEMAS: [JobAnalysisSchema, ...JobAnalysisSchema[]] = [AnalysisSchema.API, AnalysisSchema.QUERY, AnalysisSchema.BUG, AnalysisSchema.FRONTEND];
-
 /** 5 or 6 fields; the API checks the values */
 export const CRON_EXPRESSION_PATTERN = /^\S+(\s+\S+){4,5}$/;
 

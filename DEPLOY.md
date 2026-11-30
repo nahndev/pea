@@ -40,7 +40,6 @@ When the `api` container starts, it applies pending database migrations (`prisma
 
    ```bash
    POSTGRES_PASSWORD=<letters, digits, - _ . ~ only>
-   DATABASE_CONNECTION_KEY=<output of: openssl rand -base64 32>
    ADMIN_PASSWORD=<password of the first user, admin>
    ```
 
@@ -71,7 +70,6 @@ Every value lives in `deploy.env`. A change takes effect after `up -d` again.
 | Variable                  | Default     | Description                                                                                                                                                                                  |
 | ------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POSTGRES_PASSWORD`       | required    | Password of Pea's PostgreSQL. It is put into the database URL, so use only URL-safe characters.                                                                                              |
-| `DATABASE_CONNECTION_KEY` | required    | Encrypts the database connections saved in **Databases**. At least 32 characters. **Never change it after the first use**: saved connections can no longer be decrypted.                      |
 | `ADMIN_PASSWORD`          | empty       | Used only by `pnpm seed` to create `admin`.                                                                                                                                                   |
 | `TZ`                      | `UTC`       | Time zone of the API. Job schedules (`0 1 * * *` = 01:00 in this zone) and `{date}` / `{time}` in log file names use it. Example: `Asia/Ho_Chi_Minh`.                                         |
 | `LOG_DIR`                 | `./storage` | Host folder with the logs that jobs read, mounted read-only at `/storage` in `api`. Relative paths start from the repository folder.                                                       |

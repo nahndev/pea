@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { AnalysisSchema } from '@tomato/constants';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { queryRows } from '../../../files/duckdb-query';
@@ -11,7 +10,6 @@ import type { RuleHandler, RuleIssue } from '../rule-handler.types';
 @Injectable()
 export class LatencyHandler implements RuleHandler {
   async handle(rule: Rule, context: AnalysisContext): Promise<RuleIssue[]> {
-    if (context.schema === AnalysisSchema.DATABASE) return [];
     const stat = LATENCY_STAT_BY_RULE_TYPE.get(rule.type);
     const { thresholdMs } = rule.config as RuleConfig;
     if (!stat || typeof thresholdMs !== 'number') return [];

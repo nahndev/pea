@@ -10,12 +10,11 @@ what the user can do.
 | Permission           | Grants                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------- |
 | `repo:view`          | Repos, analyses, issues, metric results and trends                                  |
-| `repo:analysis`      | Create repos, run and re-run analyses, change issue status; list databases, add-ons |
+| `repo:analysis`      | Create repos, run and re-run analyses, change issue status; list add-ons            |
 | `repo:delete`        | Delete repos                                                                        |
 | `manager:rule`       | Rules menu                                                                          |
 | `manager:condition`  | Conditions menu (also lists metrics)                                                |
 | `manager:metric`     | Metrics and Chart menus                                                             |
-| `manager:database`   | Databases menu                                                                      |
 | `manager:user`       | Users and Groups menus                                                              |
 | `manager:log-source` | Log sources menu                                                                    |
 | `manager:job`        | Jobs menu with job runs, Run now (also lists log sources and repos)                 |
@@ -66,7 +65,7 @@ next request.
 - Each section has a `layout.tsx` with `RequirePermission` and `<ForbiddenState />` as fallback, so opening a URL
   without the permission shows "No access". `repos/new` and `analyses/new` need `repo:analysis`.
 - Header menus, create / new analysis / re-analyse (`repo:analysis`), delete repo (`repo:delete`) and the issue
-  status select (a badge without `repo:analysis`) are gated. Links to rules, metrics and databases from repo pages
+  status select (a badge without `repo:analysis`) are gated. Links to rules and metrics from repo pages
   are plain text without the matching `manager:*` permission.
 
 ## First user

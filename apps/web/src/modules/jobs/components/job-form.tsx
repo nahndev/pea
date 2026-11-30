@@ -9,7 +9,7 @@ import { useState, type FormEvent } from 'react';
 import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
 import { useCreateJob, useUpdateJob } from '../hooks/use-jobs';
-import { DEFAULT_CRON_EXPRESSION, DEFAULT_TASK_TITLE, JOB_FIELD_ERRORS, type JobAnalysisSchema } from '../jobs.constants';
+import { DEFAULT_CRON_EXPRESSION, DEFAULT_TASK_TITLE, JOB_FIELD_ERRORS } from '../jobs.constants';
 import { jobSchema } from '../jobs.schemas';
 import { JobTaskFields, type TaskDraft } from './job-task-fields';
 
@@ -26,7 +26,7 @@ const toDrafts = (job?: JobView): TaskDraft[] =>
         name,
         logSourceId: logSource.id,
         repoId: repo.id,
-        schema: schema as JobAnalysisSchema,
+        schema: schema as AnalysisSchema,
         addOn: addOn ?? undefined,
         title,
       }))

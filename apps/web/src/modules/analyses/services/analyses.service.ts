@@ -24,16 +24,14 @@ export const analysesService = {
     body.set('repo', input.repo);
     body.set('schema', input.schema);
     body.set('title', input.title);
-    if (input.schema === AnalysisSchema.DATABASE) {
-      body.set('databaseId', input.databaseId);
-    } else if (input.schema === AnalysisSchema.BUG) {
+    if (input.schema === AnalysisSchema.BUG) {
       body.set(BUG_LOG_FILE_FIELD.name, input.bug_log);
     } else if (input.schema === AnalysisSchema.FRONTEND) {
       body.set(FRONTEND_METRIC_FILE_FIELD.name, input.frontend_metric);
     } else {
       body.set(API_METRIC_FILE_FIELD.name, input.api_metric);
     }
-    if (input.schema !== AnalysisSchema.DATABASE && input.addOn) body.set('addOn', input.addOn);
+    if (input.addOn) body.set('addOn', input.addOn);
     const { data } = await apiClient.post<{ id: string }>('/analyses', body);
     return data;
   },

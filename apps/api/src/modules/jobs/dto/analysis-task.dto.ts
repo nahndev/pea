@@ -1,7 +1,6 @@
-import { JobTaskType } from '@tomato/constants';
+import { type AnalysisSchema, JobTaskType } from '@tomato/constants';
 import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import type { LogAnalysisSchema } from '../../add-ons/add-ons.types';
 import { LOG_ANALYSIS_SCHEMAS } from '../jobs.constants';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -23,7 +22,7 @@ export class AnalysisTaskDto {
   repoId: string;
 
   @IsIn(LOG_ANALYSIS_SCHEMAS)
-  schema: LogAnalysisSchema;
+  schema: AnalysisSchema;
 
   @IsOptional()
   @IsString()

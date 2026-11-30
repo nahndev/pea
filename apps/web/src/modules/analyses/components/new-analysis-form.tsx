@@ -12,7 +12,6 @@ import { PageHeader } from '@/shared/components/page-header';
 import { DEFAULT_ANALYSIS_SCHEMA } from '@/shared/lib/analysis-schema.constants';
 import { LOG_FILE_ERRORS } from '@/shared/lib/log-file.constants';
 import { AddOnSwitches } from '@/modules/add-ons';
-import { DatabaseSelect } from '@/modules/databases';
 import { LOG_FILE_FIELD_BY_SCHEMA } from '../analyses.constants';
 import { createAnalysisSchema } from '../analyses.schemas';
 import { useCreateAnalysis } from '../hooks/use-analyses';
@@ -35,13 +34,11 @@ export function NewAnalysisForm({ repo = '', schema: initialSchema = DEFAULT_ANA
   const router = useRouter();
   const { mutate, isPending, error: requestError } = useCreateAnalysis();
   const [schema, setSchema] = useState<AnalysisSchema>(initialSchema);
-  const [databaseId, setDatabaseId] = useState('');
   const [logFile, setLogFile] = useState<File>();
   const [addOn, setAddOn] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const isDatabase = schema === AnalysisSchema.DATABASE;
-  const logFileField = schema === AnalysisSchema.DATABASE ? undefined : LOG_FILE_FIELD_BY_SCHEMA[schema];
+  const logFileField = LOG_FILE_FIELD_BY_SCHEMA[schema];
 
   const changeSchema = (value: AnalysisSchema) => {
     setSchema(value);
@@ -52,11 +49,7 @@ export function NewAnalysisForm({ repo = '', schema: initialSchema = DEFAULT_ANA
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const raw = {
-      ...Object.fromEntries(form),
-      schema,
-      ...(logFileField ? { [logFileField.name]: logFile, addOn } : { databaseId }),
-    };
+    const raw = { ...Object.fromEntries(form), schema, [logFileField.name]: logFile, addOn };
     const parsed = createAnalysisSchema.safeParse(raw);
     if (!parsed.success) {
       setFieldErrors(Object.fromEntries(parsed.error.issues.map(({ path, message }) => [String(path[0]), FIELD_ERRORS[message] ?? FIELD_ERRORS.invalid])));
@@ -68,7 +61,7 @@ export function NewAnalysisForm({ repo = '', schema: initialSchema = DEFAULT_ANA
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <PageHeader title="New analysis" description="Upload a log file or pick a database to analyse a repository. Results appear once processing finishes.">
+      <PageHeader title="New analysis" description="Upload a log file to analyse a repository. Results appear once processing finishes.">
         <Breadcrumbs entries={[{ label: 'Repositories', href: '/repos' }, { label: 'New analysis' }]} />
       </PageHeader>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5 rounded-lg border bg-card p-6 shadow-card">
@@ -83,25 +76,21 @@ export function NewAnalysisForm({ repo = '', schema: initialSchema = DEFAULT_ANA
           <Input id="title" name="title" placeholder="Release 1.2 — checkout refactor" maxLength={255} aria-invalid={Boolean(fieldErrors.title)} aria-describedby="title-error" required />
           <FieldError id="title-error" message={fieldErrors.title} />
         </div>
-        {logFileField ? <AddOnSwitches schema={schema} value={addOn} onChange={setAddOn} disabled={isPending} /> : null}
-        {logFileField ? (
-          <LogFileInput
-            field={logFileField}
-            value={logFile}
-            onChange={(file) => {
-              setLogFile(file);
-              setFieldErrors(({ [logFileField.name]: _, ...rest }) => rest);
-            }}
-            error={fieldErrors[logFileField.name]}
-            disabled={isPending}
-          />
-        ) : (
-          <DatabaseSelect value={databaseId} onChange={setDatabaseId} error={fieldErrors.databaseId} />
-        )}
+        <AddOnSwitches schema={schema} value={addOn} onChange={setAddOn} disabled={isPending} />
+        <LogFileInput
+          field={logFileField}
+          value={logFile}
+          onChange={(file) => {
+            setLogFile(file);
+            setFieldErrors(({ [logFileField.name]: _, ...rest }) => rest);
+          }}
+          error={fieldErrors[logFileField.name]}
+          disabled={isPending}
+        />
         {requestError ? <ErrorState error={requestError} /> : null}
         <div className="flex gap-3">
           <Button type="submit" disabled={isPending}>
-            {isPending ? (isDatabase ? 'Connecting…' : 'Uploading…') : 'Run analysis'}
+            {isPending ? 'Uploading…' : 'Run analysis'}
           </Button>
           <Button type="button" variant="ghost" intent="neutral" onClick={() => router.back()} disabled={isPending}>
             Cancel

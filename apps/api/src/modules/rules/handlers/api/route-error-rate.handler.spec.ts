@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Rule } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type ApiRequestFixture, apiRequestLine } from '../../../files/api-metric.fixtures';
 import { createSubject } from '../../../subjects/subject';
 import { RouteErrorRateHandler } from './route-error-rate.handler';
@@ -14,7 +14,7 @@ describe('RouteErrorRateHandler', () => {
 
   const rule = (config: object = { maxPercent: 10, minRequests: 2 }) =>
     ({ id: 'r-1', type: RuleType.ROUTE_ERROR_RATE, config }) as Rule;
-  const context = (): ApiAnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
+  const context = (): AnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
 
   const writeLog = (requests: ApiRequestFixture[]) =>
     writeFile(join(dir, 'api_metric.log'), requests.map(apiRequestLine).join('\n'));

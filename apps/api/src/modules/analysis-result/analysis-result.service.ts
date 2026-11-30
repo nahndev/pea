@@ -83,7 +83,7 @@ export class AnalysisResultService {
     const schema = analysis.schema as AnalysisSchema;
     let issueCount = 0;
     try {
-      const context = await this.analysisContextFactory.create(analysis);
+      const context = this.analysisContextFactory.create(analysis);
       const rules = await this.rulesService.listBySchema(schema);
       for (const rule of rules) {
         if (!this.ruleHandlerFactory.supports(rule.type)) continue;

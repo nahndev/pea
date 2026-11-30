@@ -3,7 +3,6 @@ import {
   ActivityIcon,
   ChartColumnIcon,
   ClockIcon,
-  DatabaseIcon,
   FileTextIcon,
   FolderIcon,
   GitBranchIcon,
@@ -32,7 +31,6 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Sources',
     items: [
       { href: '/repos', label: 'Repositories', icon: FolderIcon, permission: Permission.REPO_VIEW, isExact: true },
-      { href: '/databases', label: 'Databases', icon: DatabaseIcon, permission: Permission.MANAGER_DATABASE },
       { href: '/log-sources', label: 'Log sources', icon: FileTextIcon, permission: Permission.MANAGER_LOG_SOURCE },
     ],
   },

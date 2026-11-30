@@ -11,15 +11,6 @@ export const MetricType = {
   MEDIUM_ISSUE_COUNT: 'MEDIUM_ISSUE_COUNT',
   LOW_ISSUE_COUNT: 'LOW_ISSUE_COUNT',
   INFO_ISSUE_COUNT: 'INFO_ISSUE_COUNT',
-  TABLE_ROWS: 'TABLE_ROWS',
-  TABLE_DEAD_TUPLES: 'TABLE_DEAD_TUPLES',
-  QUERY_MEAN_DURATION: 'QUERY_MEAN_DURATION',
-  CACHE_HIT_RATIO: 'CACHE_HIT_RATIO',
-  CONNECTIONS: 'CONNECTIONS',
-  WAITING_LOCKS: 'WAITING_LOCKS',
-  DEADLOCKS: 'DEADLOCKS',
-  TEMP_FILES: 'TEMP_FILES',
-  REPLICATION_LAG: 'REPLICATION_LAG',
   ERROR_COUNT: 'ERROR_COUNT',
   CRITICAL_ERROR_COUNT: 'CRITICAL_ERROR_COUNT',
   ERROR_GROUP_COUNT: 'ERROR_GROUP_COUNT',
@@ -35,12 +26,9 @@ export const MetricType = {
 
 export type MetricType = (typeof MetricType)[keyof typeof MetricType];
 
-/** Measured per subject (endpoint, page, table…), without an overall value to draw as a trend line */
+/** Measured per subject (endpoint, page, error…), without an overall value to draw as a trend line */
 export const SUBJECT_METRIC_TYPES: readonly MetricType[] = [
   MetricType.ENDPOINT_P95,
-  MetricType.TABLE_ROWS,
-  MetricType.TABLE_DEAD_TUPLES,
-  MetricType.QUERY_MEAN_DURATION,
   MetricType.ERROR_OCCURRENCES,
   MetricType.PAGE_FROM_ROUTE_P95,
   MetricType.PAGE_RELOAD_P95,

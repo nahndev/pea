@@ -1,7 +1,8 @@
 import { JobSortField, JobTaskType, MAX_CRON_EXPRESSION_LENGTH, MAX_JOB_TASKS } from '@tomato/constants';
 import { z } from 'zod';
+import { analysisSchemaValues } from '@/shared/lib/analysis-schema.constants';
 import { orderingParam } from '@/shared/lib/sort';
-import { CRON_EXPRESSION_PATTERN, JOB_ANALYSIS_SCHEMAS } from './jobs.constants';
+import { CRON_EXPRESSION_PATTERN } from './jobs.constants';
 
 const requiredText = () => z.string('required').trim().min(1, 'required').max(255, 'too_long');
 
@@ -10,7 +11,7 @@ export const analysisTaskSchema = z.object({
   name: requiredText(),
   logSourceId: z.string('required').min(1, 'required'),
   repoId: z.string('required').min(1, 'required'),
-  schema: z.enum(JOB_ANALYSIS_SCHEMAS, 'invalid'),
+  schema: z.enum(analysisSchemaValues, 'invalid'),
   addOn: z.string().optional(),
   title: requiredText(),
 });

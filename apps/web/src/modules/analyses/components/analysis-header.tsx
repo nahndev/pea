@@ -31,7 +31,7 @@ export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
   if (error) return <ErrorState error={error} />;
   if (!data) return <Skeleton className="h-24 w-full max-w-md" />;
 
-  const { repo, schema, title, latestResult, createdAt, file, database } = data;
+  const { repo, schema, title, latestResult, createdAt, file } = data;
 
   return (
     <div className="flex flex-col gap-4">
@@ -72,19 +72,6 @@ export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
           <div className="flex items-center gap-2">
             <dt className="text-muted-foreground">File</dt>
             <dd className="break-all font-mono text-xs font-medium">{file}</dd>
-          </div>
-        ) : null}
-        {database ? (
-          <div className="flex items-center gap-2">
-            <dt className="text-muted-foreground">Database</dt>
-            <dd className="flex flex-wrap items-baseline gap-2">
-              <RequirePermission permission={Permission.MANAGER_DATABASE} fallback={<span className="font-medium">{database.name}</span>}>
-                <Link href={`/databases/${database.id}`} className="font-medium hover:underline focus-ring rounded-sm">
-                  {database.name}
-                </Link>
-              </RequirePermission>
-              <span className="break-all font-mono text-xs text-muted-foreground">{database.address}</span>
-            </dd>
           </div>
         ) : null}
       </dl>

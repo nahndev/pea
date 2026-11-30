@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AnalysisSchema, SubjectType } from '@tomato/constants';
+import { SubjectType } from '@tomato/constants';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { API_METRIC_ENDPOINT_COLUMN, apiMetricRequests } from '../../../files/api-metric-requests';
@@ -12,7 +12,6 @@ import type { RuleHandler, RuleIssue } from '../rule-handler.types';
 @Injectable()
 export class RouteErrorRateHandler implements RuleHandler {
   async handle(rule: Rule, context: AnalysisContext): Promise<RuleIssue[]> {
-    if (context.schema === AnalysisSchema.DATABASE) return [];
     const { maxPercent, minRequests = DEFAULT_MIN_REQUESTS } = rule.config as RuleConfig;
     if (typeof maxPercent !== 'number' || typeof minRequests !== 'number') return [];
 

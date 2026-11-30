@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Metric } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type ApiRequestFixture, apiRequestLine } from '../../../files/api-metric.fixtures';
 import { createSubject } from '../../../subjects/subject';
 import { EndpointPercentileHandler } from './endpoint-percentile.handler';
@@ -13,7 +13,7 @@ describe('EndpointPercentileHandler', () => {
   let endpointPercentileHandler: EndpointPercentileHandler;
 
   const metric = (type: string = MetricType.ENDPOINT_P95) => ({ id: 'm-1', type, description: '', config: {} }) as Metric;
-  const context = (): ApiAnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
+  const context = (): AnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
 
   const writeLog = (requests: ApiRequestFixture[]) =>
     writeFile(join(dir, 'api_metric.log'), requests.map(apiRequestLine).join('\n'));

@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { type AnalysisSchema, JobHistoryStatus, JobLogLevel, JobTaskStatus } from '@tomato/constants';
 import type { JobHistoryTaskDetail } from '@tomato/types';
 import { basename } from 'node:path';
-import type { LogAnalysisSchema } from '../add-ons/add-ons.types';
 import { AnalysesService } from '../analyses/analyses.service';
 import { AnalysisResultService } from '../analysis-result/analysis-result.service';
 import { ShareStorageService } from '../files/share-storage.service';
@@ -90,7 +89,7 @@ export class JobRunnerService {
       log(JobLogLevel.INFO, `[${name}] Reading ${file}`);
       await this.shareStorageService.verifyFile(file);
       const created = await this.analysesService.createFromFile(
-        { repoId: repo.id, schema: schema as LogAnalysisSchema, title: detail.title, addOn },
+        { repoId: repo.id, schema: schema as AnalysisSchema, title: detail.title, addOn },
         { originalname: basename(file), path: file },
       );
       detail.analysisId = created.id;

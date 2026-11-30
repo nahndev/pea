@@ -1,7 +1,5 @@
 import type { AnalysisSchema } from '@tomato/constants';
-import type { LogAnalysisSchema } from '../add-ons/add-ons.types';
 import type { Prisma } from '../../generated/client';
-import type { DatabaseConnection, QueryStatsSnapshot, SubjectQueryStat } from '../database-connections/database-connections.types';
 import type { LogFileField } from './analyses.constants';
 
 const LATEST_RESULT_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.AnalysisResultOrderByWithRelationInput[];
@@ -18,7 +16,6 @@ export const LATEST_RESULT_ORDER_BY = LATEST_RESULT_ORDER;
 
 export const ANALYSIS_DATA_INCLUDE = {
   apiData: true,
-  databaseData: { include: { database: true } },
 } satisfies Prisma.AnalysisInclude;
 
 export type AnalysisWithData = Prisma.AnalysisGetPayload<{ include: typeof ANALYSIS_DATA_INCLUDE }>;
@@ -56,27 +53,16 @@ export interface MetricTrendPick {
   subjectUuid: string | null;
 }
 
-export interface ApiAnalysisContext {
-  schema: Exclude<AnalysisSchema, typeof AnalysisSchema.DATABASE>;
+/** What rule and metric handlers read from an analysis, built once per run */
+export interface AnalysisContext {
+  schema: AnalysisSchema;
   /** Absolute path of the uploaded log: api_metric, bug_log for `BUG` or frontend_metric for `FRONTEND` */
   logPath: string;
 }
 
-export interface DatabaseAnalysisContext {
-  schema: typeof AnalysisSchema.DATABASE;
-  connection: DatabaseConnection;
-  /** `pg_stat_statements` is installed and preloaded */
-  isPgStatStatements: boolean;
-  /** Per-query counters now and at the previous run on this database, empty without `pg_stat_statements` */
-  queryStats: { current: SubjectQueryStat[]; previous: QueryStatsSnapshot | null };
-}
-
-/** What rule and metric handlers read from an analysis, built once per run */
-export type AnalysisContext = ApiAnalysisContext | DatabaseAnalysisContext;
-
 export interface AnalysisFromFileData {
   repoId: string;
-  schema: LogAnalysisSchema;
+  schema: AnalysisSchema;
   title: string;
   addOn: string | null;
 }

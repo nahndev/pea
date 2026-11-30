@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Rule } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type ApiRequestFixture, apiRequestLine } from '../../../files/api-metric.fixtures';
 import { createSubject } from '../../../subjects/subject';
 import { SlowApiHandler } from './slow-api.handler';
@@ -13,7 +13,7 @@ describe('SlowApiHandler', () => {
   let slowApiHandler: SlowApiHandler;
 
   const rule = (config: object = { thresholdMs: 2000 }) => ({ id: 'r-1', type: RuleType.SLOW_API, config }) as Rule;
-  const context = (): ApiAnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
+  const context = (): AnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
 
   const writeLog = (requests: ApiRequestFixture[]) =>
     writeFile(join(dir, 'api_metric.log'), requests.map(apiRequestLine).join('\n'));

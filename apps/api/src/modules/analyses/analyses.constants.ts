@@ -8,7 +8,7 @@ export const LogFileField = {
 
 export type LogFileField = (typeof LogFileField)[keyof typeof LogFileField];
 
-export const LOG_FILE_FIELD_BY_SCHEMA: Readonly<Record<Exclude<AnalysisSchema, typeof AnalysisSchema.DATABASE>, LogFileField>> = {
+export const LOG_FILE_FIELD_BY_SCHEMA: Readonly<Record<AnalysisSchema, LogFileField>> = {
   [AnalysisSchema.API]: LogFileField.API_METRIC,
   [AnalysisSchema.QUERY]: LogFileField.API_METRIC,
   [AnalysisSchema.BUG]: LogFileField.BUG_LOG,

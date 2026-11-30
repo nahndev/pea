@@ -70,15 +70,6 @@ export const ConditionSortField = {
 
 export type ConditionSortField = (typeof ConditionSortField)[keyof typeof ConditionSortField];
 
-export const DatabaseSortField = {
-  NAME: 'name',
-  ADDRESS: 'address',
-  ANALYSIS_COUNT: 'analysisCount',
-  UPDATED_AT: 'updatedAt',
-} as const;
-
-export type DatabaseSortField = (typeof DatabaseSortField)[keyof typeof DatabaseSortField];
-
 export const UserSortField = {
   NAME: 'name',
   USERNAME: 'username',

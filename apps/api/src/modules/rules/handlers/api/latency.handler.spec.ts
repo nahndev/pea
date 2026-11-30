@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Rule } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { apiRequestLine } from '../../../files/api-metric.fixtures';
 import { pageLoadLine } from '../../../files/frontend-metric.fixtures';
 import { LatencyHandler } from './latency.handler';
@@ -14,7 +14,7 @@ describe('LatencyHandler', () => {
 
   const rule = (config: object = { thresholdMs: 100 }, type: string = RuleType.P90_FAILURE) =>
     ({ id: 'r-1', type, config }) as Rule;
-  const context = (): ApiAnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
+  const context = (): AnalysisContext => ({ schema: AnalysisSchema.API, logPath: join(dir, 'api_metric.log') });
 
   const writeLog = (durations: number[]) =>
     writeFile(

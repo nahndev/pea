@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Rule } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type BugEventFixture, bugEventLine } from '../../../files/bug-log.fixtures';
 import { createSubject } from '../../../subjects/subject';
 import { ErrorEndpointHandler } from './error-endpoint.handler';
@@ -13,7 +13,7 @@ describe('ErrorEndpointHandler', () => {
   let errorEndpointHandler: ErrorEndpointHandler;
 
   const rule = (config: object = { minCount: 2 }) => ({ id: 'r-1', type: RuleType.ERROR_ENDPOINT, config }) as Rule;
-  const context = (): ApiAnalysisContext => ({ schema: AnalysisSchema.BUG, logPath: join(dir, 'bug_log.log') });
+  const context = (): AnalysisContext => ({ schema: AnalysisSchema.BUG, logPath: join(dir, 'bug_log.log') });
 
   const writeLog = (events: BugEventFixture[]) => writeFile(join(dir, 'bug_log.log'), events.map(bugEventLine).join('\n'));
 

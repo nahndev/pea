@@ -4,18 +4,6 @@ name: pea
 services:
   postgres:
     image: postgres:17-alpine
-    command:
-      [
-        "postgres",
-        "-c",
-        "shared_preload_libraries=pg_stat_statements",
-        "-c",
-        "pg_stat_statements.track=all",
-        "-c",
-        "pg_stat_statements.track_planning=on",
-        "-c",
-        "track_io_timing=on",
-      ]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pea}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy.env}
@@ -38,7 +26,6 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-pea}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-pea}
       UPLOAD_DIR: /data/uploads
       SHARE_STORAGE_DIR: /storage
-      DATABASE_CONNECTION_KEY: ${DATABASE_CONNECTION_KEY:?set DATABASE_CONNECTION_KEY in deploy.env}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       TZ: ${TZ:-UTC}

@@ -4,10 +4,6 @@ import { EndpointPercentileHandler } from './api/endpoint-percentile.handler';
 import { IssueCountHandler } from './common/issue-count.handler';
 import type { MetricHandler } from './metric-handler.types';
 import { PercentileHandler } from './api/percentile.handler';
-import { TableRowsHandler } from './database/table-rows.handler';
-import { DatabaseStatHandler } from './database/database-stat.handler';
-import { TableDeadTuplesHandler } from './database/table-dead-tuples.handler';
-import { QueryMeanDurationHandler } from './database/query-mean-duration.handler';
 import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
@@ -21,10 +17,6 @@ export class MetricHandlerFactory {
     percentileHandler: PercentileHandler,
     issueCountHandler: IssueCountHandler,
     endpointPercentileHandler: EndpointPercentileHandler,
-    tableRowsHandler: TableRowsHandler,
-    databaseStatHandler: DatabaseStatHandler,
-    tableDeadTuplesHandler: TableDeadTuplesHandler,
-    queryMeanDurationHandler: QueryMeanDurationHandler,
     errorCountHandler: ErrorCountHandler,
     errorOccurrencesHandler: ErrorOccurrencesHandler,
     pageLoadStatHandler: PageLoadStatHandler,
@@ -40,15 +32,6 @@ export class MetricHandlerFactory {
       [MetricType.MEDIUM_ISSUE_COUNT, issueCountHandler],
       [MetricType.LOW_ISSUE_COUNT, issueCountHandler],
       [MetricType.INFO_ISSUE_COUNT, issueCountHandler],
-      [MetricType.TABLE_ROWS, tableRowsHandler],
-      [MetricType.CACHE_HIT_RATIO, databaseStatHandler],
-      [MetricType.CONNECTIONS, databaseStatHandler],
-      [MetricType.WAITING_LOCKS, databaseStatHandler],
-      [MetricType.DEADLOCKS, databaseStatHandler],
-      [MetricType.TEMP_FILES, databaseStatHandler],
-      [MetricType.REPLICATION_LAG, databaseStatHandler],
-      [MetricType.TABLE_DEAD_TUPLES, tableDeadTuplesHandler],
-      [MetricType.QUERY_MEAN_DURATION, queryMeanDurationHandler],
       [MetricType.ERROR_COUNT, errorCountHandler],
       [MetricType.CRITICAL_ERROR_COUNT, errorCountHandler],
       [MetricType.ERROR_GROUP_COUNT, errorCountHandler],

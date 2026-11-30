@@ -4,10 +4,6 @@ import { EndpointPercentileHandler } from './api/endpoint-percentile.handler';
 import { IssueCountHandler } from './common/issue-count.handler';
 import { MetricHandlerFactory } from './metric-handler.factory';
 import { PercentileHandler } from './api/percentile.handler';
-import { TableRowsHandler } from './database/table-rows.handler';
-import { DatabaseStatHandler } from './database/database-stat.handler';
-import { TableDeadTuplesHandler } from './database/table-dead-tuples.handler';
-import { QueryMeanDurationHandler } from './database/query-mean-duration.handler';
 import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
@@ -17,10 +13,6 @@ describe('MetricHandlerFactory', () => {
   const percentileHandler = {} as PercentileHandler;
   const issueCountHandler = {} as IssueCountHandler;
   const endpointPercentileHandler = {} as EndpointPercentileHandler;
-  const tableRowsHandler = {} as TableRowsHandler;
-  const databaseStatHandler = {} as DatabaseStatHandler;
-  const tableDeadTuplesHandler = {} as TableDeadTuplesHandler;
-  const queryMeanDurationHandler = {} as QueryMeanDurationHandler;
   const errorCountHandler = {} as ErrorCountHandler;
   const errorOccurrencesHandler = {} as ErrorOccurrencesHandler;
   const pageLoadStatHandler = {} as PageLoadStatHandler;
@@ -29,10 +21,6 @@ describe('MetricHandlerFactory', () => {
     percentileHandler,
     issueCountHandler,
     endpointPercentileHandler,
-    tableRowsHandler,
-    databaseStatHandler,
-    tableDeadTuplesHandler,
-    queryMeanDurationHandler,
     errorCountHandler,
     errorOccurrencesHandler,
     pageLoadStatHandler,
@@ -45,23 +33,6 @@ describe('MetricHandlerFactory', () => {
 
   it('returns the endpoint percentile handler for ENDPOINT_P95', () => {
     expect(metricHandlerFactory.create(MetricType.ENDPOINT_P95)).toBe(endpointPercentileHandler);
-  });
-
-  it('returns the table rows handler for TABLE_ROWS', () => {
-    expect(metricHandlerFactory.create(MetricType.TABLE_ROWS)).toBe(tableRowsHandler);
-  });
-
-  it.each([
-    [MetricType.CACHE_HIT_RATIO, databaseStatHandler],
-    [MetricType.CONNECTIONS, databaseStatHandler],
-    [MetricType.WAITING_LOCKS, databaseStatHandler],
-    [MetricType.DEADLOCKS, databaseStatHandler],
-    [MetricType.TEMP_FILES, databaseStatHandler],
-    [MetricType.REPLICATION_LAG, databaseStatHandler],
-    [MetricType.TABLE_DEAD_TUPLES, tableDeadTuplesHandler],
-    [MetricType.QUERY_MEAN_DURATION, queryMeanDurationHandler],
-  ])('returns the database handler of %s', (type, handler) => {
-    expect(metricHandlerFactory.create(type)).toBe(handler);
   });
 
   it.each([

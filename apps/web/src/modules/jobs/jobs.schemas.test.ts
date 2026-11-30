@@ -27,8 +27,8 @@ describe('jobSchema', () => {
     expect(messages({ ...valid, tasks: [{ ...task, name: ' ' }] })).toEqual(['tasks.0.name:required']);
   });
 
-  it('rejects database analyses and points to the task field', () => {
-    expect(messages({ ...valid, tasks: [{ ...task, schema: AnalysisSchema.DATABASE, logSourceId: '', repoId: '' }] })).toEqual([
+  it('rejects an unknown schema and points to the task field', () => {
+    expect(messages({ ...valid, tasks: [{ ...task, schema: 'DATABASE', logSourceId: '', repoId: '' }] })).toEqual([
       'tasks.0.logSourceId:required',
       'tasks.0.repoId:required',
       'tasks.0.schema:invalid',

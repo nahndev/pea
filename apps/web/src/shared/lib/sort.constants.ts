@@ -7,7 +7,6 @@ export const SortTable = {
   METRIC_HISTORY: 'metric-history',
   RULES: 'rules',
   CONDITIONS: 'conditions',
-  DATABASES: 'databases',
   USERS: 'users',
   GROUPS: 'groups',
   LOG_SOURCES: 'log-sources',

@@ -26,8 +26,7 @@ export interface CreateAnalysisData {
   repoId: string;
   schema: AnalysisSchema;
   title: string;
-  file?: StoredFile;
-  databaseId?: string;
+  file: StoredFile;
 }
 
 @Injectable()
@@ -123,13 +122,12 @@ export class AnalysesRepository {
     });
   }
 
-  private toCreateInput({ repoId, schema, title, file, databaseId }: CreateAnalysisData): Prisma.AnalysisUncheckedCreateInput {
+  private toCreateInput({ repoId, schema, title, file }: CreateAnalysisData): Prisma.AnalysisUncheckedCreateInput {
     return {
       repoId,
       schema,
       title,
-      apiData: file ? { create: file } : undefined,
-      databaseData: databaseId ? { create: { databaseId } } : undefined,
+      apiData: { create: file },
     };
   }
 }

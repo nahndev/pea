@@ -1,6 +1,5 @@
 import type { AnalysisResultStatus, AnalysisSchema, MetricEvaluationStatus } from '@tomato/constants';
 import type { Repo } from './repo.types';
-import type { DatabaseSummary } from './database.types';
 
 export interface AnalysisResultSummary {
   id: string;
@@ -20,7 +19,6 @@ export interface AnalysisSummary {
 export interface AnalysisDetail extends AnalysisSummary {
   repo: Repo;
   file: string | null;
-  database: DatabaseSummary | null;
 }
 
 export type AnalysisCountBySchema = Record<AnalysisSchema, number>;

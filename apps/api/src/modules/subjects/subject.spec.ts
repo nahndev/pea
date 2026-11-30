@@ -13,7 +13,7 @@ describe('createSubject', () => {
   it('gives different uuids to different descriptions and types', () => {
     const api = createSubject(SubjectType.API, 'users');
     expect(createSubject(SubjectType.API, 'orders').uuid).not.toBe(api.uuid);
-    expect(createSubject(SubjectType.QUERY, 'users').uuid).not.toBe(api.uuid);
+    expect(createSubject(SubjectType.PAGE, 'users').uuid).not.toBe(api.uuid);
   });
 });
 

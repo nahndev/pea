@@ -21,7 +21,6 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
       { value: Permission.MANAGER_RULE, description: 'Manage rules.' },
       { value: Permission.MANAGER_CONDITION, description: 'Manage conditions.' },
       { value: Permission.MANAGER_METRIC, description: 'Manage metrics and the chart settings.' },
-      { value: Permission.MANAGER_DATABASE, description: 'Manage saved database connections.' },
     ],
   },
   {

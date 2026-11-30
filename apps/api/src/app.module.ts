@@ -9,7 +9,6 @@ import { AddOnsModule } from './modules/add-ons/add-ons.module';
 import { AnalysesModule } from './modules/analyses/analyses.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ConditionsModule } from './modules/conditions/conditions.module';
-import { DatabasesModule } from './modules/databases/databases.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { IssuesModule } from './modules/issues/issues.module';
 import { JobHistoriesModule } from './modules/job-histories/job-histories.module';
@@ -36,7 +35,6 @@ import { PrismaModule } from './prisma/prisma.module';
     IssuesModule,
     MetricsModule,
     ConditionsModule,
-    DatabasesModule,
     LogSourcesModule,
     JobsModule,
     JobHistoriesModule,

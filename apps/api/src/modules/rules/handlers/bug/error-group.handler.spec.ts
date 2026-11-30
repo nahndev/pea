@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Rule } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type BugEventFixture, bugEventLine } from '../../../files/bug-log.fixtures';
 import { createSubject } from '../../../subjects/subject';
 import { ErrorGroupHandler } from './error-group.handler';
@@ -13,7 +13,7 @@ describe('ErrorGroupHandler', () => {
   let errorGroupHandler: ErrorGroupHandler;
 
   const rule = (type: RuleType, config: object = { minCount: 2 }) => ({ id: 'r-1', type, config }) as Rule;
-  const context = (schema: ApiAnalysisContext['schema'] = AnalysisSchema.BUG): ApiAnalysisContext => ({
+  const context = (schema: AnalysisContext['schema'] = AnalysisSchema.BUG): AnalysisContext => ({
     schema,
     logPath: join(dir, 'bug_log.log'),
   });

@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Metric } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type PageLoadFixture, pageLoadLine } from '../../../files/frontend-metric.fixtures';
 import { PageLoadStatHandler } from './page-load-stat.handler';
 
@@ -12,7 +12,7 @@ describe('PageLoadStatHandler', () => {
   let pageLoadStatHandler: PageLoadStatHandler;
 
   const metric = (type: string) => ({ id: 'm-1', type, description: '', config: {} }) as Metric;
-  const context = (schema: ApiAnalysisContext['schema'] = AnalysisSchema.FRONTEND): ApiAnalysisContext => ({
+  const context = (schema: AnalysisContext['schema'] = AnalysisSchema.FRONTEND): AnalysisContext => ({
     schema,
     logPath: join(dir, 'frontend_metric.log'),
   });

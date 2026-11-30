@@ -37,7 +37,7 @@ describe('AnalysisResultService', () => {
       deleteOlderThan: jest.fn().mockResolvedValue(0),
     };
     analysesService = { findOne: jest.fn().mockResolvedValue(analysis) };
-    analysisContextFactory = { create: jest.fn().mockResolvedValue(context) };
+    analysisContextFactory = { create: jest.fn().mockReturnValue(context) };
     rulesService = { listBySchema: jest.fn().mockResolvedValue(ruleList) };
     issuesService = { createMany: jest.fn().mockImplementation((_, items: unknown[]) => items.length) };
     metricsService = { measure: jest.fn().mockResolvedValue(0) };

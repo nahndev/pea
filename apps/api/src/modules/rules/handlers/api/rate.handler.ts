@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { AnalysisSchema } from '@tomato/constants';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { apiMetricRequests } from '../../../files/api-metric-requests';
@@ -11,7 +10,6 @@ import type { RuleHandler, RuleIssue } from '../rule-handler.types';
 @Injectable()
 export class RateHandler implements RuleHandler {
   async handle(rule: Rule, context: AnalysisContext): Promise<RuleIssue[]> {
-    if (context.schema === AnalysisSchema.DATABASE) return [];
     const rate = RATE_BY_RULE_TYPE.get(rule.type);
     const config = rule.config as RuleConfig;
     const condition = rate?.condition(config);

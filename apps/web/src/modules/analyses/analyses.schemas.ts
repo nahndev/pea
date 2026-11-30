@@ -15,7 +15,7 @@ const addOnSchema = z.string().min(1, 'invalid').max(64, 'invalid').optional();
 
 const apiMetricAnalysisSchema = z.object({
   ...commonShape,
-  schema: z.enum(analysisSchemaValues).exclude([AnalysisSchema.DATABASE, AnalysisSchema.BUG, AnalysisSchema.FRONTEND]),
+  schema: z.enum(analysisSchemaValues).exclude([AnalysisSchema.BUG, AnalysisSchema.FRONTEND]),
   [API_METRIC_FILE_FIELD.name]: logFileSchema,
   addOn: addOnSchema,
 });
@@ -34,15 +34,9 @@ const frontendAnalysisSchema = z.object({
   addOn: addOnSchema,
 });
 
-const databaseAnalysisSchema = z.object({
-  ...commonShape,
-  schema: z.literal(AnalysisSchema.DATABASE),
-  databaseId: z.string('required').min(1, 'required'),
-});
-
 export const createAnalysisSchema = z.discriminatedUnion(
   'schema',
-  [apiMetricAnalysisSchema, bugAnalysisSchema, frontendAnalysisSchema, databaseAnalysisSchema],
+  [apiMetricAnalysisSchema, bugAnalysisSchema, frontendAnalysisSchema],
   'required',
 );
 

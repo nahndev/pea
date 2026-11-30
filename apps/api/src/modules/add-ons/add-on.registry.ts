@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
+import { type AnalysisSchema, ErrorCode } from '@tomato/constants';
 import type { AddOnManifest } from '@tomato/types';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLUGINS_DIR } from './add-ons.constants';
-import type { AddOnPlugin, LogAnalysisSchema, LogConverterFactory } from './add-ons.types';
+import type { AddOnPlugin, LogConverterFactory } from './add-ons.types';
 
 const loadPlugins = (dir: string): AddOnPlugin[] =>
   readdirSync(dir, { withFileTypes: true })
@@ -35,7 +35,7 @@ export class AddOnRegistry {
     return [...this.plugins.values()].map(({ manifest }) => manifest);
   }
 
-  converterFor(addOnId: string, schema: LogAnalysisSchema): LogConverterFactory {
+  converterFor(addOnId: string, schema: AnalysisSchema): LogConverterFactory {
     const plugin = this.plugins.get(addOnId);
     const converter = plugin?.manifest.converters.find(({ schemas }) => schemas.includes(schema));
     if (!plugin || !converter) throw new BadRequestException({ code: ErrorCode.ADD_ON_NOT_FOUND });

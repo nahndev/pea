@@ -10,7 +10,7 @@ vi.mock('next/headers', () => ({
 
 describe('withCachedOrdering', () => {
   it('uses the saved ordering when the URL has none', async () => {
-    await expect(withCachedOrdering(SortTable.RULES, { schema: 'database' })).resolves.toEqual({ schema: 'database', ordering: '-severity' });
+    await expect(withCachedOrdering(SortTable.RULES, { schema: 'api' })).resolves.toEqual({ schema: 'api', ordering: '-severity' });
   });
 
   it('keeps the URL ordering', async () => {

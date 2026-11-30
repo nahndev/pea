@@ -20,15 +20,14 @@ model Repo {
 }
 
 model Analysis {
-  id           String                @id @default(uuid(7)) @db.Uuid
-  repoId       String                @map("repo_id") @db.Uuid
-  schema       String                @db.VarChar(20)
-  title        String                @db.VarChar(255)
-  createdAt    DateTime              @default(now()) @map("created_at")
-  repo         Repo                  @relation(fields: [repoId], references: [id], onDelete: Cascade)
-  results      AnalysisResult[]
-  apiData      ApiAnalysisData?
-  databaseData DatabaseAnalysisData?
+  id        String           @id @default(uuid(7)) @db.Uuid
+  repoId    String           @map("repo_id") @db.Uuid
+  schema    String           @db.VarChar(20)
+  title     String           @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
+  repo      Repo             @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  results   AnalysisResult[]
+  apiData   ApiAnalysisData?
 
   @@index([repoId, schema, createdAt(sort: Desc)])
   @@map("analyses")
@@ -41,39 +40,6 @@ model ApiAnalysisData {
   analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
 
   @@map("api_analysis_data")
-}
-
-model DatabaseAnalysisData {
-  analysisId String   @id @map("analysis_id") @db.Uuid
-  databaseId String   @map("database_id") @db.Uuid
-  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
-  database   Database @relation(fields: [databaseId], references: [id], onDelete: Restrict)
-
-  @@index([databaseId])
-  @@map("database_analysis_data")
-}
-
-model Database {
-  id         String                 @id @default(uuid(7)) @db.Uuid
-  name       String                 @unique @db.VarChar(255)
-  /// AES-256-GCM encrypted
-  connection String
-  createdAt  DateTime               @default(now()) @map("created_at")
-  updatedAt  DateTime               @updatedAt @map("updated_at")
-  analyses   DatabaseAnalysisData[]
-  queryStats DatabaseQueryStats?
-
-  @@map("databases")
-}
-
-/// Latest `pg_stat_statements` counters per query subject, compared by the next analysis run
-model DatabaseQueryStats {
-  databaseId String   @id @map("database_id") @db.Uuid
-  queries    Json     @db.JsonB
-  takenAt    DateTime @map("taken_at")
-  database   Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
-
-  @@map("database_query_stats")
 }
 
 model Rule {

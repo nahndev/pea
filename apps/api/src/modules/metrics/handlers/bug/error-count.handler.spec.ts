@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Metric } from '../../../../generated/client';
-import type { ApiAnalysisContext } from '../../../analyses/analyses.types';
+import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type BugEventFixture, bugEventLine } from '../../../files/bug-log.fixtures';
 import { ErrorCountHandler } from './error-count.handler';
 
@@ -12,7 +12,7 @@ describe('ErrorCountHandler', () => {
   let errorCountHandler: ErrorCountHandler;
 
   const metric = (type: string) => ({ id: 'm-1', type, description: '', config: {} }) as Metric;
-  const context = (schema: ApiAnalysisContext['schema'] = AnalysisSchema.BUG): ApiAnalysisContext => ({
+  const context = (schema: AnalysisContext['schema'] = AnalysisSchema.BUG): AnalysisContext => ({
     schema,
     logPath: join(dir, 'bug_log.log'),
   });

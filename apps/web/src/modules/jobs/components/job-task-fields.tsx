@@ -5,19 +5,16 @@ import { LogSourceSelect } from "@/modules/log-sources";
 import { RepoSelect } from "@/modules/repos";
 import { AnalysisSchemaSelect } from "@/shared/components/analysis-schema-select";
 import { FieldError } from "@/shared/components/field-error";
+import type { AnalysisSchema } from "@tomato/constants";
 import { Button, Input, Label } from "@tomato/ui";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
-import {
-  JOB_ANALYSIS_SCHEMAS,
-  type JobAnalysisSchema,
-} from "../jobs.constants";
 
 export interface TaskDraft {
   key: string;
   name: string;
   logSourceId: string;
   repoId: string;
-  schema: JobAnalysisSchema;
+  schema: AnalysisSchema;
   addOn?: string;
   title: string;
 }
@@ -122,7 +119,6 @@ export function JobTaskFields({
           id={fieldId("schema")}
           value={task.schema}
           onChange={(schema) => onChange({ schema, addOn: undefined })}
-          schemas={JOB_ANALYSIS_SCHEMAS}
           error={errorOf("schema")}
           disabled={disabled}
         />

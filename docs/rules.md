@@ -7,7 +7,7 @@ An analysis has one log file, the NDJSON request log described in [api_metric.md
 
 ## Schemas
 
-Every analysis, rule and metric has a `schema` (`API`, `QUERY`, `BUG`, `DATABASE` or `FRONTEND`, constant `AnalysisSchema`). A condition has no column of its own: its schema is the schema of its metric.
+Every analysis, rule and metric has a `schema` (`API`, `QUERY`, `BUG` or `FRONTEND`, constant `AnalysisSchema`). A condition has no column of its own: its schema is the schema of its metric.
 An analysis only runs the rules, measures the metrics and evaluates the conditions of its own schema, so an analysis of a schema with no rules or metrics completes with no issue.
 `POST /analyses` takes a `schema` field next to `repo` and the log file; the list and trend endpoints of a repo (`GET /repos/:id/analyses`, `GET /repos/:id/metrics/trend`) take a `schema` query (default `API`),
 and `GET /rules` and `GET /metrics` accept it as a filter. A repo has many analyses; its page shows one tab per schema, each with its own trend chart.

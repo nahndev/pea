@@ -68,14 +68,7 @@ describe('createAnalysisSchema', () => {
     });
   });
 
-  describe('database', () => {
-    it('accepts a database without a file', () => {
-      expect(createAnalysisSchema.parse({ ...base, schema: 'DATABASE', databaseId: 'db-1' })).toMatchObject({ schema: 'DATABASE', databaseId: 'db-1' });
-    });
-
-    it('requires a database', () => {
-      expect(messages({ ...base, schema: 'DATABASE' })).toContain('databaseId:required');
-      expect(messages({ ...base, schema: 'DATABASE', databaseId: '' })).toContain('databaseId:required');
-    });
+  it('rejects an unknown schema', () => {
+    expect(createAnalysisSchema.safeParse({ ...base, schema: 'DATABASE', databaseId: 'db-1' }).success).toBe(false);
   });
 });

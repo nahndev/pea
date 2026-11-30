@@ -28,7 +28,6 @@ import type { Analysis } from "../../generated/client";
 import { EmitEvent } from "../../common/decorators/emit-event.decorator";
 import { AddOnsService } from "../add-ons/add-ons.service";
 import { ReposService } from "../repos/repos.service";
-import { DatabasesService } from "../databases/databases.service";
 import { UploadStorageService, type SourceFile, type StoredFile } from "../files/upload-storage.service";
 import { LOG_FILE_FIELD_BY_SCHEMA } from "./analyses.constants";
 import { AnalysesRepository, type CreateAnalysisData } from "./analyses.repository";
@@ -44,19 +43,18 @@ export class AnalysesService {
     private readonly analysesRepository: AnalysesRepository,
     private readonly reposService: ReposService,
     private readonly uploadStorageService: UploadStorageService,
-    private readonly databasesService: DatabasesService,
     private readonly addOnsService: AddOnsService,
   ) {}
 
   @EmitEvent(AnalysisEvent.CREATED)
   async create(dto: CreateAnalysisDto, files: UploadedLogFiles = {}): Promise<Analysis> {
     const upload = await this.verify(dto, files);
-    const file = upload && (await this.store(dto, upload));
+    const file = await this.store(dto, upload);
     try {
       const { id: repoId } = await this.reposService.findOrCreateByName(dto.repo);
       return await this.analysesRepository.create(this.toCreateData(dto, repoId, file));
     } catch (error) {
-      if (file) await this.uploadStorageService.remove([file]).catch(() => undefined);
+      await this.uploadStorageService.remove([file]).catch(() => undefined);
       throw error;
     }
   }
@@ -75,7 +73,7 @@ export class AnalysesService {
         analyses.map((dto, index) => this.toCreateData(dto, repoIds.get(dto.repo)!, stored[index])),
       );
     } catch (error) {
-      await this.uploadStorageService.remove(stored.filter((file) => file !== undefined)).catch(() => undefined);
+      await this.uploadStorageService.remove(stored).catch(() => undefined);
       throw error;
     }
   }
@@ -103,12 +101,11 @@ export class AnalysesService {
     const analysis = await this.analysesRepository.findDetailById(id);
     if (!analysis)
       throw new NotFoundException({ code: ErrorCode.ANALYSIS_NOT_FOUND });
-    const { repo, apiData, databaseData } = analysis;
+    const { repo, apiData } = analysis;
     return {
       ...this.toSummary(analysis),
       repo: { id: repo.id, name: repo.name, slug: repo.slug },
       file: apiData?.file ?? null,
-      database: databaseData ? this.databasesService.toSummary(databaseData.database) : null,
     };
   }
 
@@ -155,15 +152,8 @@ export class AnalysesService {
     return { series: this.sortSeries([...seriesByKey.values()], picks), points };
   }
 
-  /** Returns the log to store, undefined for `DATABASE` */
-  private async verify(
-    { schema, databaseId, addOn }: CreateAnalysisDto,
-    files: UploadedLogFiles,
-  ): Promise<Express.Multer.File | undefined> {
-    if (schema === AnalysisSchema.DATABASE) {
-      await this.databasesService.verify(databaseId!);
-      return undefined;
-    }
+  /** Returns the log to store */
+  private async verify({ schema, addOn }: CreateAnalysisDto, files: UploadedLogFiles): Promise<Express.Multer.File> {
     const upload = files[LOG_FILE_FIELD_BY_SCHEMA[schema]]?.[0];
     if (!upload) throw new BadRequestException({ code: ErrorCode.LOG_FILE_REQUIRED });
     if (addOn) this.addOnsService.verify(addOn, schema);
@@ -171,23 +161,21 @@ export class AnalysesService {
   }
 
   private store({ schema, addOn }: { schema: AnalysisSchema; addOn?: string | null }, upload: SourceFile): Promise<StoredFile> {
-    return addOn && schema !== AnalysisSchema.DATABASE
-      ? this.addOnsService.convert(addOn, schema, upload)
-      : this.uploadStorageService.save(upload);
+    return addOn ? this.addOnsService.convert(addOn, schema, upload) : this.uploadStorageService.save(upload);
   }
 
   /** Stores every upload, or removes the stored ones and throws the first failure */
   private async storeAll(
     analyses: CreateAnalysisDto[],
-    uploads: (Express.Multer.File | undefined)[],
-  ): Promise<(StoredFile | undefined)[]> {
+    uploads: Express.Multer.File[],
+  ): Promise<StoredFile[]> {
     const results = await Promise.allSettled(
-      uploads.map((upload, index) => upload && this.atItem(index, () => this.store(analyses[index], upload))),
+      uploads.map((upload, index) => this.atItem(index, () => this.store(analyses[index], upload))),
     );
     const failure = results.find((result) => result.status === 'rejected');
     const stored = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
     if (!failure) return stored;
-    await this.uploadStorageService.remove(stored.filter((file) => file !== undefined)).catch(() => undefined);
+    await this.uploadStorageService.remove(stored).catch(() => undefined);
     throw failure.reason;
   }
 
@@ -202,12 +190,8 @@ export class AnalysesService {
     }
   }
 
-  private toCreateData(
-    { schema, title, databaseId }: CreateAnalysisDto,
-    repoId: string,
-    file: StoredFile | undefined,
-  ): CreateAnalysisData {
-    return schema === AnalysisSchema.DATABASE ? { repoId, schema, title, databaseId } : { repoId, schema, title, file };
+  private toCreateData({ schema, title }: CreateAnalysisDto, repoId: string, file: StoredFile): CreateAnalysisData {
+    return { repoId, schema, title, file };
   }
 
   private parsePick(pick: string): MetricTrendPick {

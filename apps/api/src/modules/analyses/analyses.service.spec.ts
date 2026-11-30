@@ -3,7 +3,6 @@ import type { EventEmitter2 } from "@nestjs/event-emitter";
 import { AnalysisEvent, AnalysisSchema, ErrorCode } from "@tomato/constants";
 import { AddOnsService } from "../add-ons/add-ons.service";
 import { ReposService } from "../repos/repos.service";
-import { DatabasesService } from "../databases/databases.service";
 import type { StoredFile } from "../files/upload-storage.service";
 import { UploadStorageService } from "../files/upload-storage.service";
 import { AnalysesRepository } from "./analyses.repository";
@@ -21,7 +20,6 @@ describe("AnalysesService", () => {
   >;
   let reposService: jest.Mocked<Pick<ReposService, "findOrCreateByName">>;
   let uploadStorageService: jest.Mocked<Pick<UploadStorageService, "save" | "remove">>;
-  let databasesService: jest.Mocked<Pick<DatabasesService, "verify">>;
   let addOnsService: jest.Mocked<Pick<AddOnsService, "convert" | "verify">>;
   let eventEmitter2: jest.Mocked<Pick<EventEmitter2, "emit">>;
   let analysesService: AnalysesService;
@@ -37,14 +35,12 @@ describe("AnalysesService", () => {
       save: jest.fn().mockResolvedValue(STORED_FILE),
       remove: jest.fn().mockResolvedValue(undefined),
     };
-    databasesService = { verify: jest.fn().mockResolvedValue(undefined) };
     addOnsService = { convert: jest.fn(), verify: jest.fn() };
     eventEmitter2 = { emit: jest.fn() };
     analysesService = new AnalysesService(
       analysesRepository as unknown as AnalysesRepository,
       reposService as unknown as ReposService,
       uploadStorageService as unknown as UploadStorageService,
-      databasesService as unknown as DatabasesService,
       addOnsService as unknown as AddOnsService,
     );
     Object.assign(analysesService, { eventEmitter2 });
@@ -169,48 +165,11 @@ describe("AnalysesService", () => {
     expect(eventEmitter2.emit).not.toHaveBeenCalled();
   });
 
-  describe("database analysis", () => {
-    const dto = {
-      repo: "feat/x",
-      schema: AnalysisSchema.DATABASE,
-      title: "Nightly",
-      databaseId: "db-1",
-    };
-
-    it("verifies the database and links it without a file", async () => {
-      const analysis = { id: "an-1", repoId: "br-1" };
-      analysesRepository.create.mockResolvedValue(analysis as never);
-
-      await expect(analysesService.create(dto)).resolves.toBe(analysis);
-
-      expect(databasesService.verify).toHaveBeenCalledWith("db-1");
-      expect(analysesRepository.create).toHaveBeenCalledWith({
-        repoId: "br-1",
-        schema: AnalysisSchema.DATABASE,
-        title: "Nightly",
-        databaseId: "db-1",
-      });
-      expect(uploadStorageService.save).not.toHaveBeenCalled();
-      expect(eventEmitter2.emit).toHaveBeenCalledWith(
-        AnalysisEvent.CREATED,
-        analysis,
-      );
-    });
-
-    it("creates nothing when the database is unreachable", async () => {
-      databasesService.verify.mockRejectedValue(new Error("unreachable"));
-
-      await expect(analysesService.create(dto)).rejects.toThrow("unreachable");
-      expect(reposService.findOrCreateByName).not.toHaveBeenCalled();
-      expect(analysesRepository.create).not.toHaveBeenCalled();
-    });
-  });
-
   describe("createMany", () => {
     const upload = (fieldname: string) => ({ fieldname, originalname: "a.log" }) as Express.Multer.File;
     const api = { repo: "feat/x", schema: AnalysisSchema.API, title: "Release 1" };
     const bug = { repo: "feat/x", schema: AnalysisSchema.BUG, title: "Release 1" };
-    const database = { repo: "main", schema: AnalysisSchema.DATABASE, title: "Nightly", databaseId: "db-1" };
+    const frontend = { repo: "main", schema: AnalysisSchema.FRONTEND, title: "Nightly" };
 
     beforeEach(() => {
       analysesRepository.createMany.mockImplementation(async (items) => items.map((item, index) => ({ id: `an-${index}`, ...item }) as never));
@@ -219,19 +178,21 @@ describe("AnalysesService", () => {
     it("creates every analysis in one call and emits CREATED for each", async () => {
       const apiLog = upload("analyses[0][api_metric]");
       const bugLog = upload("analyses[1][bug_log]");
+      const frontendLog = upload("analyses[2][frontend_metric]");
       const bugStored: StoredFile = { file: "b.log", path: "p-2" };
-      uploadStorageService.save.mockResolvedValueOnce(STORED_FILE).mockResolvedValueOnce(bugStored);
+      const frontendStored: StoredFile = { file: "f.log", path: "p-3" };
+      uploadStorageService.save.mockResolvedValueOnce(STORED_FILE).mockResolvedValueOnce(bugStored).mockResolvedValueOnce(frontendStored);
       reposService.findOrCreateByName.mockImplementation(async (name) => ({ id: `br-${name}`, name, slug: name }));
 
-      const result = await analysesService.createMany({ analyses: [api, bug, database] }, [bugLog, apiLog]);
+      const result = await analysesService.createMany({ analyses: [api, bug, frontend] }, [bugLog, frontendLog, apiLog]);
 
       expect(reposService.findOrCreateByName.mock.calls).toEqual([["feat/x"], ["main"]]);
       expect(analysesRepository.createMany).toHaveBeenCalledWith([
         { repoId: "br-feat/x", schema: AnalysisSchema.API, title: "Release 1", file: STORED_FILE },
         { repoId: "br-feat/x", schema: AnalysisSchema.BUG, title: "Release 1", file: bugStored },
-        { repoId: "br-main", schema: AnalysisSchema.DATABASE, title: "Nightly", databaseId: "db-1" },
+        { repoId: "br-main", schema: AnalysisSchema.FRONTEND, title: "Nightly", file: frontendStored },
       ]);
-      expect(uploadStorageService.save.mock.calls).toEqual([[apiLog], [bugLog]]);
+      expect(uploadStorageService.save.mock.calls).toEqual([[apiLog], [bugLog], [frontendLog]]);
       expect(eventEmitter2.emit.mock.calls).toEqual(result.map((analysis) => [AnalysisEvent.CREATED, analysis]));
     });
 
@@ -331,7 +292,6 @@ describe("AnalysesService reads", () => {
       analysesRepository as unknown as AnalysesRepository,
       reposService as unknown as ReposService,
       {} as UploadStorageService,
-      {} as DatabasesService,
       {} as AddOnsService,
     );
   });
@@ -348,32 +308,7 @@ describe("AnalysesService reads", () => {
     });
   });
 
-  it.each([
-    [
-      { apiData: { file: "a.jsonl", path: "p-1" }, databaseData: null },
-      { file: "a.jsonl", database: null },
-    ],
-    [
-      {
-        apiData: null,
-        databaseData: {
-          database: { id: "db-1", name: "Shop", connection: "sealed" },
-        },
-      },
-      {
-        file: null,
-        database: { id: "db-1", name: "Shop", address: "reader@db:5435/shop" },
-      },
-    ],
-  ])("maps the analysis data into the detail", async (data, expected) => {
-    const databasesService = {
-      toSummary: jest.fn(({ id, name }) => ({
-        id,
-        name,
-        address: "reader@db:5435/shop",
-      })),
-    };
-    Object.assign(analysesService, { databasesService });
+  it("maps the analysis data into the detail", async () => {
     analysesRepository.findDetailById.mockResolvedValue({
       id: "an-1",
       schema: "API",
@@ -381,12 +316,10 @@ describe("AnalysesService reads", () => {
       createdAt,
       results: [],
       repo: { id: "br-1", name: "feat/x" },
-      ...data,
+      apiData: { file: "a.jsonl", path: "p-1" },
     } as never);
 
-    await expect(analysesService.findDetail("an-1")).resolves.toMatchObject(
-      expected,
-    );
+    await expect(analysesService.findDetail("an-1")).resolves.toMatchObject({ file: "a.jsonl" });
   });
 
   it.each([
@@ -473,14 +406,13 @@ describe("AnalysesService reads", () => {
     it("counts analyses per schema and fills missing schemas with zero", async () => {
       analysesRepository.countBySchema.mockResolvedValue([
         { schema: "API", _count: { _all: 3 } },
-        { schema: "DATABASE", _count: { _all: 1 } },
+        { schema: "BUG", _count: { _all: 1 } },
       ] as never);
 
       await expect(analysesService.countByRepo("br-1")).resolves.toEqual({
         API: 3,
         QUERY: 0,
-        BUG: 0,
-        DATABASE: 1,
+        BUG: 1,
         FRONTEND: 0,
       });
       expect(analysesRepository.countBySchema).toHaveBeenCalledWith("br-1");

@@ -4,7 +4,6 @@ export const ANALYSIS_SCHEMA_LABEL: Record<AnalysisSchema, string> = {
   [AnalysisSchema.API]: 'API',
   [AnalysisSchema.QUERY]: 'Query',
   [AnalysisSchema.BUG]: 'Bug',
-  [AnalysisSchema.DATABASE]: 'Database',
   [AnalysisSchema.FRONTEND]: 'Frontend performance',
 };
 
