@@ -1,6 +1,4 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { Env } from '@tomato/config';
 import { ErrorCode } from '@tomato/constants';
 import type { CurrentUser } from '@tomato/types';
 import type { CookieOptions } from 'express';
@@ -19,18 +17,13 @@ export class AuthService {
   /** Compared against for unknown usernames, so both cases take as long */
   private readonly dummyPasswordHash = hashPassword(randomUUID());
 
-  readonly cookieOptions: CookieOptions;
+  readonly cookieOptions: CookieOptions = { httpOnly: true, sameSite: 'lax', path: '/' };
 
-  constructor(
-    private readonly authRepository: AuthRepository,
-    configService: ConfigService<Env, true>,
-  ) {
-    this.cookieOptions = {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: configService.get('SESSION_COOKIE_SECURE', { infer: true }),
-      path: '/',
-    };
+  constructor(private readonly authRepository: AuthRepository) {}
+
+  /** The browser's Origin shows whether the site is on HTTPS, even behind a proxy */
+  loginCookieOptions(origin: string | undefined): CookieOptions {
+    return { ...this.cookieOptions, secure: origin?.startsWith('https://') ?? false, maxAge: SESSION_TTL_MS };
   }
 
   async login({ username, password }: LoginDto): Promise<{ token: string; user: CurrentUser }> {

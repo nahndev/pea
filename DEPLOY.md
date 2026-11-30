@@ -73,7 +73,6 @@ Every value lives in `deploy.env`. A change takes effect after `up -d` again.
 | `ADMIN_PASSWORD`          | empty       | Used only by `pnpm seed` to create `admin`.                                                                                                                                                   |
 | `TZ`                      | `UTC`       | Time zone of the API. Job schedules (`0 1 * * *` = 01:00 in this zone) and `{date}` / `{time}` in log file names use it. Example: `Asia/Ho_Chi_Minh`.                                         |
 | `WEB_PORT`                | `3000`      | Host port of the web app.                                                                                                                                                                     |
-| `SESSION_COOKIE_SECURE`   | `false`     | Set `true` once the site is served over HTTPS (see [HTTPS](#https)). With `true` on plain HTTP, sign-in does not stick.                                                                       |
 | `POSTGRES_USER`, `POSTGRES_DB` | `pea`  | Optional. Change them only before the first start.                                                                                                                                            |
 
 ## Logs for jobs
@@ -118,7 +117,7 @@ Do not run `down -v`: it deletes the `postgres-data` and `uploads` volumes.
 
 ## HTTPS
 
-The stack serves plain HTTP. For HTTPS, put a reverse proxy (Nginx, Caddy, Traefik) in front of `WEB_PORT`, then set `SESSION_COOKIE_SECURE=true` and run `up -d` again. The proxy only needs to forward to the web app; `/rest` goes through it.
+The stack serves plain HTTP. For HTTPS, put a reverse proxy (Nginx, Caddy, Traefik) in front of `WEB_PORT`. Nothing else needs to be set: the session cookie becomes `Secure` on its own. The proxy only needs to forward to the web app; `/rest` goes through it.
 
 ## Troubleshooting
 

@@ -5,7 +5,6 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().positive(),
   DATABASE_URL: z.string().min(1),
   UPLOAD_DIR: z.string().min(1),
-  SESSION_COOKIE_SECURE: z.stringbool().default(false),
   SHARE_STORAGE_DIR: z.string().refine(isAbsolute, 'must be an absolute path'),
 });
 

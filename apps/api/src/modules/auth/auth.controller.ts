@@ -5,7 +5,6 @@ import type { CurrentUser } from '@tomato/types';
 import type { Request, Response } from 'express';
 import { AuthUser } from '../../common/decorators/auth-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
-import { SESSION_TTL_MS } from './auth.constants';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 
@@ -20,9 +19,9 @@ export class AuthController {
   @ApiOkResponse()
   @ApiBadRequestResponse()
   @ApiUnauthorizedResponse()
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response): Promise<CurrentUser> {
+  async login(@Body() dto: LoginDto, @Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<CurrentUser> {
     const { token, user } = await this.authService.login(dto);
-    response.cookie(SESSION_COOKIE, token, { ...this.authService.cookieOptions, maxAge: SESSION_TTL_MS });
+    response.cookie(SESSION_COOKIE, token, this.authService.loginCookieOptions(request.headers.origin));
     return user;
   }
 

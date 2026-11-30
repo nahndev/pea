@@ -1,6 +1,4 @@
 import { UnauthorizedException } from '@nestjs/common';
-import type { ConfigService } from '@nestjs/config';
-import type { Env } from '@tomato/config';
 import { ErrorCode, Permission } from '@tomato/constants';
 import { hashPassword } from '../../common/crypto/password';
 import { AuthRepository } from './auth.repository';
@@ -8,7 +6,6 @@ import { AuthService } from './auth.service';
 import type { AuthUserRecord } from './auth.types';
 
 describe('AuthService', () => {
-  const configService = { get: () => false } as unknown as ConfigService<Env, true>;
   let authRepository: jest.Mocked<Pick<AuthRepository, 'findUserByUsername' | 'findSessionUser' | 'createSession' | 'deleteSession' | 'deleteExpiredSessions' | 'deleteUserSessions'>>;
   let authService: AuthService;
   let user: AuthUserRecord;
@@ -36,7 +33,7 @@ describe('AuthService', () => {
       deleteExpiredSessions: jest.fn(),
       deleteUserSessions: jest.fn(),
     };
-    authService = new AuthService(authRepository as unknown as AuthRepository, configService);
+    authService = new AuthService(authRepository as unknown as AuthRepository);
   });
 
   it('stores only the hash of the session token', async () => {
@@ -78,5 +75,13 @@ describe('AuthService', () => {
     authRepository.findSessionUser.mockResolvedValue(null);
 
     await expect(authService.authenticate('token')).resolves.toBeNull();
+  });
+
+  it.each([
+    ['https://pea.example.com', true],
+    ['http://10.0.0.5:3000', false],
+    [undefined, false],
+  ])('marks the cookie Secure from the Origin %s', (origin, isSecure) => {
+    expect(authService.loginCookieOptions(origin)).toMatchObject({ httpOnly: true, secure: isSecure });
   });
 });

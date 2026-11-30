@@ -47,7 +47,7 @@ Only the SHA-256 of the cookie token is stored (`sessions`). Passwords are hashe
 lowercased. A new password, or deleting the user, ends all of the user's sessions. Permission changes apply on the
 next request.
 
-`SESSION_COOKIE_SECURE=true` marks the cookie `Secure`; set it when the app is served over HTTPS.
+The cookie is marked `Secure` when the sign-in request's `Origin` is `https://`, so HTTPS behind a proxy needs no setting.
 
 ## Web
 

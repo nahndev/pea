@@ -26,7 +26,6 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-pea}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-pea}
       UPLOAD_DIR: /data/uploads
       SHARE_STORAGE_DIR: /storage
-      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       TZ: ${TZ:-UTC}
     volumes:
