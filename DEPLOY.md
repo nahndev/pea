@@ -117,28 +117,6 @@ alias pea='docker compose -f docker-compose.prod.yml --env-file deploy.env'
 
 Do not run `down -v`: it deletes the `postgres-data` and `uploads` volumes.
 
-## Backup and restore
-
-The data to keep is the `postgres-data` volume (everything) and the `uploads` volume (the log files stored with each analysis).
-
-Back up:
-
-```bash
-pea exec -T postgres pg_dump -U pea -Fc pea > pea-$(date +%F).dump
-docker run --rm -v pea_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads-$(date +%F).tgz -C /data .
-```
-
-Restore into a running stack:
-
-```bash
-pea stop api web
-pea exec -T postgres pg_restore -U pea -d pea --clean --if-exists < pea-2026-11-30.dump
-docker run --rm -v pea_uploads:/data -v "$PWD":/backup alpine tar xzf /backup/uploads-2026-11-30.tgz -C /data
-pea start api web
-```
-
-Keep `deploy.env` with the backups. Without the same `DATABASE_CONNECTION_KEY`, the saved database connections cannot be read.
-
 ## HTTPS
 
 The stack serves plain HTTP. For HTTPS, put a reverse proxy (Nginx, Caddy, Traefik) in front of `WEB_PORT`, then set `SESSION_COOKIE_SECURE=true` and run `up -d` again. The proxy only needs to forward to the web app; `/rest` goes through it.
