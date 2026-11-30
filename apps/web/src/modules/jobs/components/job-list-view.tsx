@@ -1,8 +1,9 @@
 'use client';
 
 import { JobSortField } from '@tomato/constants';
-import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
+import { RunJobButton } from '@/modules/job-histories';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
@@ -48,6 +49,9 @@ export function JobListView({ params }: JobListViewProps) {
                 <SortableTableHead field={JobSortField.UPDATED_AT} cacheKey={SortTable.JOBS} ordering={params.ordering} href={sortHref}>
                   Updated
                 </SortableTableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -67,6 +71,9 @@ export function JobListView({ params }: JobListViewProps) {
                     <StatusBadge style={isActive ? { label: 'Active', intent: 'success' } : { label: 'Paused', intent: 'neutral' }} hasDot />
                   </TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(updatedAt)}</TableCell>
+                  <TableCell className="text-right">
+                    <RunJobButton jobId={id} isCompact />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
