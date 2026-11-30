@@ -1,14 +1,15 @@
 'use client';
 
 import { AnalysisSchema } from '@tomato/constants';
-import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
+import { Button, Input, Label } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { AnalysisSchemaSelect } from '@/shared/components/analysis-schema-select';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
 import { PageHeader } from '@/shared/components/page-header';
-import { ANALYSIS_SCHEMA_LABEL, DEFAULT_ANALYSIS_SCHEMA, analysisSchemaValues } from '@/shared/lib/analysis-schema.constants';
+import { DEFAULT_ANALYSIS_SCHEMA } from '@/shared/lib/analysis-schema.constants';
 import { LOG_FILE_ERRORS } from '@/shared/lib/log-file.constants';
 import { AddOnSwitches } from '@/modules/add-ons';
 import { DatabaseSelect } from '@/modules/databases';
@@ -76,21 +77,7 @@ export function NewAnalysisForm({ repo = '', schema: initialSchema = DEFAULT_ANA
           <Input id="repo" name="repo" defaultValue={repo} placeholder="acme/shop-api" maxLength={255} aria-invalid={Boolean(fieldErrors.repo)} aria-describedby="repo-error" required />
           <FieldError id="repo-error" message={fieldErrors.repo} />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="schema">Schema</Label>
-          <Select value={schema} onValueChange={(value) => changeSchema(value as AnalysisSchema)}>
-            <SelectTrigger id="schema" className="w-56" aria-invalid={Boolean(fieldErrors.schema)}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {analysisSchemaValues.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {ANALYSIS_SCHEMA_LABEL[value]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <AnalysisSchemaSelect id="schema" value={schema} onChange={changeSchema} error={fieldErrors.schema} className="w-56" />
         <div className="flex flex-col gap-2">
           <Label htmlFor="title">Title</Label>
           <Input id="title" name="title" placeholder="Release 1.2 — checkout refactor" maxLength={255} aria-invalid={Boolean(fieldErrors.title)} aria-describedby="title-error" required />

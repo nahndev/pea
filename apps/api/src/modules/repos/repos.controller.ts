@@ -21,6 +21,7 @@ export class ReposController {
   constructor(private readonly reposService: ReposService) {}
 
   @Get()
+  @RequirePermission(Permission.REPO_VIEW, Permission.MANAGER_JOB)
   @ApiOkResponse()
   findAll(@Query() query: ListReposQueryDto) {
     return this.reposService.findAll(query);

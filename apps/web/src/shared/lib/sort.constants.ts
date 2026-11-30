@@ -10,6 +10,8 @@ export const SortTable = {
   DATABASES: 'databases',
   USERS: 'users',
   GROUPS: 'groups',
+  LOG_SOURCES: 'log-sources',
+  JOBS: 'jobs',
 } as const;
 export type SortTable = (typeof SortTable)[keyof typeof SortTable];
 

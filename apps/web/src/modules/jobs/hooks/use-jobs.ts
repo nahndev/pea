@@ -1,0 +1,36 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { JobInput, JobListParams } from '../jobs.schemas';
+import { jobsService } from '../services/jobs.service';
+
+export const useJobs = (params: JobListParams = {}) => useQuery({ queryKey: ['jobs', 'list', params], queryFn: () => jobsService.list(params) });
+
+export const useJob = (jobId: string) => useQuery({ queryKey: ['jobs', jobId], queryFn: () => jobsService.get(jobId) });
+
+/** Log sources count the jobs using them */
+export const useCreateJob = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: JobInput) => jobsService.create(input),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['jobs'] }), queryClient.invalidateQueries({ queryKey: ['log-sources'] })]),
+  });
+};
+
+export const useUpdateJob = (jobId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: JobInput) => jobsService.update(jobId, input),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['jobs'] }), queryClient.invalidateQueries({ queryKey: ['log-sources'] })]),
+  });
+};
+
+export const useDeleteJob = (jobId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => jobsService.remove(jobId),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['jobs', jobId] });
+      return queryClient.invalidateQueries({ queryKey: ['log-sources'] });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['jobs', 'list'] }),
+  });
+};

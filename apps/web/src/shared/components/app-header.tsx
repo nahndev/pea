@@ -14,6 +14,8 @@ const NAV_LINKS = [
   { href: '/metrics', label: 'Metrics', permission: Permission.MANAGER_METRIC },
   { href: '/databases', label: 'Databases', permission: Permission.MANAGER_DATABASE },
   { href: '/charts', label: 'Chart', permission: Permission.MANAGER_METRIC },
+  { href: '/log-sources', label: 'Log sources', permission: Permission.MANAGER_LOG_SOURCE },
+  { href: '/jobs', label: 'Jobs', permission: Permission.MANAGER_JOB },
   { href: '/users', label: 'Users', permission: Permission.MANAGER_USER },
   { href: '/groups', label: 'Groups', permission: Permission.MANAGER_USER },
 ];

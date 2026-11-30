@@ -11,6 +11,8 @@ import { ConditionsModule } from './modules/conditions/conditions.module';
 import { DatabasesModule } from './modules/databases/databases.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { IssuesModule } from './modules/issues/issues.module';
+import { JobsModule } from './modules/jobs/jobs.module';
+import { LogSourcesModule } from './modules/log-sources/log-sources.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { RulesModule } from './modules/rules/rules.module';
 import { UsersModule } from './modules/users/users.module';
@@ -32,6 +34,8 @@ import { PrismaModule } from './prisma/prisma.module';
     MetricsModule,
     ConditionsModule,
     DatabasesModule,
+    LogSourcesModule,
+    JobsModule,
     AnalysisResultModule,
   ],
   controllers: [HealthController],

@@ -1,0 +1,74 @@
+'use client';
+
+import { JobSortField } from '@tomato/constants';
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
+import Link from 'next/link';
+import { EmptyState } from '@/shared/components/empty-state';
+import { ErrorState } from '@/shared/components/error-state';
+import { SortableTableHead } from '@/shared/components/sortable-table-head';
+import { StatusBadge } from '@/shared/components/status-badge';
+import { TableSkeleton } from '@/shared/components/table-skeleton';
+import { formatDateTime } from '@/shared/lib/format';
+import { buildHref } from '@/shared/lib/pagination';
+import { SortTable } from '@/shared/lib/sort.constants';
+import { useJobs } from '../hooks/use-jobs';
+import type { JobListParams } from '../jobs.schemas';
+
+interface JobListViewProps {
+  params: JobListParams;
+}
+
+export function JobListView({ params }: JobListViewProps) {
+  const { data, error, isPending } = useJobs(params);
+  const sortHref = (next: string | undefined) => buildHref('/jobs', { ordering: next });
+
+  return (
+    <section className="flex flex-col gap-4">
+      {isPending ? <TableSkeleton /> : null}
+      {error ? <ErrorState error={error} /> : null}
+      {data?.length === 0 ? <EmptyState title="No job yet">Add a job to run analyses on a schedule.</EmptyState> : null}
+      {data && data.length > 0 ? (
+        <div className="rounded-lg border bg-card shadow-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <SortableTableHead field={JobSortField.NAME} cacheKey={SortTable.JOBS} ordering={params.ordering} href={sortHref}>
+                  Name
+                </SortableTableHead>
+                <SortableTableHead field={JobSortField.CRON_EXPRESSION} cacheKey={SortTable.JOBS} ordering={params.ordering} href={sortHref}>
+                  Schedule
+                </SortableTableHead>
+                <SortableTableHead field={JobSortField.TASK_COUNT} cacheKey={SortTable.JOBS} ordering={params.ordering} href={sortHref} className="text-right">
+                  Tasks
+                </SortableTableHead>
+                <SortableTableHead field={JobSortField.IS_ACTIVE} cacheKey={SortTable.JOBS} ordering={params.ordering} href={sortHref}>
+                  Status
+                </SortableTableHead>
+                <SortableTableHead field={JobSortField.UPDATED_AT} cacheKey={SortTable.JOBS} ordering={params.ordering} href={sortHref}>
+                  Updated
+                </SortableTableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.map(({ id, name, cronExpression, taskCount, isActive, updatedAt }) => (
+                <TableRow key={id}>
+                  <TableCell className="font-medium">
+                    <Link href={`/jobs/${id}`} className="hover:underline focus-ring rounded-sm">
+                      {name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">{cronExpression}</TableCell>
+                  <TableCell className="text-right tabular-nums">{taskCount}</TableCell>
+                  <TableCell>
+                    <StatusBadge style={isActive ? { label: 'Active', intent: 'success' } : { label: 'Paused', intent: 'neutral' }} />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{formatDateTime(updatedAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : null}
+    </section>
+  );
+}

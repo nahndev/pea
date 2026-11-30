@@ -7,6 +7,8 @@ export const Permission = {
   MANAGER_METRIC: 'manager:metric',
   MANAGER_DATABASE: 'manager:database',
   MANAGER_USER: 'manager:user',
+  MANAGER_LOG_SOURCE: 'manager:log-source',
+  MANAGER_JOB: 'manager:job',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];

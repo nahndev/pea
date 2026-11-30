@@ -95,3 +95,22 @@ export const GroupSortField = {
 } as const;
 
 export type GroupSortField = (typeof GroupSortField)[keyof typeof GroupSortField];
+
+export const LogSourceSortField = {
+  NAME: 'name',
+  FILE_PATTERN: 'filePattern',
+  JOB_COUNT: 'jobCount',
+  UPDATED_AT: 'updatedAt',
+} as const;
+
+export type LogSourceSortField = (typeof LogSourceSortField)[keyof typeof LogSourceSortField];
+
+export const JobSortField = {
+  NAME: 'name',
+  CRON_EXPRESSION: 'cronExpression',
+  TASK_COUNT: 'taskCount',
+  IS_ACTIVE: 'isActive',
+  UPDATED_AT: 'updatedAt',
+} as const;
+
+export type JobSortField = (typeof JobSortField)[keyof typeof JobSortField];

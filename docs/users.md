@@ -7,16 +7,18 @@ what the user can do.
 
 `Permission` in `@tomato/constants`:
 
-| Permission          | Grants                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| `repo:view`         | Repos, analyses, issues, metric results and trends                                  |
-| `repo:analysis`     | Create repos, run and re-run analyses, change issue status; list databases, add-ons |
-| `repo:delete`       | Delete repos                                                                        |
-| `manager:rule`      | Rules menu                                                                          |
-| `manager:condition` | Conditions menu (also lists metrics)                                                |
-| `manager:metric`    | Metrics and Chart menus                                                             |
-| `manager:database`  | Databases menu                                                                      |
-| `manager:user`      | Users and Groups menus                                                              |
+| Permission           | Grants                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| `repo:view`          | Repos, analyses, issues, metric results and trends                                  |
+| `repo:analysis`      | Create repos, run and re-run analyses, change issue status; list databases, add-ons |
+| `repo:delete`        | Delete repos                                                                        |
+| `manager:rule`       | Rules menu                                                                          |
+| `manager:condition`  | Conditions menu (also lists metrics)                                                |
+| `manager:metric`     | Metrics and Chart menus                                                             |
+| `manager:database`   | Databases menu                                                                      |
+| `manager:user`       | Users and Groups menus                                                              |
+| `manager:log-source` | Log sources menu                                                                    |
+| `manager:job`        | Jobs menu (also lists log sources and repos)                                        |
 
 A new permission is added to `Permission`, to `PERMISSION_SECTIONS` (web, `groups.constants.ts`) for its switch,
 and to the routes that need it. The seed grants it to `Administrators`.

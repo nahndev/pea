@@ -6,6 +6,8 @@ import { reposService } from '../services/repos.service';
 export const useRepos = (params: RepoListParams) =>
   useQuery({ queryKey: ['repos', 'list', params], queryFn: () => reposService.list(params) });
 
+export const useRepoOptions = () => useQuery({ queryKey: ['repos', 'options'], queryFn: () => reposService.listOptions() });
+
 export const useRepo = (repoId: string) =>
   useQuery({ queryKey: ['repos', repoId], queryFn: () => reposService.get(repoId) });
 

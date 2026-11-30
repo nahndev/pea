@@ -1,0 +1,116 @@
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { type AnalysisSchema, ErrorCode, type JobSortField, JobTaskType } from '@tomato/constants';
+import type { AnalysisTaskView, JobSummary, JobView } from '@tomato/types';
+import { Prisma } from '../../generated/client';
+import { type Ordering, sortItems } from '../../common/sort/sort';
+import { AddOnsService } from '../add-ons/add-ons.service';
+import { LogSourcesService } from '../log-sources/log-sources.service';
+import { ReposService } from '../repos/repos.service';
+import type { AnalysisTaskDto } from './dto/analysis-task.dto';
+import { CreateJobDto } from './dto/create-job.dto';
+import { UpdateJobDto } from './dto/update-job.dto';
+import { JobsRepository } from './jobs.repository';
+import type { AnalysisTaskData, JobWithTasks } from './jobs.types';
+
+const UNIQUE_VIOLATION_CODE = 'P2002';
+const FOREIGN_KEY_VIOLATION_CODE = 'P2003';
+
+const SORT_VALUE: Record<JobSortField, (job: JobSummary) => string | number> = {
+  name: ({ name }) => name,
+  cronExpression: ({ cronExpression }) => cronExpression,
+  taskCount: ({ taskCount }) => taskCount,
+  isActive: ({ isActive }) => Number(isActive),
+  updatedAt: ({ updatedAt }) => Date.parse(updatedAt),
+};
+
+const hasPrismaCode = (error: unknown, code: string) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
+
+@Injectable()
+export class JobsService {
+  constructor(
+    private readonly jobsRepository: JobsRepository,
+    private readonly logSourcesService: LogSourcesService,
+    private readonly reposService: ReposService,
+    private readonly addOnsService: AddOnsService,
+  ) {}
+
+  async findAll(ordering: Ordering<JobSortField> = []): Promise<JobSummary[]> {
+    const jobs = await this.jobsRepository.findAll();
+    return sortItems(jobs.map((job) => this.toSummary(job)), SORT_VALUE, ordering);
+  }
+
+  async findOne(id: string): Promise<JobView> {
+    return this.toView(await this.findRecord(id));
+  }
+
+  async create({ tasks, ...data }: CreateJobDto): Promise<JobView> {
+    const taskData = await this.toTaskData(tasks);
+    return this.toView(await this.save(() => this.jobsRepository.create(data, taskData)));
+  }
+
+  async update(id: string, { tasks, ...data }: UpdateJobDto): Promise<JobView> {
+    await this.findRecord(id);
+    const taskData = tasks && (await this.toTaskData(tasks));
+    return this.toView(await this.save(() => this.jobsRepository.update(id, data, taskData)));
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.findRecord(id);
+    await this.jobsRepository.delete(id);
+  }
+
+  private async findRecord(id: string): Promise<JobWithTasks> {
+    const job = await this.jobsRepository.findById(id);
+    if (!job) throw new NotFoundException({ code: ErrorCode.JOB_NOT_FOUND });
+    return job;
+  }
+
+  private async toTaskData(tasks: AnalysisTaskDto[]): Promise<AnalysisTaskData[]> {
+    for (const { logSourceId, repoId, schema, addOn } of tasks) {
+      await this.logSourcesService.verify(logSourceId);
+      await this.reposService.findOne(repoId);
+      if (addOn) this.addOnsService.verify(addOn, schema);
+    }
+    return tasks.map(({ addOn, ...task }) => ({ ...task, addOn: addOn ?? null }));
+  }
+
+  private async save(write: () => Promise<JobWithTasks>): Promise<JobWithTasks> {
+    try {
+      return await write();
+    } catch (error) {
+      if (hasPrismaCode(error, UNIQUE_VIOLATION_CODE)) throw new ConflictException({ code: ErrorCode.JOB_ALREADY_EXISTS });
+      if (hasPrismaCode(error, FOREIGN_KEY_VIOLATION_CODE)) throw new NotFoundException({ code: ErrorCode.NOT_FOUND });
+      throw error;
+    }
+  }
+
+  private toSummary({ id, name, cronExpression, isActive, tasks, updatedAt }: JobWithTasks): JobSummary {
+    return { id, name, cronExpression, isActive, taskCount: tasks.length, updatedAt: updatedAt.toISOString() };
+  }
+
+  private toView(job: JobWithTasks): JobView {
+    return {
+      ...this.toSummary(job),
+      tasks: job.tasks.flatMap(({ analysis, ...task }) => (analysis ? [this.toTaskView(task, analysis)] : [])),
+      createdAt: job.createdAt.toISOString(),
+    };
+  }
+
+  private toTaskView(
+    { id, name, position }: Pick<JobWithTasks['tasks'][number], 'id' | 'name' | 'position'>,
+    analysis: NonNullable<JobWithTasks['tasks'][number]['analysis']>,
+  ): AnalysisTaskView {
+    const { logSource, repo, schema, addOn, title } = analysis;
+    return {
+      id,
+      type: JobTaskType.ANALYSIS,
+      name,
+      position,
+      logSource: this.logSourcesService.toSummary(logSource),
+      repo: { id: repo.id, name: repo.name, slug: repo.slug },
+      schema: schema as AnalysisSchema,
+      addOn,
+      title,
+    };
+  }
+}

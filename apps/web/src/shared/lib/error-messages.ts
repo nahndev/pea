@@ -44,6 +44,11 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.GROUP_NOT_FOUND]: 'This group does not exist.',
   [ErrorCode.GROUP_ALREADY_EXISTS]: 'A group with this name already exists.',
   [ErrorCode.GROUP_IN_USE]: 'This group still has users and cannot be deleted.',
+  [ErrorCode.LOG_SOURCE_NOT_FOUND]: 'This log source does not exist.',
+  [ErrorCode.LOG_SOURCE_ALREADY_EXISTS]: 'A log source with this name already exists.',
+  [ErrorCode.LOG_SOURCE_IN_USE]: 'This log source is used by jobs and cannot be deleted.',
+  [ErrorCode.JOB_NOT_FOUND]: 'This job does not exist.',
+  [ErrorCode.JOB_ALREADY_EXISTS]: 'A job with this name already exists.',
 };
 
 export const getErrorMessage = (code: ErrorCode) => ERROR_MESSAGES[code];

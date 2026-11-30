@@ -10,21 +10,22 @@ datasource db {
 }
 
 model Repo {
-  id       String     @id @default(uuid(7)) @db.Uuid
-  name     String     @unique @db.VarChar(255)
-  slug     String     @unique @db.VarChar(255)
-  analyses Analysis[]
+  id            String         @id @default(uuid(7)) @db.Uuid
+  name          String         @unique @db.VarChar(255)
+  slug          String         @unique @db.VarChar(255)
+  analyses      Analysis[]
+  analysisTasks AnalysisTask[]
 
   @@map("repos")
 }
 
 model Analysis {
   id           String                @id @default(uuid(7)) @db.Uuid
-  repoId     String                @map("repo_id") @db.Uuid
+  repoId       String                @map("repo_id") @db.Uuid
   schema       String                @db.VarChar(20)
   title        String                @db.VarChar(255)
   createdAt    DateTime              @default(now()) @map("created_at")
-  repo       Repo                @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  repo         Repo                  @relation(fields: [repoId], references: [id], onDelete: Cascade)
   results      AnalysisResult[]
   apiData      ApiAnalysisData?
   databaseData DatabaseAnalysisData?
@@ -263,4 +264,63 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// How to load a log file. `type` is a LogSourceType value.
+/// `filePattern` supports {date} / {time}, formatted with PHP date tokens (Monolog `date_format`).
+model LogSource {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  name        String         @unique @db.VarChar(255)
+  type        String         @db.VarChar(20)
+  filePattern String         @map("file_pattern") @db.VarChar(1024)
+  dateFormat  String         @default("Y-m-d") @map("date_format") @db.VarChar(50)
+  timeFormat  String         @default("H-i-s") @map("time_format") @db.VarChar(50)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  tasks       AnalysisTask[]
+
+  @@map("log_sources")
+}
+
+model Job {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  name           String    @unique @db.VarChar(255)
+  cronExpression String    @map("cron_expression") @db.VarChar(100)
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  tasks          JobTask[]
+
+  @@map("jobs")
+}
+
+/// `type` is a JobTaskType value; details live in the per-type table.
+model JobTask {
+  id       String        @id @default(uuid(7)) @db.Uuid
+  jobId    String        @map("job_id") @db.Uuid
+  type     String        @db.VarChar(20)
+  name     String        @db.VarChar(255)
+  position Int
+  job      Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  analysis AnalysisTask?
+
+  @@unique([jobId, position])
+  @@map("job_tasks")
+}
+
+/// `title` supports {date} / {time}.
+model AnalysisTask {
+  jobTaskId   String    @id @map("job_task_id") @db.Uuid
+  logSourceId String    @map("log_source_id") @db.Uuid
+  repoId      String    @map("repo_id") @db.Uuid
+  schema      String    @db.VarChar(20)
+  addOn       String?   @map("add_on") @db.VarChar(64)
+  title       String    @db.VarChar(255)
+  jobTask     JobTask   @relation(fields: [jobTaskId], references: [id], onDelete: Cascade)
+  logSource   LogSource @relation(fields: [logSourceId], references: [id], onDelete: Restrict)
+  repo        Repo      @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@index([logSourceId])
+  @@index([repoId])
+  @@map("analysis_tasks")
 }
