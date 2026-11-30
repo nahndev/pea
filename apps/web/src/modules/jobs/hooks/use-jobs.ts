@@ -12,12 +12,12 @@ export const useActiveJobCount = () => {
 
 export const useJob = (jobId: string) => useQuery({ queryKey: ['jobs', jobId], queryFn: () => jobsService.get(jobId) });
 
-/** Log sources count the jobs using them */
+/** Resources count the jobs using them */
 export const useCreateJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: JobInput) => jobsService.create(input),
-    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['jobs'] }), queryClient.invalidateQueries({ queryKey: ['log-sources'] })]),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['jobs'] }), queryClient.invalidateQueries({ queryKey: ['resources'] })]),
   });
 };
 
@@ -25,7 +25,7 @@ export const useUpdateJob = (jobId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: JobInput) => jobsService.update(jobId, input),
-    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['jobs'] }), queryClient.invalidateQueries({ queryKey: ['log-sources'] })]),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['jobs'] }), queryClient.invalidateQueries({ queryKey: ['resources'] })]),
   });
 };
 
@@ -35,7 +35,7 @@ export const useDeleteJob = (jobId: string) => {
     mutationFn: () => jobsService.remove(jobId),
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: ['jobs', jobId] });
-      return queryClient.invalidateQueries({ queryKey: ['log-sources'] });
+      return queryClient.invalidateQueries({ queryKey: ['resources'] });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['jobs', 'list'] }),
   });

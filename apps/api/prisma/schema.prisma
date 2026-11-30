@@ -232,9 +232,9 @@ model Session {
   @@map("sessions")
 }
 
-/// How to load a log file. `type` is a LogSourceType value.
+/// How to load a log file. `type` is a ResourceType value.
 /// `filePattern` supports {date} / {time}, formatted with PHP date tokens (Monolog `date_format`).
-model LogSource {
+model Resource {
   id          String         @id @default(uuid(7)) @db.Uuid
   name        String         @unique @db.VarChar(255)
   type        String         @db.VarChar(20)
@@ -245,7 +245,7 @@ model LogSource {
   updatedAt   DateTime       @updatedAt @map("updated_at")
   tasks       AnalysisTask[]
 
-  @@map("log_sources")
+  @@map("resources")
 }
 
 model Job {
@@ -299,17 +299,17 @@ model JobTask {
 
 /// `title` supports {date} / {time}.
 model AnalysisTask {
-  jobTaskId   String    @id @map("job_task_id") @db.Uuid
-  logSourceId String    @map("log_source_id") @db.Uuid
-  repoId      String    @map("repo_id") @db.Uuid
-  schema      String    @db.VarChar(20)
-  addOn       String?   @map("add_on") @db.VarChar(64)
-  title       String    @db.VarChar(255)
-  jobTask     JobTask   @relation(fields: [jobTaskId], references: [id], onDelete: Cascade)
-  logSource   LogSource @relation(fields: [logSourceId], references: [id], onDelete: Restrict)
-  repo        Repo      @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  jobTaskId  String   @id @map("job_task_id") @db.Uuid
+  resourceId String   @map("resource_id") @db.Uuid
+  repoId     String   @map("repo_id") @db.Uuid
+  schema     String   @db.VarChar(20)
+  addOn      String?  @map("add_on") @db.VarChar(64)
+  title      String   @db.VarChar(255)
+  jobTask    JobTask  @relation(fields: [jobTaskId], references: [id], onDelete: Cascade)
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  repo       Repo     @relation(fields: [repoId], references: [id], onDelete: Cascade)
 
-  @@index([logSourceId])
+  @@index([resourceId])
   @@index([repoId])
   @@map("analysis_tasks")
 }

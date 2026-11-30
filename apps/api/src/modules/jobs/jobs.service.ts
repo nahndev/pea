@@ -5,7 +5,7 @@ import type { AnalysisTaskView, JobSummary, JobView } from '@tomato/types';
 import { Prisma } from '../../generated/client';
 import { type Ordering, sortItems } from '../../common/sort/sort';
 import { AddOnsService } from '../add-ons/add-ons.service';
-import { LogSourcesService } from '../log-sources/log-sources.service';
+import { ResourcesService } from '../resources/resources.service';
 import { ReposService } from '../repos/repos.service';
 import type { AnalysisTaskDto } from './dto/analysis-task.dto';
 import { CreateJobDto } from './dto/create-job.dto';
@@ -30,7 +30,7 @@ const hasPrismaCode = (error: unknown, code: string) => error instanceof Prisma.
 export class JobsService {
   constructor(
     private readonly jobsRepository: JobsRepository,
-    private readonly logSourcesService: LogSourcesService,
+    private readonly resourcesService: ResourcesService,
     private readonly reposService: ReposService,
     private readonly addOnsService: AddOnsService,
     private readonly eventEmitter: EventEmitter2,
@@ -80,8 +80,8 @@ export class JobsService {
   }
 
   private async toTaskData(tasks: AnalysisTaskDto[]): Promise<AnalysisTaskData[]> {
-    for (const { logSourceId, repoId, schema, addOn } of tasks) {
-      await this.logSourcesService.verify(logSourceId);
+    for (const { resourceId, repoId, schema, addOn } of tasks) {
+      await this.resourcesService.verify(resourceId);
       await this.reposService.findOne(repoId);
       if (addOn) this.addOnsService.verify(addOn, schema);
     }
@@ -114,13 +114,13 @@ export class JobsService {
     { id, name, position }: Pick<JobWithTasks['tasks'][number], 'id' | 'name' | 'position'>,
     analysis: NonNullable<JobWithTasks['tasks'][number]['analysis']>,
   ): AnalysisTaskView {
-    const { logSource, repo, schema, addOn, title } = analysis;
+    const { resource, repo, schema, addOn, title } = analysis;
     return {
       id,
       type: JobTaskType.ANALYSIS,
       name,
       position,
-      logSource: this.logSourcesService.toSummary(logSource),
+      resource: this.resourcesService.toSummary(resource),
       repo: { id: repo.id, name: repo.name, slug: repo.slug },
       schema: schema as AnalysisSchema,
       addOn,

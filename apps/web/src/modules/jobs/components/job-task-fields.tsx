@@ -1,7 +1,7 @@
 "use client";
 
 import { AddOnSwitches } from "@/modules/add-ons";
-import { LogSourceSelect } from "@/modules/log-sources";
+import { ResourceSelect } from "@/modules/resources";
 import { RepoSelect } from "@/modules/repos";
 import { AnalysisSchemaSelect } from "@/shared/components/analysis-schema-select";
 import { FieldError } from "@/shared/components/field-error";
@@ -12,7 +12,7 @@ import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 export interface TaskDraft {
   key: string;
   name: string;
-  logSourceId: string;
+  resourceId: string;
   repoId: string;
   schema: AnalysisSchema;
   addOn?: string;
@@ -100,11 +100,11 @@ export function JobTaskFields({
           </Button>
         </div>
       </div>
-      <LogSourceSelect
-        id={fieldId("logSourceId")}
-        value={task.logSourceId}
-        onChange={(logSourceId) => onChange({ logSourceId })}
-        error={errorOf("logSourceId")}
+      <ResourceSelect
+        id={fieldId("resourceId")}
+        value={task.resourceId}
+        onChange={(resourceId) => onChange({ resourceId })}
+        error={errorOf("resourceId")}
         disabled={disabled}
       />
       <div className="grid gap-4 sm:grid-cols-2">

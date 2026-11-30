@@ -4,7 +4,7 @@ import { isNavItemActive, navSectionOf } from './navigation';
 describe('navigation', () => {
   it('finds the section of a page and its sub pages', () => {
     expect(navSectionOf('/jobs')).toBe('Automation');
-    expect(navSectionOf('/log-sources/1')).toBe('Sources');
+    expect(navSectionOf('/resources/1')).toBe('Sources');
     expect(navSectionOf('/login')).toBeUndefined();
   });
 

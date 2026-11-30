@@ -1,10 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
-import { AnalysisSchema, ErrorCode, JobHistoryStatus, JobTaskStatus, JobTaskType, LogSourceType } from '@tomato/constants';
+import { AnalysisSchema, ErrorCode, JobHistoryStatus, JobTaskStatus, JobTaskType, ResourceType } from '@tomato/constants';
 import type { AnalysesService } from '../analyses/analyses.service';
 import type { AnalysisResultService } from '../analysis-result/analysis-result.service';
 import type { ShareStorageService } from '../files/share-storage.service';
 import type { JobToRun } from '../jobs/jobs.types';
-import type { LogSourcesService } from '../log-sources/log-sources.service';
+import type { ResourcesService } from '../resources/resources.service';
 import type { JobHistoriesRepository } from './job-histories.repository';
 import type { JobRunState } from './job-histories.types';
 import { JobRunnerService } from './job-runner.service';
@@ -13,10 +13,10 @@ describe('JobRunnerService', () => {
   const runAt = new Date(2026, 10, 30, 1, 0, 0);
   const at = new Date('2026-11-01T00:00:00.000Z');
   const repo = { id: 'repo-1', name: 'acme/shop-api', slug: 'acme-shop-api' };
-  const logSource = {
+  const resource = {
     id: 'source-1',
     name: 'Slow API',
-    type: LogSourceType.LOCAL_FILE,
+    type: ResourceType.LOCAL_FILE,
     filePattern: 'slow_api/prod-{date}.log',
     dateFormat: 'Y-m-d',
     timeFormat: 'H-i-s',
@@ -29,7 +29,7 @@ describe('JobRunnerService', () => {
     type: JobTaskType.ANALYSIS,
     name: `Task ${id}`,
     position: 0,
-    analysis: { jobTaskId: id, logSourceId: logSource.id, repoId: repo.id, schema: AnalysisSchema.API, addOn: 'leaneo', title: 'Daily {date}', logSource, repo },
+    analysis: { jobTaskId: id, resourceId: resource.id, repoId: repo.id, schema: AnalysisSchema.API, addOn: 'leaneo', title: 'Daily {date}', resource, repo },
   });
   const job = (...ids: string[]): JobToRun => ({
     id: 'job-1',
@@ -54,13 +54,13 @@ describe('JobRunnerService', () => {
     shareStorageService = { verifyFile: jest.fn() };
     analysesService = { createFromFile: jest.fn().mockResolvedValue({ id: 'analysis-1' }) };
     analysisResultService = { run: jest.fn().mockResolvedValue({ issueCount: 3 }) };
-    const logSourcesService = {
+    const resourcesService = {
       resolvePath: () => '/storage/slow_api/prod-2026-11-30.log',
-      toSummary: ({ id, name, type }: typeof logSource) => ({ id, name, type }),
+      toSummary: ({ id, name, type }: typeof resource) => ({ id, name, type }),
     };
     jobRunnerService = new JobRunnerService(
       jobHistoriesRepository as unknown as JobHistoriesRepository,
-      logSourcesService as unknown as LogSourcesService,
+      resourcesService as unknown as ResourcesService,
       shareStorageService as unknown as ShareStorageService,
       analysesService as unknown as AnalysesService,
       analysisResultService as unknown as AnalysisResultService,

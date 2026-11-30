@@ -9,7 +9,7 @@ export const SortTable = {
   CONDITIONS: 'conditions',
   USERS: 'users',
   GROUPS: 'groups',
-  LOG_SOURCES: 'log-sources',
+  RESOURCES: 'resources',
   JOBS: 'jobs',
 } as const;
 export type SortTable = (typeof SortTable)[keyof typeof SortTable];

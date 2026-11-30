@@ -1,5 +1,5 @@
 import type { AnalysisSchema, ErrorCode, JobHistoryStatus, JobLogLevel, JobTaskStatus, JobTaskType, JobTrigger } from '@tomato/constants';
-import type { LogSourceSummary } from './log-source.types';
+import type { ResourceSummary } from './resource.types';
 import type { Repo } from './repo.types';
 import type { UserSummary } from './user.types';
 
@@ -8,7 +8,7 @@ export interface AnalysisTaskView {
   type: typeof JobTaskType.ANALYSIS;
   name: string;
   position: number;
-  logSource: LogSourceSummary;
+  resource: ResourceSummary;
   repo: Repo;
   schema: AnalysisSchema;
   addOn: string | null;
@@ -56,7 +56,7 @@ export interface JobHistoryTaskDetail {
   schema: AnalysisSchema;
   addOn: string | null;
   repo: Repo;
-  logSource: LogSourceSummary;
+  resource: ResourceSummary;
   /** Resolved path of the log file */
   file: string | null;
   title: string;

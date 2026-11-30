@@ -17,14 +17,14 @@ interface JobFormProps {
   job?: JobView;
 }
 
-const newTask = (position: number): TaskDraft => ({ key: crypto.randomUUID(), name: `Analysis ${position}`, logSourceId: '', repoId: '', schema: AnalysisSchema.API, title: DEFAULT_TASK_TITLE });
+const newTask = (position: number): TaskDraft => ({ key: crypto.randomUUID(), name: `Analysis ${position}`, resourceId: '', repoId: '', schema: AnalysisSchema.API, title: DEFAULT_TASK_TITLE });
 
 const toDrafts = (job?: JobView): TaskDraft[] =>
   job
-    ? job.tasks.map(({ id, name, logSource, repo, schema, addOn, title }) => ({
+    ? job.tasks.map(({ id, name, resource, repo, schema, addOn, title }) => ({
         key: id,
         name,
-        logSourceId: logSource.id,
+        resourceId: resource.id,
         repoId: repo.id,
         schema: schema as AnalysisSchema,
         addOn: addOn ?? undefined,

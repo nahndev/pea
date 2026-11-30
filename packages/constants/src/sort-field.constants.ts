@@ -87,14 +87,14 @@ export const GroupSortField = {
 
 export type GroupSortField = (typeof GroupSortField)[keyof typeof GroupSortField];
 
-export const LogSourceSortField = {
+export const ResourceSortField = {
   NAME: 'name',
   FILE_PATTERN: 'filePattern',
   JOB_COUNT: 'jobCount',
   UPDATED_AT: 'updatedAt',
 } as const;
 
-export type LogSourceSortField = (typeof LogSourceSortField)[keyof typeof LogSourceSortField];
+export type ResourceSortField = (typeof ResourceSortField)[keyof typeof ResourceSortField];
 
 export const JobSortField = {
   NAME: 'name',

@@ -7,7 +7,7 @@ const messages = (input: unknown) => {
   return result.success ? [] : result.error.issues.map(({ path, message }) => `${path.join('.')}:${message}`);
 };
 
-const task = { type: JobTaskType.ANALYSIS, name: 'Slow API', logSourceId: 'source-1', repoId: 'repo-1', schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' };
+const task = { type: JobTaskType.ANALYSIS, name: 'Slow API', resourceId: 'source-1', repoId: 'repo-1', schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' };
 const valid = { name: 'Leaneo daily', cronExpression: '0 1 * * *', isActive: true, tasks: [task] };
 
 describe('jobSchema', () => {
@@ -28,8 +28,8 @@ describe('jobSchema', () => {
   });
 
   it('rejects an unknown schema and points to the task field', () => {
-    expect(messages({ ...valid, tasks: [{ ...task, schema: 'DATABASE', logSourceId: '', repoId: '' }] })).toEqual([
-      'tasks.0.logSourceId:required',
+    expect(messages({ ...valid, tasks: [{ ...task, schema: 'DATABASE', resourceId: '', repoId: '' }] })).toEqual([
+      'tasks.0.resourceId:required',
       'tasks.0.repoId:required',
       'tasks.0.schema:invalid',
     ]);

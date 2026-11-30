@@ -6,8 +6,8 @@ import { AnalysesService } from '../analyses/analyses.service';
 import { AnalysisResultService } from '../analysis-result/analysis-result.service';
 import { ShareStorageService } from '../files/share-storage.service';
 import type { JobToRun } from '../jobs/jobs.types';
-import { resolvePlaceholders } from '../log-sources/log-file-path';
-import { LogSourcesService } from '../log-sources/log-sources.service';
+import { resolvePlaceholders } from '../resources/log-file-path';
+import { ResourcesService } from '../resources/resources.service';
 import { toJobError } from './job-error';
 import { JobHistoriesRepository } from './job-histories.repository';
 import type { JobRunState } from './job-histories.types';
@@ -29,7 +29,7 @@ export class JobRunnerService {
 
   constructor(
     private readonly jobHistoriesRepository: JobHistoriesRepository,
-    private readonly logSourcesService: LogSourcesService,
+    private readonly resourcesService: ResourcesService,
     private readonly shareStorageService: ShareStorageService,
     private readonly analysesService: AnalysesService,
     private readonly analysisResultService: AnalysisResultService,
@@ -62,7 +62,7 @@ export class JobRunnerService {
 
   private async runTask(
     { id, name }: Pick<Task, 'id' | 'name'>,
-    { logSource, repo, schema, addOn, title }: AnalysisTask,
+    { resource, repo, schema, addOn, title }: AnalysisTask,
     runAt: Date,
     state: JobRunState,
     log: Log,
@@ -74,9 +74,9 @@ export class JobRunnerService {
       schema: schema as AnalysisSchema,
       addOn,
       repo: { id: repo.id, name: repo.name, slug: repo.slug },
-      logSource: this.logSourcesService.toSummary(logSource),
+      resource: this.resourcesService.toSummary(resource),
       file: null,
-      title: resolvePlaceholders(title, logSource, runAt),
+      title: resolvePlaceholders(title, resource, runAt),
       status: JobTaskStatus.FAILED,
       analysisId: null,
       issueCount: null,
@@ -84,7 +84,7 @@ export class JobRunnerService {
       finishedAt: startedAt,
     };
     try {
-      const file = this.logSourcesService.resolvePath(logSource, runAt);
+      const file = this.resourcesService.resolvePath(resource, runAt);
       detail.file = file;
       log(JobLogLevel.INFO, `[${name}] Reading ${file}`);
       await this.shareStorageService.verifyFile(file);

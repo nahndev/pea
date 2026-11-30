@@ -26,8 +26,8 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
   {
     title: 'Automation',
     permissions: [
-      { value: Permission.MANAGER_LOG_SOURCE, description: 'Manage log sources, where jobs load their log files from.' },
-      { value: Permission.MANAGER_JOB, description: 'Manage scheduled jobs. Picking a log source in a job needs only this permission.' },
+      { value: Permission.MANAGER_RESOURCE, description: 'Manage resources, where jobs load their log files from.' },
+      { value: Permission.MANAGER_JOB, description: 'Manage scheduled jobs. Picking a resource in a job needs only this permission.' },
     ],
   },
   {

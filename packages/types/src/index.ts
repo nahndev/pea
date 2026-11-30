@@ -9,5 +9,5 @@ export * from './condition.types';
 export * from './add-on.types';
 export * from './user.types';
 export * from './group.types';
-export * from './log-source.types';
+export * from './resource.types';
 export * from './job.types';

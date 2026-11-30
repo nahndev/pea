@@ -67,7 +67,7 @@ function Tasks({ history }: { history: JobHistoryView }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {history.details.map(({ taskId, name, schema, repo, logSource, file, title, status, analysisId, issueCount }) => (
+          {history.details.map(({ taskId, name, schema, repo, resource, file, title, status, analysisId, issueCount }) => (
             <LinkTableRow key={taskId} href={analysisId ? `/analyses/${analysisId}` : undefined}>
               <TableCell>
                 <div className="font-medium">{name}</div>
@@ -77,7 +77,7 @@ function Tasks({ history }: { history: JobHistoryView }) {
               </TableCell>
               <TableCell>
                 <div className="font-mono text-xs break-all">{file ?? '—'}</div>
-                <div className="text-xs text-muted-foreground">{logSource.name}</div>
+                <div className="text-xs text-muted-foreground">{resource.name}</div>
               </TableCell>
               <TableCell>
                 {analysisId ? (

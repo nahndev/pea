@@ -64,7 +64,7 @@ Every value has a default. To change one, put it in a `.env` file at the root of
 
 Jobs read log files only inside `/storage` in the `api` container, which is the `storage/` folder of the repository on the host.
 
-- A log source **file pattern** is relative to that folder. For example, `frontend_performance/prod-{date}.log` reads `storage/frontend_performance/prod-2026-11-30.log` on 30 November 2026.
+- A resource **file pattern** is relative to that folder. For example, `frontend_performance/prod-{date}.log` reads `storage/frontend_performance/prod-2026-11-30.log` on 30 November 2026.
 - An absolute pattern must start with `/storage/`. Any path outside it fails with "The log file is outside the shared storage folder."
 - Write or copy the logs into `storage/` (for example with `rsync` from cron) before the job's schedule.
 - When a run says "The log file does not exist.", the run page shows the full path it looked for. Check it with:

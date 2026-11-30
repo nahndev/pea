@@ -1,9 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
-import { AnalysisSchema, ErrorCode, JobEvent, JobTaskType, LogSourceType } from '@tomato/constants';
+import { AnalysisSchema, ErrorCode, JobEvent, JobTaskType, ResourceType } from '@tomato/constants';
 import { Prisma } from '../../generated/client';
 import { AddOnsService } from '../add-ons/add-ons.service';
-import { LogSourcesService } from '../log-sources/log-sources.service';
+import { ResourcesService } from '../resources/resources.service';
 import { ReposService } from '../repos/repos.service';
 import type { AnalysisTaskDto } from './dto/analysis-task.dto';
 import { JobsRepository } from './jobs.repository';
@@ -13,11 +13,11 @@ import type { JobWithTasks } from './jobs.types';
 describe('JobsService', () => {
   const createdAt = new Date('2026-11-01T00:00:00.000Z');
   const repo = { id: 'repo-1', name: 'acme/shop-api', slug: 'acme-shop-api' };
-  const logSource = { id: 'source-1', name: 'Slow API', type: LogSourceType.LOCAL_FILE };
+  const resource = { id: 'source-1', name: 'Slow API', type: ResourceType.LOCAL_FILE };
   const task: AnalysisTaskDto = {
     type: JobTaskType.ANALYSIS,
     name: 'Slow API',
-    logSourceId: logSource.id,
+    resourceId: resource.id,
     repoId: repo.id,
     schema: AnalysisSchema.API,
     addOn: 'leaneo',
@@ -39,12 +39,12 @@ describe('JobsService', () => {
         position: 0,
         analysis: {
           jobTaskId: 'task-1',
-          logSourceId: logSource.id,
+          resourceId: resource.id,
           repoId: repo.id,
           schema: AnalysisSchema.API,
           addOn: 'leaneo',
           title: '{date}',
-          logSource,
+          resource,
           repo,
         },
       },
@@ -54,7 +54,7 @@ describe('JobsService', () => {
   const responseOf = async (promise: Promise<unknown>) => ((await promise.catch((e: Error) => e)) as NotFoundException).getResponse();
 
   let jobsRepository: jest.Mocked<Pick<JobsRepository, 'findAll' | 'findById' | 'findToRun' | 'create' | 'update' | 'delete'>>;
-  let logSourcesService: jest.Mocked<Pick<LogSourcesService, 'verify' | 'toSummary'>>;
+  let resourcesService: jest.Mocked<Pick<ResourcesService, 'verify' | 'toSummary'>>;
   let reposService: jest.Mocked<Pick<ReposService, 'findOne'>>;
   let addOnsService: jest.Mocked<Pick<AddOnsService, 'verify'>>;
   let eventEmitter: jest.Mocked<Pick<EventEmitter2, 'emit'>>;
@@ -69,30 +69,30 @@ describe('JobsService', () => {
       update: jest.fn().mockResolvedValue(record()),
       delete: jest.fn(),
     };
-    logSourcesService = { verify: jest.fn(), toSummary: jest.fn().mockReturnValue(logSource) };
+    resourcesService = { verify: jest.fn(), toSummary: jest.fn().mockReturnValue(resource) };
     reposService = { findOne: jest.fn().mockResolvedValue(repo) };
     addOnsService = { verify: jest.fn() };
     eventEmitter = { emit: jest.fn() };
     jobsService = new JobsService(
       jobsRepository as unknown as JobsRepository,
-      logSourcesService as unknown as LogSourcesService,
+      resourcesService as unknown as ResourcesService,
       reposService as unknown as ReposService,
       addOnsService as unknown as AddOnsService,
       eventEmitter as unknown as EventEmitter2,
     );
   });
 
-  it('verifies the log source, repo and add-on of each task', async () => {
+  it('verifies the resource, repo and add-on of each task', async () => {
     const job = await jobsService.create({ name: 'Leaneo daily', cronExpression: '0 1 * * *', tasks: [task] });
 
-    expect(logSourcesService.verify).toHaveBeenCalledWith(logSource.id);
+    expect(resourcesService.verify).toHaveBeenCalledWith(resource.id);
     expect(reposService.findOne).toHaveBeenCalledWith(repo.id);
     expect(addOnsService.verify).toHaveBeenCalledWith('leaneo', AnalysisSchema.API);
     expect(jobsRepository.create).toHaveBeenCalledWith({ name: 'Leaneo daily', cronExpression: '0 1 * * *' }, [
-      { type: JobTaskType.ANALYSIS, name: 'Slow API', logSourceId: logSource.id, repoId: repo.id, schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' },
+      { type: JobTaskType.ANALYSIS, name: 'Slow API', resourceId: resource.id, repoId: repo.id, schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' },
     ]);
     expect(job.tasks).toEqual([
-      { id: 'task-1', type: JobTaskType.ANALYSIS, name: 'Slow API', position: 0, logSource, repo, schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' },
+      { id: 'task-1', type: JobTaskType.ANALYSIS, name: 'Slow API', position: 0, resource, repo, schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' },
     ]);
   });
 

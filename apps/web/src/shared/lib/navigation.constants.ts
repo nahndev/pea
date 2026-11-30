@@ -31,7 +31,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Sources',
     items: [
       { href: '/repos', label: 'Repositories', icon: FolderIcon, permission: Permission.REPO_VIEW, isExact: true },
-      { href: '/log-sources', label: 'Log sources', icon: FileTextIcon, permission: Permission.MANAGER_LOG_SOURCE },
+      { href: '/resources', label: 'Resources', icon: FileTextIcon, permission: Permission.MANAGER_RESOURCE },
     ],
   },
   {

@@ -9,7 +9,7 @@ const requiredText = () => z.string('required').trim().min(1, 'required').max(25
 export const analysisTaskSchema = z.object({
   type: z.literal(JobTaskType.ANALYSIS, 'invalid'),
   name: requiredText(),
-  logSourceId: z.string('required').min(1, 'required'),
+  resourceId: z.string('required').min(1, 'required'),
   repoId: z.string('required').min(1, 'required'),
   schema: z.enum(analysisSchemaValues, 'invalid'),
   addOn: z.string().optional(),

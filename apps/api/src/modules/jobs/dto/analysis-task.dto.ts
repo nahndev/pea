@@ -16,7 +16,7 @@ export class AnalysisTaskDto {
   name: string;
 
   @IsUUID()
-  logSourceId: string;
+  resourceId: string;
 
   @IsUUID()
   repoId: string;

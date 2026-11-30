@@ -16,8 +16,8 @@ what the user can do.
 | `manager:condition`  | Conditions menu (also lists metrics)                                                |
 | `manager:metric`     | Metrics and Chart menus                                                             |
 | `manager:user`       | Users and Groups menus                                                              |
-| `manager:log-source` | Log sources menu                                                                    |
-| `manager:job`        | Jobs menu with job runs, Run now (also lists log sources and repos)                 |
+| `manager:resource`   | Resources menu                                                                      |
+| `manager:job`        | Jobs menu with job runs, Run now (also lists resources and repos)                 |
 
 A new permission is added to `Permission`, to `PERMISSION_SECTIONS` (web, `groups.constants.ts`) for its switch,
 and to the routes that need it. The seed grants it to `Administrators`.
@@ -42,6 +42,10 @@ Sessions (`/rest/sessions`):
   Wrong username or password: `401 INVALID_CREDENTIALS`.
 - `GET /current` returns the `CurrentUser` with its permissions.
 - `DELETE /current` ends the session.
+- `PATCH /current` `{ name?, username? }` updates the signed-in user, without any permission. The group stays an
+  admin decision.
+- `PUT /current/password` `{ currentPassword, newPassword }` changes the password and ends the user's other sessions.
+  Wrong current password: `400 CURRENT_PASSWORD_INVALID` (not `401`, which would send the web to `/login`).
 
 Only the SHA-256 of the cookie token is stored (`sessions`). Passwords are hashed with scrypt. Usernames are
 lowercased. A new password, or deleting the user, ends all of the user's sessions. Permission changes apply on the
@@ -51,6 +55,7 @@ The cookie is marked `Secure` when the sign-in request's `Origin` is `https://`,
 
 ## Web
 
+- `/me` (avatar in the sidebar footer) shows the signed-in user's information and password forms, for every user.
 - `proxy.ts` redirects to `/login?next=…` when there is no session cookie; the API still validates the session.
 - A `401` from the API sends the user to `/login`, then back to the page.
 - `RequirePermission` (`@/modules/auth`) renders its children when the user has any of the permissions, else
@@ -71,7 +76,7 @@ The cookie is marked `Secure` when the sign-in request's `Origin` is `https://`,
 ## First user
 
 `pnpm seed` creates or updates the `Administrators` group with every permission. When no user exists it also creates
-`admin` with the password `admin`, or `ADMIN_PASSWORD` when set. Change it in the app after the first sign-in.
+`admin` with the password `admin`, or `ADMIN_PASSWORD` when set. Change it on `/me` after the first sign-in.
 
 ```sh
 ADMIN_PASSWORD='a-long-secret' pnpm seed

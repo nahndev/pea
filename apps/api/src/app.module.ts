@@ -13,7 +13,7 @@ import { GroupsModule } from './modules/groups/groups.module';
 import { IssuesModule } from './modules/issues/issues.module';
 import { JobHistoriesModule } from './modules/job-histories/job-histories.module';
 import { JobsModule } from './modules/jobs/jobs.module';
-import { LogSourcesModule } from './modules/log-sources/log-sources.module';
+import { ResourcesModule } from './modules/resources/resources.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { RulesModule } from './modules/rules/rules.module';
 import { UsersModule } from './modules/users/users.module';
@@ -35,7 +35,7 @@ import { PrismaModule } from './prisma/prisma.module';
     IssuesModule,
     MetricsModule,
     ConditionsModule,
-    LogSourcesModule,
+    ResourcesModule,
     JobsModule,
     JobHistoriesModule,
     AnalysisResultModule,
