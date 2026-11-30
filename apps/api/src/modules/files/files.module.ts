@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
-import { StorageService } from './storage.service';
+import { ShareStorageService } from './share-storage.service';
+import { UploadStorageService } from './upload-storage.service';
 
 @Module({
-  providers: [StorageService],
-  exports: [StorageService],
+  providers: [UploadStorageService, ShareStorageService],
+  exports: [UploadStorageService, ShareStorageService],
 })
 export class FilesModule {}

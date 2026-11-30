@@ -283,15 +283,38 @@ model LogSource {
 }
 
 model Job {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  name           String    @unique @db.VarChar(255)
-  cronExpression String    @map("cron_expression") @db.VarChar(100)
-  isActive       Boolean   @default(true) @map("is_active")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  id             String       @id @default(uuid(7)) @db.Uuid
+  name           String       @unique @db.VarChar(255)
+  cronExpression String       @map("cron_expression") @db.VarChar(100)
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
   tasks          JobTask[]
+  histories      JobHistory[]
 
   @@map("jobs")
+}
+
+/// One run of a job. `trigger` / `status` are JobTrigger / JobHistoryStatus values.
+/// `params`, `details`, `logs`, `errors` follow JobHistoryParams, JobHistoryTaskDetail[], JobHistoryLog[], JobHistoryError[].
+model JobHistory {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  jobId      String    @map("job_id") @db.Uuid
+  trigger    String    @db.VarChar(20)
+  status     String    @default("RUNNING") @db.VarChar(20)
+  taskCount  Int       @map("task_count")
+  params     Json      @db.JsonB
+  details    Json      @default("[]") @db.JsonB
+  logs       Json      @default("[]") @db.JsonB
+  errors     Json      @default("[]") @db.JsonB
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+  job        Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, startedAt(sort: Desc)])
+  @@index([startedAt(sort: Desc)])
+  @@index([status])
+  @@map("job_histories")
 }
 
 /// `type` is a JobTaskType value; details live in the per-type table.

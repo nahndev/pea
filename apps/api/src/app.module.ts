@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppConfigModule } from '@tomato/config';
 import { HealthController } from './health/health.controller';
 import { ReposModule } from './modules/repos/repos.module';
@@ -11,6 +12,7 @@ import { ConditionsModule } from './modules/conditions/conditions.module';
 import { DatabasesModule } from './modules/databases/databases.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { IssuesModule } from './modules/issues/issues.module';
+import { JobHistoriesModule } from './modules/job-histories/job-histories.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { LogSourcesModule } from './modules/log-sources/log-sources.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
@@ -22,6 +24,7 @@ import { PrismaModule } from './prisma/prisma.module';
   imports: [
     AppConfigModule,
     EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,
     GroupsModule,
@@ -36,6 +39,7 @@ import { PrismaModule } from './prisma/prisma.module';
     DatabasesModule,
     LogSourcesModule,
     JobsModule,
+    JobHistoriesModule,
     AnalysisResultModule,
   ],
   controllers: [HealthController],

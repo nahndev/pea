@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
-import { AnalysisSchema, ErrorCode, JobTaskType, LogSourceType } from '@tomato/constants';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
+import { AnalysisSchema, ErrorCode, JobEvent, JobTaskType, LogSourceType } from '@tomato/constants';
 import { Prisma } from '../../generated/client';
 import { AddOnsService } from '../add-ons/add-ons.service';
 import { LogSourcesService } from '../log-sources/log-sources.service';
@@ -52,16 +53,18 @@ describe('JobsService', () => {
   });
   const responseOf = async (promise: Promise<unknown>) => ((await promise.catch((e: Error) => e)) as NotFoundException).getResponse();
 
-  let jobsRepository: jest.Mocked<Pick<JobsRepository, 'findAll' | 'findById' | 'create' | 'update' | 'delete'>>;
+  let jobsRepository: jest.Mocked<Pick<JobsRepository, 'findAll' | 'findById' | 'findToRun' | 'create' | 'update' | 'delete'>>;
   let logSourcesService: jest.Mocked<Pick<LogSourcesService, 'verify' | 'toSummary'>>;
   let reposService: jest.Mocked<Pick<ReposService, 'findOne'>>;
   let addOnsService: jest.Mocked<Pick<AddOnsService, 'verify'>>;
+  let eventEmitter: jest.Mocked<Pick<EventEmitter2, 'emit'>>;
   let jobsService: JobsService;
 
   beforeEach(() => {
     jobsRepository = {
       findAll: jest.fn(),
       findById: jest.fn().mockResolvedValue(record()),
+      findToRun: jest.fn(),
       create: jest.fn().mockResolvedValue(record()),
       update: jest.fn().mockResolvedValue(record()),
       delete: jest.fn(),
@@ -69,11 +72,13 @@ describe('JobsService', () => {
     logSourcesService = { verify: jest.fn(), toSummary: jest.fn().mockReturnValue(logSource) };
     reposService = { findOne: jest.fn().mockResolvedValue(repo) };
     addOnsService = { verify: jest.fn() };
+    eventEmitter = { emit: jest.fn() };
     jobsService = new JobsService(
       jobsRepository as unknown as JobsRepository,
       logSourcesService as unknown as LogSourcesService,
       reposService as unknown as ReposService,
       addOnsService as unknown as AddOnsService,
+      eventEmitter as unknown as EventEmitter2,
     );
   });
 
@@ -89,6 +94,18 @@ describe('JobsService', () => {
     expect(job.tasks).toEqual([
       { id: 'task-1', type: JobTaskType.ANALYSIS, name: 'Slow API', position: 0, logSource, repo, schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' },
     ]);
+  });
+
+  it('emits the saved job so the scheduler picks it up', async () => {
+    const job = await jobsService.update('job-1', { cronExpression: '0 2 * * *' });
+
+    expect(eventEmitter.emit).toHaveBeenCalledWith(JobEvent.SAVED, job);
+  });
+
+  it('emits the deleted job id', async () => {
+    await jobsService.remove('job-1');
+
+    expect(eventEmitter.emit).toHaveBeenCalledWith(JobEvent.DELETED, { id: 'job-1' });
   });
 
   it('saves nothing when a repo is missing', async () => {

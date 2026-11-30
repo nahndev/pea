@@ -19,7 +19,7 @@ export function JobDeleteSection({ job }: JobDeleteSectionProps) {
   return (
     <section className="flex flex-col gap-3 rounded-lg border bg-card p-5 shadow-card">
       <h2 className="text-sm font-medium">Delete job</h2>
-      <p className="text-sm text-muted-foreground">Removes the job and its tasks. Analyses it already ran are kept.</p>
+      <p className="text-sm text-muted-foreground">Removes the job, its tasks and its runs. Analyses it already ran are kept.</p>
       {error ? <ErrorState error={error} title="Unable to delete job" /> : null}
       <div className="flex gap-3">
         {isConfirming ? (

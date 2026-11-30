@@ -3,7 +3,7 @@ import { ErrorCode } from '@tomato/constants';
 import type { RepoSummary, Paginated } from '@tomato/types';
 import { isUUID } from 'class-validator';
 import { Prisma, type Repo } from '../../generated/client';
-import { StorageService } from '../files/storage.service';
+import { UploadStorageService } from '../files/upload-storage.service';
 import { nextFreeSlug, toRepoSlug } from './repo-slug';
 import { ReposRepository } from './repos.repository';
 import { ListReposQueryDto } from './dto/list-repos-query.dto';
@@ -14,7 +14,7 @@ const UNIQUE_VIOLATION_CODE = 'P2002';
 export class ReposService {
   constructor(
     private readonly reposRepository: ReposRepository,
-    private readonly storageService: StorageService,
+    private readonly uploadStorageService: UploadStorageService,
   ) {}
 
   /** Finds the repo by name, then by slug, or creates it */
@@ -46,7 +46,7 @@ export class ReposService {
   async remove(idOrSlug: string): Promise<void> {
     const { id } = await this.findOne(idOrSlug);
     const files = await this.reposRepository.delete(id);
-    await this.storageService.remove(files).catch(() => undefined);
+    await this.uploadStorageService.remove(files).catch(() => undefined);
   }
 
   async findAll({ search, limit, offset, ordering }: ListReposQueryDto): Promise<Paginated<RepoSummary>> {

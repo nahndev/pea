@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path';
 import { z } from 'zod';
 
 export const envSchema = z.object({
@@ -6,6 +7,7 @@ export const envSchema = z.object({
   UPLOAD_DIR: z.string().min(1),
   DATABASE_CONNECTION_KEY: z.string().min(32),
   SESSION_COOKIE_SECURE: z.stringbool().default(false),
+  SHARE_STORAGE_DIR: z.string().refine(isAbsolute, 'must be an absolute path'),
 });
 
 export type Env = z.infer<typeof envSchema>;

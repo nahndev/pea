@@ -3,6 +3,8 @@ import { ErrorCode, type LogSourceSortField, type LogSourceType } from '@tomato/
 import type { LogSourceSummary, LogSourceView } from '@tomato/types';
 import { type LogSource, Prisma } from '../../generated/client';
 import { type Ordering, sortItems } from '../../common/sort/sort';
+import { ShareStorageService } from '../files/share-storage.service';
+import { resolvePlaceholders } from './log-file-path';
 import { CreateLogSourceDto } from './dto/create-log-source.dto';
 import { UpdateLogSourceDto } from './dto/update-log-source.dto';
 import { LogSourcesRepository } from './log-sources.repository';
@@ -22,7 +24,10 @@ const hasPrismaCode = (error: unknown, code: string) => error instanceof Prisma.
 
 @Injectable()
 export class LogSourcesService {
-  constructor(private readonly logSourcesRepository: LogSourcesRepository) {}
+  constructor(
+    private readonly logSourcesRepository: LogSourcesRepository,
+    private readonly shareStorageService: ShareStorageService,
+  ) {}
 
   async findAll(ordering: Ordering<LogSourceSortField> = []): Promise<LogSourceView[]> {
     const logSources = await this.logSourcesRepository.findAll();
@@ -55,6 +60,11 @@ export class LogSourcesService {
       if (hasPrismaCode(error, FOREIGN_KEY_VIOLATION_CODE)) throw new ConflictException({ code: ErrorCode.LOG_SOURCE_IN_USE });
       throw error;
     }
+  }
+
+  /** Absolute path of the file at `at`; a relative pattern starts at the shared storage */
+  resolvePath({ filePattern, dateFormat, timeFormat }: Pick<LogSource, 'filePattern' | 'dateFormat' | 'timeFormat'>, at: Date): string {
+    return this.shareStorageService.resolve(resolvePlaceholders(filePattern, { dateFormat, timeFormat }, at));
   }
 
   toSummary({ id, name, type }: Pick<LogSource, 'id' | 'name' | 'type'>): LogSourceSummary {

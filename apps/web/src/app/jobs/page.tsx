@@ -1,7 +1,7 @@
-import { Alert, AlertDescription, buttonVariants } from '@tomato/ui';
+import { buttonVariants } from '@tomato/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CircleAlertIcon, PlusIcon } from 'lucide-react';
+import { PlusIcon } from 'lucide-react';
 import { JobListView, jobListParamsSchema } from '@/modules/jobs';
 import { PageHeader } from '@/shared/components/page-header';
 import { navSectionOf } from '@/shared/lib/navigation';
@@ -26,10 +26,6 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
           Add job
         </Link>
       </div>
-      <Alert variant="warning">
-        <CircleAlertIcon aria-hidden />
-        <AlertDescription>Scheduling is not active yet; jobs are only saved for now.</AlertDescription>
-      </Alert>
       <JobListView params={params} />
     </>
   );

@@ -69,7 +69,7 @@ export function LogSourceForm({ logSource }: LogSourceFormProps) {
           required
         />
         <p id="filePattern-hint" className="text-xs text-muted-foreground">
-          Absolute, or relative to the log directory of the API server. <code>{'{date}'}</code> and <code>{'{time}'}</code> are replaced when the job runs, like a Monolog{' '}
+          Relative to the shared <code>storage/</code> folder, or absolute inside it. <code>{'{date}'}</code> and <code>{'{time}'}</code> are replaced when the job runs, like a Monolog{' '}
           <code>rotating_file</code> handler.
         </p>
         <FieldError id="filePattern-error" message={fieldErrors.filePattern} />

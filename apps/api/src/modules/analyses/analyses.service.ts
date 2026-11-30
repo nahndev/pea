@@ -29,10 +29,10 @@ import { EmitEvent } from "../../common/decorators/emit-event.decorator";
 import { AddOnsService } from "../add-ons/add-ons.service";
 import { ReposService } from "../repos/repos.service";
 import { DatabasesService } from "../databases/databases.service";
-import { StorageService, type StoredFile } from "../files/storage.service";
+import { UploadStorageService, type SourceFile, type StoredFile } from "../files/upload-storage.service";
 import { LOG_FILE_FIELD_BY_SCHEMA } from "./analyses.constants";
 import { AnalysesRepository, type CreateAnalysisData } from "./analyses.repository";
-import type { AnalysisWithData, AnalysisWithLatestResult, MetricTrendPick, UploadedLogFiles } from "./analyses.types";
+import type { AnalysisFromFileData, AnalysisWithData, AnalysisWithLatestResult, MetricTrendPick, UploadedLogFiles } from "./analyses.types";
 import { groupBulkLogFiles } from "./bulk-log-files";
 import { CreateAnalysesDto } from "./dto/create-analyses.dto";
 import { CreateAnalysisDto } from "./dto/create-analysis.dto";
@@ -43,7 +43,7 @@ export class AnalysesService {
   constructor(
     private readonly analysesRepository: AnalysesRepository,
     private readonly reposService: ReposService,
-    private readonly storageService: StorageService,
+    private readonly uploadStorageService: UploadStorageService,
     private readonly databasesService: DatabasesService,
     private readonly addOnsService: AddOnsService,
   ) {}
@@ -56,7 +56,7 @@ export class AnalysesService {
       const { id: repoId } = await this.reposService.findOrCreateByName(dto.repo);
       return await this.analysesRepository.create(this.toCreateData(dto, repoId, file));
     } catch (error) {
-      if (file) await this.storageService.remove([file]).catch(() => undefined);
+      if (file) await this.uploadStorageService.remove([file]).catch(() => undefined);
       throw error;
     }
   }
@@ -75,7 +75,19 @@ export class AnalysesService {
         analyses.map((dto, index) => this.toCreateData(dto, repoIds.get(dto.repo)!, stored[index])),
       );
     } catch (error) {
-      await this.storageService.remove(stored.filter((file) => file !== undefined)).catch(() => undefined);
+      await this.uploadStorageService.remove(stored.filter((file) => file !== undefined)).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  /** For jobs: no `CREATED` event, the caller runs the analysis */
+  async createFromFile(data: AnalysisFromFileData, source: SourceFile): Promise<Analysis> {
+    if (data.addOn) this.addOnsService.verify(data.addOn, data.schema);
+    const file = await this.store(data, source);
+    try {
+      return await this.analysesRepository.create({ repoId: data.repoId, schema: data.schema, title: data.title, file });
+    } catch (error) {
+      await this.uploadStorageService.remove([file]).catch(() => undefined);
       throw error;
     }
   }
@@ -158,10 +170,10 @@ export class AnalysesService {
     return upload;
   }
 
-  private store({ schema, addOn }: CreateAnalysisDto, upload: Express.Multer.File): Promise<StoredFile> {
+  private store({ schema, addOn }: { schema: AnalysisSchema; addOn?: string | null }, upload: SourceFile): Promise<StoredFile> {
     return addOn && schema !== AnalysisSchema.DATABASE
       ? this.addOnsService.convert(addOn, schema, upload)
-      : this.storageService.save(upload);
+      : this.uploadStorageService.save(upload);
   }
 
   /** Stores every upload, or removes the stored ones and throws the first failure */
@@ -175,7 +187,7 @@ export class AnalysesService {
     const failure = results.find((result) => result.status === 'rejected');
     const stored = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
     if (!failure) return stored;
-    await this.storageService.remove(stored.filter((file) => file !== undefined)).catch(() => undefined);
+    await this.uploadStorageService.remove(stored.filter((file) => file !== undefined)).catch(() => undefined);
     throw failure.reason;
   }
 

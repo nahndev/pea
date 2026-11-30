@@ -9,6 +9,13 @@ export const JOB_INCLUDE = {
 
 export type JobWithTasks = Prisma.JobGetPayload<{ include: typeof JOB_INCLUDE }>;
 
+/** Tasks with their full log source, to resolve the file */
+export const JOB_RUN_INCLUDE = {
+  tasks: { orderBy: { position: 'asc' }, include: { analysis: { include: { logSource: true, repo: true } } } },
+} satisfies Prisma.JobInclude;
+
+export type JobToRun = Prisma.JobGetPayload<{ include: typeof JOB_RUN_INCLUDE }>;
+
 export interface JobData {
   name?: string;
   cronExpression?: string;

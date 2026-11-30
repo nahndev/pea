@@ -1,4 +1,5 @@
 import type { AnalysisSchema } from '@tomato/constants';
+import type { LogAnalysisSchema } from '../add-ons/add-ons.types';
 import type { Prisma } from '../../generated/client';
 import type { DatabaseConnection, QueryStatsSnapshot, SubjectQueryStat } from '../database-connections/database-connections.types';
 import type { LogFileField } from './analyses.constants';
@@ -72,3 +73,10 @@ export interface DatabaseAnalysisContext {
 
 /** What rule and metric handlers read from an analysis, built once per run */
 export type AnalysisContext = ApiAnalysisContext | DatabaseAnalysisContext;
+
+export interface AnalysisFromFileData {
+  repoId: string;
+  schema: LogAnalysisSchema;
+  title: string;
+  addOn: string | null;
+}

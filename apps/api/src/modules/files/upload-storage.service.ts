@@ -14,16 +14,23 @@ export interface StoredFile {
   path: string;
 }
 
+/** An upload, or a file on the server when only `path` is set */
+export interface SourceFile {
+  originalname: string;
+  path?: string;
+  buffer?: Buffer;
+}
+
 @Injectable()
-export class StorageService {
+export class UploadStorageService {
   private readonly rootDir: string;
 
   constructor(configService: ConfigService<Env, true>) {
     this.rootDir = resolve(configService.get('UPLOAD_DIR', { infer: true }));
   }
 
-  /** Stores an upload kept in memory or on disk */
-  save({ originalname, buffer, path }: Express.Multer.File): Promise<StoredFile> {
+  /** Stores a file kept in memory or on disk */
+  save({ originalname, buffer = Buffer.alloc(0), path }: SourceFile): Promise<StoredFile> {
     return this.write(originalname, (target) => (path ? copyFile(path, target) : writeFile(target, buffer)));
   }
 
@@ -31,8 +38,8 @@ export class StorageService {
     return this.write(file, (target) => pipeline(source, createWriteStream(target)));
   }
 
-  /** Reads an upload kept in memory or on disk */
-  open({ buffer, path }: Express.Multer.File): Readable {
+  /** Reads a file kept in memory or on disk */
+  open({ buffer = Buffer.alloc(0), path }: SourceFile): Readable {
     return path ? createReadStream(path) : Readable.from([buffer]);
   }
 

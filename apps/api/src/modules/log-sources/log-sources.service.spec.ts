@@ -1,4 +1,7 @@
 import { ConflictException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { Env } from '@tomato/config';
+import { ShareStorageService } from '../files/share-storage.service';
 import { ErrorCode, LogSourceSortField, LogSourceType, SortOrder } from '@tomato/constants';
 import { Prisma } from '../../generated/client';
 import { LogSourcesRepository } from './log-sources.repository';
@@ -35,7 +38,8 @@ describe('LogSourcesService', () => {
       update: jest.fn(),
       delete: jest.fn(),
     };
-    logSourcesService = new LogSourcesService(logSourcesRepository as unknown as LogSourcesRepository);
+    const shareStorageService = new ShareStorageService({ get: () => '/storage' } as unknown as ConfigService<Env, true>);
+    logSourcesService = new LogSourcesService(logSourcesRepository as unknown as LogSourcesRepository, shareStorageService);
   });
 
   it('counts distinct jobs and sorts by them', async () => {
@@ -74,5 +78,14 @@ describe('LogSourcesService', () => {
     logSourcesRepository.exists.mockResolvedValue(false);
 
     await expect(responseOf(logSourcesService.verify('missing'))).resolves.toEqual({ code: ErrorCode.LOG_SOURCE_NOT_FOUND });
+  });
+
+  it('resolves the file pattern at a date in the shared storage', () => {
+    const path = logSourcesService.resolvePath(
+      { filePattern: 'logs/prod-{date}_{time}.log', dateFormat: 'Y-m-d', timeFormat: 'H-i-s' },
+      new Date(2026, 10, 30, 1, 2, 3),
+    );
+
+    expect(path).toBe('/storage/logs/prod-2026-11-30_01-02-03.log');
   });
 });

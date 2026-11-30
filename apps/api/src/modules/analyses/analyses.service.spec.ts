@@ -4,8 +4,8 @@ import { AnalysisEvent, AnalysisSchema, ErrorCode } from "@tomato/constants";
 import { AddOnsService } from "../add-ons/add-ons.service";
 import { ReposService } from "../repos/repos.service";
 import { DatabasesService } from "../databases/databases.service";
-import type { StoredFile } from "../files/storage.service";
-import { StorageService } from "../files/storage.service";
+import type { StoredFile } from "../files/upload-storage.service";
+import { UploadStorageService } from "../files/upload-storage.service";
 import { AnalysesRepository } from "./analyses.repository";
 import { AnalysesService } from "./analyses.service";
 
@@ -20,7 +20,7 @@ describe("AnalysesService", () => {
     Pick<AnalysesRepository, "create" | "createMany" | "findById">
   >;
   let reposService: jest.Mocked<Pick<ReposService, "findOrCreateByName">>;
-  let storageService: jest.Mocked<Pick<StorageService, "save" | "remove">>;
+  let uploadStorageService: jest.Mocked<Pick<UploadStorageService, "save" | "remove">>;
   let databasesService: jest.Mocked<Pick<DatabasesService, "verify">>;
   let addOnsService: jest.Mocked<Pick<AddOnsService, "convert" | "verify">>;
   let eventEmitter2: jest.Mocked<Pick<EventEmitter2, "emit">>;
@@ -33,7 +33,7 @@ describe("AnalysesService", () => {
         .fn()
         .mockResolvedValue({ id: "br-1", name: "feat/x" }),
     };
-    storageService = {
+    uploadStorageService = {
       save: jest.fn().mockResolvedValue(STORED_FILE),
       remove: jest.fn().mockResolvedValue(undefined),
     };
@@ -43,7 +43,7 @@ describe("AnalysesService", () => {
     analysesService = new AnalysesService(
       analysesRepository as unknown as AnalysesRepository,
       reposService as unknown as ReposService,
-      storageService as unknown as StorageService,
+      uploadStorageService as unknown as UploadStorageService,
       databasesService as unknown as DatabasesService,
       addOnsService as unknown as AddOnsService,
     );
@@ -64,7 +64,7 @@ describe("AnalysesService", () => {
       { api_metric: [UPLOAD] },
     );
 
-    expect(storageService.save).toHaveBeenCalledWith(UPLOAD);
+    expect(uploadStorageService.save).toHaveBeenCalledWith(UPLOAD);
     expect(reposService.findOrCreateByName).toHaveBeenCalledWith("feat/x");
     expect(analysesRepository.create).toHaveBeenCalledWith({
       repoId: "br-1",
@@ -72,7 +72,7 @@ describe("AnalysesService", () => {
       title: "Release 1",
       file: STORED_FILE,
     });
-    expect(storageService.remove).not.toHaveBeenCalled();
+    expect(uploadStorageService.remove).not.toHaveBeenCalled();
     expect(eventEmitter2.emit).toHaveBeenCalledWith(
       AnalysisEvent.CREATED,
       analysis,
@@ -91,7 +91,7 @@ describe("AnalysesService", () => {
     );
 
     expect(addOnsService.convert).toHaveBeenCalledWith("leaneo", AnalysisSchema.BUG, UPLOAD);
-    expect(storageService.save).not.toHaveBeenCalled();
+    expect(uploadStorageService.save).not.toHaveBeenCalled();
     expect(analysesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ file: converted }));
   });
 
@@ -116,7 +116,7 @@ describe("AnalysesService", () => {
       code: ErrorCode.LOG_FILE_REQUIRED,
     });
     expect(reposService.findOrCreateByName).not.toHaveBeenCalled();
-    expect(storageService.save).not.toHaveBeenCalled();
+    expect(uploadStorageService.save).not.toHaveBeenCalled();
     expect(eventEmitter2.emit).not.toHaveBeenCalled();
   });
 
@@ -129,7 +129,7 @@ describe("AnalysesService", () => {
       { api_metric: [UPLOAD], bug_log: [bugLog] },
     );
 
-    expect(storageService.save).toHaveBeenCalledWith(bugLog);
+    expect(uploadStorageService.save).toHaveBeenCalledWith(bugLog);
   });
 
   it("reads the frontend metric log of a FRONTEND analysis", async () => {
@@ -141,7 +141,7 @@ describe("AnalysesService", () => {
       { api_metric: [UPLOAD], frontend_metric: [frontendMetric] },
     );
 
-    expect(storageService.save).toHaveBeenCalledWith(frontendMetric);
+    expect(uploadStorageService.save).toHaveBeenCalledWith(frontendMetric);
   });
 
   it("rejects a BUG analysis sent with an API metric log only", async () => {
@@ -153,7 +153,7 @@ describe("AnalysesService", () => {
         ),
       ),
     ).resolves.toEqual({ code: ErrorCode.LOG_FILE_REQUIRED });
-    expect(storageService.save).not.toHaveBeenCalled();
+    expect(uploadStorageService.save).not.toHaveBeenCalled();
   });
 
   it("removes the stored files when creating the analysis fails", async () => {
@@ -165,7 +165,7 @@ describe("AnalysesService", () => {
         { api_metric: [UPLOAD] },
       ),
     ).rejects.toThrow("db down");
-    expect(storageService.remove).toHaveBeenCalledWith([STORED_FILE]);
+    expect(uploadStorageService.remove).toHaveBeenCalledWith([STORED_FILE]);
     expect(eventEmitter2.emit).not.toHaveBeenCalled();
   });
 
@@ -190,7 +190,7 @@ describe("AnalysesService", () => {
         title: "Nightly",
         databaseId: "db-1",
       });
-      expect(storageService.save).not.toHaveBeenCalled();
+      expect(uploadStorageService.save).not.toHaveBeenCalled();
       expect(eventEmitter2.emit).toHaveBeenCalledWith(
         AnalysisEvent.CREATED,
         analysis,
@@ -220,7 +220,7 @@ describe("AnalysesService", () => {
       const apiLog = upload("analyses[0][api_metric]");
       const bugLog = upload("analyses[1][bug_log]");
       const bugStored: StoredFile = { file: "b.log", path: "p-2" };
-      storageService.save.mockResolvedValueOnce(STORED_FILE).mockResolvedValueOnce(bugStored);
+      uploadStorageService.save.mockResolvedValueOnce(STORED_FILE).mockResolvedValueOnce(bugStored);
       reposService.findOrCreateByName.mockImplementation(async (name) => ({ id: `br-${name}`, name, slug: name }));
 
       const result = await analysesService.createMany({ analyses: [api, bug, database] }, [bugLog, apiLog]);
@@ -231,7 +231,7 @@ describe("AnalysesService", () => {
         { repoId: "br-feat/x", schema: AnalysisSchema.BUG, title: "Release 1", file: bugStored },
         { repoId: "br-main", schema: AnalysisSchema.DATABASE, title: "Nightly", databaseId: "db-1" },
       ]);
-      expect(storageService.save.mock.calls).toEqual([[apiLog], [bugLog]]);
+      expect(uploadStorageService.save.mock.calls).toEqual([[apiLog], [bugLog]]);
       expect(eventEmitter2.emit.mock.calls).toEqual(result.map((analysis) => [AnalysisEvent.CREATED, analysis]));
     });
 
@@ -239,7 +239,7 @@ describe("AnalysesService", () => {
       const error = await codeOf(analysesService.createMany({ analyses: [api, bug] }, [upload("analyses[0][api_metric]")]));
 
       expect(error).toEqual({ code: ErrorCode.LOG_FILE_REQUIRED, details: { "analyses.1": [ErrorCode.LOG_FILE_REQUIRED] } });
-      expect(storageService.save).not.toHaveBeenCalled();
+      expect(uploadStorageService.save).not.toHaveBeenCalled();
       expect(reposService.findOrCreateByName).not.toHaveBeenCalled();
       expect(eventEmitter2.emit).not.toHaveBeenCalled();
     });
@@ -254,7 +254,7 @@ describe("AnalysesService", () => {
       );
 
       expect(error).toEqual({ code: ErrorCode.ADD_ON_NOT_FOUND, details: { "analyses.0": [ErrorCode.ADD_ON_NOT_FOUND] } });
-      expect(storageService.save).not.toHaveBeenCalled();
+      expect(uploadStorageService.save).not.toHaveBeenCalled();
     });
 
     it("removes the files already stored when another one fails to convert", async () => {
@@ -268,7 +268,7 @@ describe("AnalysesService", () => {
       );
 
       expect(error).toEqual({ code: ErrorCode.LOG_FILE_INVALID, details: { "analyses.1": [ErrorCode.LOG_FILE_INVALID] } });
-      expect(storageService.remove).toHaveBeenCalledWith([STORED_FILE]);
+      expect(uploadStorageService.remove).toHaveBeenCalledWith([STORED_FILE]);
       expect(analysesRepository.createMany).not.toHaveBeenCalled();
     });
 
@@ -277,7 +277,7 @@ describe("AnalysesService", () => {
 
       await expect(analysesService.createMany({ analyses: [api] }, [upload("analyses[0][api_metric]")])).rejects.toThrow("db down");
 
-      expect(storageService.remove).toHaveBeenCalledWith([STORED_FILE]);
+      expect(uploadStorageService.remove).toHaveBeenCalledWith([STORED_FILE]);
       expect(eventEmitter2.emit).not.toHaveBeenCalled();
     });
   });
@@ -330,7 +330,7 @@ describe("AnalysesService reads", () => {
     analysesService = new AnalysesService(
       analysesRepository as unknown as AnalysesRepository,
       reposService as unknown as ReposService,
-      {} as StorageService,
+      {} as UploadStorageService,
       {} as DatabasesService,
       {} as AddOnsService,
     );

@@ -3,20 +3,20 @@ import { AnalysisSchema, ErrorCode } from '@tomato/constants';
 import { DatabaseConnectionsService } from '../database-connections/database-connections.service';
 import { hasPgStatStatements, readQueryStats } from '../database-connections/postgres-stats';
 import { DatabasesService } from '../databases/databases.service';
-import { StorageService } from '../files/storage.service';
+import { UploadStorageService } from '../files/upload-storage.service';
 import type { AnalysisContext, AnalysisWithData } from './analyses.types';
 
 @Injectable()
 export class AnalysisContextFactory {
   constructor(
-    private readonly storageService: StorageService,
+    private readonly uploadStorageService: UploadStorageService,
     private readonly databaseConnectionsService: DatabaseConnectionsService,
     private readonly databasesService: DatabasesService,
   ) {}
 
   async create(analysis: AnalysisWithData): Promise<AnalysisContext> {
     const schema = analysis.schema as AnalysisSchema;
-    if (schema !== AnalysisSchema.DATABASE) return { schema, logPath: this.storageService.resolve(analysis.apiData?.path ?? null) };
+    if (schema !== AnalysisSchema.DATABASE) return { schema, logPath: this.uploadStorageService.resolve(analysis.apiData?.path ?? null) };
     if (!analysis.databaseData) throw new NotFoundException({ code: ErrorCode.DATABASE_NOT_FOUND });
 
     const connection = this.databaseConnectionsService.decrypt(analysis.databaseData.database.connection);

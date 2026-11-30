@@ -49,6 +49,11 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.LOG_SOURCE_IN_USE]: 'This log source is used by jobs and cannot be deleted.',
   [ErrorCode.JOB_NOT_FOUND]: 'This job does not exist.',
   [ErrorCode.JOB_ALREADY_EXISTS]: 'A job with this name already exists.',
+  [ErrorCode.JOB_ALREADY_RUNNING]: 'This job is already running.',
+  [ErrorCode.JOB_INTERRUPTED]: 'The run was interrupted by a server restart.',
+  [ErrorCode.JOB_HISTORY_NOT_FOUND]: 'This job run does not exist.',
+  [ErrorCode.LOG_FILE_NOT_FOUND]: 'The log file does not exist.',
+  [ErrorCode.LOG_FILE_OUTSIDE_ROOT]: 'The log file is outside the shared storage folder.',
 };
 
 export const getErrorMessage = (code: ErrorCode) => ERROR_MESSAGES[code];

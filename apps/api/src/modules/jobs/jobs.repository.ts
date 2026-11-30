@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { type AnalysisTaskData, JOB_INCLUDE, type JobData, type JobWithTasks } from './jobs.types';
+import { type AnalysisTaskData, JOB_INCLUDE, JOB_RUN_INCLUDE, type JobData, type JobToRun, type JobWithTasks } from './jobs.types';
 
 const toTaskCreates = (tasks: AnalysisTaskData[]) =>
   tasks.map(({ type, name, ...analysis }, position) => ({ type, name, position, analysis: { create: analysis } }));
@@ -15,6 +15,10 @@ export class JobsRepository {
 
   findById(id: string): Promise<JobWithTasks | null> {
     return this.prismaService.job.findUnique({ where: { id }, include: JOB_INCLUDE });
+  }
+
+  findToRun(id: string): Promise<JobToRun | null> {
+    return this.prismaService.job.findUnique({ where: { id }, include: JOB_RUN_INCLUDE });
   }
 
   create(data: Required<Omit<JobData, 'isActive'>> & Pick<JobData, 'isActive'>, tasks: AnalysisTaskData[]): Promise<JobWithTasks> {

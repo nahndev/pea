@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AnalysisResultStatus, type AnalysisSchema, type AnalysisSortField } from '@tomato/constants';
 import { Prisma, type Analysis } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
-import type { StoredFile } from '../files/storage.service';
+import type { StoredFile } from '../files/upload-storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   ANALYSIS_DATA_INCLUDE,

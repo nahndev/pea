@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { ErrorCode, SortOrder } from '@tomato/constants';
 import { Prisma } from '../../generated/client';
-import type { StorageService } from '../files/storage.service';
+import type { UploadStorageService } from '../files/upload-storage.service';
 import { ReposRepository } from './repos.repository';
 import { ReposService } from './repos.service';
 
@@ -19,7 +19,7 @@ describe('ReposService findOrCreateByName', () => {
       findSlugsLike: jest.fn().mockResolvedValue(new Set()),
       upsertByName: jest.fn().mockResolvedValue(REPO),
     };
-    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as StorageService);
+    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as UploadStorageService);
   });
 
   it('returns the repo with that name', async () => {
@@ -48,7 +48,7 @@ describe('ReposService create', () => {
 
   beforeEach(() => {
     reposRepository = { create: jest.fn(), findSlugsLike: jest.fn().mockResolvedValue(new Set()) };
-    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as StorageService);
+    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as UploadStorageService);
   });
 
   it('creates the repo with its slug', async () => {
@@ -85,7 +85,7 @@ describe('ReposService reads', () => {
       findBySlug: jest.fn().mockResolvedValue(null),
       findActivities: jest.fn(),
     };
-    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as StorageService);
+    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as UploadStorageService);
   });
 
   it('finds the repo by uuid', async () => {
@@ -137,33 +137,33 @@ describe('ReposService reads', () => {
 
 describe('ReposService remove', () => {
   let reposRepository: jest.Mocked<Pick<ReposRepository, 'findById' | 'findBySlug' | 'delete'>>;
-  let storageService: jest.Mocked<Pick<StorageService, 'remove'>>;
+  let uploadStorageService: jest.Mocked<Pick<UploadStorageService, 'remove'>>;
   let reposService: ReposService;
 
   beforeEach(() => {
     reposRepository = { findById: jest.fn(), findBySlug: jest.fn().mockResolvedValue(null), delete: jest.fn() };
-    storageService = { remove: jest.fn() };
+    uploadStorageService = { remove: jest.fn() };
     reposService = new ReposService(
       reposRepository as unknown as ReposRepository,
-      storageService as unknown as StorageService,
+      uploadStorageService as unknown as UploadStorageService,
     );
   });
 
   it('deletes the repo found by slug and its stored log files', async () => {
     reposRepository.findBySlug.mockResolvedValue(REPO);
     reposRepository.delete.mockResolvedValue([{ path: 'a' }, { path: 'b' }]);
-    storageService.remove.mockResolvedValue();
+    uploadStorageService.remove.mockResolvedValue();
 
     await reposService.remove('feat-x');
 
     expect(reposRepository.delete).toHaveBeenCalledWith(REPO_ID);
-    expect(storageService.remove).toHaveBeenCalledWith([{ path: 'a' }, { path: 'b' }]);
+    expect(uploadStorageService.remove).toHaveBeenCalledWith([{ path: 'a' }, { path: 'b' }]);
   });
 
   it('ignores file cleanup failures', async () => {
     reposRepository.findById.mockResolvedValue(REPO);
     reposRepository.delete.mockResolvedValue([{ path: 'a' }]);
-    storageService.remove.mockRejectedValue(new Error('disk'));
+    uploadStorageService.remove.mockRejectedValue(new Error('disk'));
 
     await expect(reposService.remove(REPO_ID)).resolves.toBeUndefined();
   });

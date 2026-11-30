@@ -3,7 +3,7 @@ import { NotFoundException } from '@nestjs/common';
 import type { DatabaseConnectionsService } from '../database-connections/database-connections.service';
 import { createQuerySubject } from '../database-connections/postgres-stats';
 import type { DatabasesService } from '../databases/databases.service';
-import type { StorageService } from '../files/storage.service';
+import type { UploadStorageService } from '../files/upload-storage.service';
 import { AnalysisContextFactory } from './analysis-context.factory';
 import type { AnalysisWithData } from './analyses.types';
 
@@ -26,9 +26,9 @@ describe('AnalysisContextFactory', () => {
       withClient: jest.fn((_connection, use) => use({ query } as never)) as never,
     };
     databasesService = { swapQueryStats: jest.fn().mockResolvedValue(previous) };
-    const storageService = { resolve: (path: string | null) => `/uploads/${path}` };
+    const uploadStorageService = { resolve: (path: string | null) => `/uploads/${path}` };
     analysisContextFactory = new AnalysisContextFactory(
-      storageService as unknown as StorageService,
+      uploadStorageService as unknown as UploadStorageService,
       databaseConnectionsService as unknown as DatabaseConnectionsService,
       databasesService as unknown as DatabasesService,
     );

@@ -13,5 +13,6 @@ import { AnalysisResultService } from './analysis-result.service';
   imports: [AnalysesModule, RulesModule, IssuesModule, MetricsModule, ConditionsModule],
   controllers: [AnalysisResultController],
   providers: [AnalysisResultService, AnalysisResultRepository, AnalysisResultListener],
+  exports: [AnalysisResultService],
 })
 export class AnalysisResultModule {}

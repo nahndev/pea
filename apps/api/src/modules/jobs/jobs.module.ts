@@ -10,5 +10,6 @@ import { JobsService } from './jobs.service';
   imports: [LogSourcesModule, ReposModule, AddOnsModule],
   controllers: [JobsController],
   providers: [JobsService, JobsRepository],
+  exports: [JobsService],
 })
 export class JobsModule {}

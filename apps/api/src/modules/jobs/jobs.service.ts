@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { type AnalysisSchema, ErrorCode, type JobSortField, JobTaskType } from '@tomato/constants';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { type AnalysisSchema, ErrorCode, JobEvent, type JobSortField, JobTaskType } from '@tomato/constants';
 import type { AnalysisTaskView, JobSummary, JobView } from '@tomato/types';
 import { Prisma } from '../../generated/client';
 import { type Ordering, sortItems } from '../../common/sort/sort';
@@ -10,7 +11,7 @@ import type { AnalysisTaskDto } from './dto/analysis-task.dto';
 import { CreateJobDto } from './dto/create-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
 import { JobsRepository } from './jobs.repository';
-import type { AnalysisTaskData, JobWithTasks } from './jobs.types';
+import type { AnalysisTaskData, JobToRun, JobWithTasks } from './jobs.types';
 
 const UNIQUE_VIOLATION_CODE = 'P2002';
 const FOREIGN_KEY_VIOLATION_CODE = 'P2003';
@@ -32,6 +33,7 @@ export class JobsService {
     private readonly logSourcesService: LogSourcesService,
     private readonly reposService: ReposService,
     private readonly addOnsService: AddOnsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async findAll(ordering: Ordering<JobSortField> = []): Promise<JobSummary[]> {
@@ -43,20 +45,32 @@ export class JobsService {
     return this.toView(await this.findRecord(id));
   }
 
+  async findToRun(id: string): Promise<JobToRun> {
+    const job = await this.jobsRepository.findToRun(id);
+    if (!job) throw new NotFoundException({ code: ErrorCode.JOB_NOT_FOUND });
+    return job;
+  }
+
   async create({ tasks, ...data }: CreateJobDto): Promise<JobView> {
     const taskData = await this.toTaskData(tasks);
-    return this.toView(await this.save(() => this.jobsRepository.create(data, taskData)));
+    return this.emitSaved(this.toView(await this.save(() => this.jobsRepository.create(data, taskData))));
   }
 
   async update(id: string, { tasks, ...data }: UpdateJobDto): Promise<JobView> {
     await this.findRecord(id);
     const taskData = tasks && (await this.toTaskData(tasks));
-    return this.toView(await this.save(() => this.jobsRepository.update(id, data, taskData)));
+    return this.emitSaved(this.toView(await this.save(() => this.jobsRepository.update(id, data, taskData))));
   }
 
   async remove(id: string): Promise<void> {
     await this.findRecord(id);
     await this.jobsRepository.delete(id);
+    this.eventEmitter.emit(JobEvent.DELETED, { id });
+  }
+
+  private emitSaved(job: JobView): JobView {
+    this.eventEmitter.emit(JobEvent.SAVED, job);
+    return job;
   }
 
   private async findRecord(id: string): Promise<JobWithTasks> {

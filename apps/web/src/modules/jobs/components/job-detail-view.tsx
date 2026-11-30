@@ -1,6 +1,7 @@
 'use client';
 
 import { Skeleton } from '@tomato/ui';
+import { type JobHistoryListParams, JobHistories, RunJobButton } from '@/modules/job-histories';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { PageHeader } from '@/shared/components/page-header';
@@ -10,9 +11,10 @@ import { JobForm } from './job-form';
 
 interface JobDetailViewProps {
   jobId: string;
+  historyParams: JobHistoryListParams;
 }
 
-export function JobDetailView({ jobId }: JobDetailViewProps) {
+export function JobDetailView({ jobId, historyParams }: JobDetailViewProps) {
   const { data, error } = useJob(jobId);
 
   if (error) return <ErrorState error={error} />;
@@ -20,10 +22,17 @@ export function JobDetailView({ jobId }: JobDetailViewProps) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader title={data.name} description="Changes apply from the next run.">
-        <Breadcrumbs entries={[{ label: 'Jobs', href: '/jobs' }, { label: data.name }]} />
-      </PageHeader>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <PageHeader title={data.name} description="Changes apply from the next run.">
+          <Breadcrumbs entries={[{ label: 'Jobs', href: '/jobs' }, { label: data.name }]} />
+        </PageHeader>
+        <RunJobButton jobId={jobId} />
+      </div>
       <JobForm key={data.updatedAt} job={data} />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">Runs</h2>
+        <JobHistories params={historyParams} pathname={`/jobs/${jobId}`} jobId={jobId} />
+      </section>
       <JobDeleteSection job={data} />
     </div>
   );
