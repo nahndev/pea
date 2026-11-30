@@ -9,4 +9,5 @@ export const USER_FIELD_ERRORS: Record<string, string> = {
   invalid: 'This value is not valid.',
   invalid_username: 'Use lowercase letters, digits, dots, dashes or underscores.',
   password_too_short: `Must be at least ${PASSWORD_MIN_LENGTH} characters.`,
+  password_mismatch: 'The passwords do not match.',
 };

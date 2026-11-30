@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { ErrorCode } from '@tomato/constants';
 import { Prisma } from '../../generated/client';
-import { verifyPassword } from '../../common/crypto/password';
+import { hashPassword, verifyPassword } from '../../common/crypto/password';
 import type { AuthService } from '../auth/auth.service';
 import type { GroupsService } from '../groups/groups.service';
 import { UsersRepository } from './users.repository';
@@ -68,6 +68,25 @@ describe('UsersService', () => {
     await usersService.update('user-1', { name: 'Ada L.' });
 
     expect(usersRepository.update.mock.calls[0][1]).toEqual({ name: 'Ada L.', passwordHash: undefined });
+    expect(authService.revokeUserSessions).not.toHaveBeenCalled();
+  });
+
+  it('changes the password after checking the current one, keeping this session', async () => {
+    usersRepository.findById.mockResolvedValue({ ...record, passwordHash: await hashPassword('correct horse') });
+
+    await usersService.changePassword('user-1', { currentPassword: 'correct horse', newPassword: 'new password' }, 'token');
+
+    await expect(verifyPassword('new password', usersRepository.update.mock.calls[0][1].passwordHash ?? '')).resolves.toBe(true);
+    expect(authService.revokeUserSessions).toHaveBeenCalledWith('user-1', 'token');
+  });
+
+  it('refuses a wrong current password', async () => {
+    usersRepository.findById.mockResolvedValue({ ...record, passwordHash: await hashPassword('correct horse') });
+
+    await expect(responseOf(usersService.changePassword('user-1', { currentPassword: 'wrong horse', newPassword: 'new password' }))).resolves.toEqual({
+      code: ErrorCode.CURRENT_PASSWORD_INVALID,
+    });
+    expect(usersRepository.update).not.toHaveBeenCalled();
     expect(authService.revokeUserSessions).not.toHaveBeenCalled();
   });
 

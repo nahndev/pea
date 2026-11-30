@@ -3,3 +3,5 @@ export const LOGIN_FIELD_ERRORS: Record<string, string> = {
 };
 
 export const CURRENT_USER_QUERY_KEY = ['sessions', 'current'] as const;
+
+export const ACCOUNT_PATH = '/me';

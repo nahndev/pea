@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { UserInput, UserListParams } from '../users.schemas';
+import type { ChangePasswordInput, ProfileInput, UserInput, UserListParams } from '../users.schemas';
 import { usersService } from '../services/users.service';
 
 export const useUsers = (params: UserListParams = {}) => useQuery({ queryKey: ['users', 'list', params], queryFn: () => usersService.list(params) });
@@ -31,3 +31,13 @@ export const useDeleteUser = (userId: string) => {
     onSettled: () => invalidate(queryClient),
   });
 };
+
+export const useUpdateProfile = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ProfileInput) => usersService.updateCurrent(input),
+    onSuccess: () => Promise.all([invalidate(queryClient), queryClient.invalidateQueries({ queryKey: ['sessions'] })]),
+  });
+};
+
+export const useChangePassword = () => useMutation({ mutationFn: (input: ChangePasswordInput) => usersService.changePassword(input) });

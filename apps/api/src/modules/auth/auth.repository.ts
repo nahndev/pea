@@ -27,7 +27,7 @@ export class AuthRepository {
     await this.prismaService.session.deleteMany({ where: { expiresAt: { lte: now } } });
   }
 
-  async deleteUserSessions(userId: string): Promise<void> {
-    await this.prismaService.session.deleteMany({ where: { userId } });
+  async deleteUserSessions(userId: string, keepId?: string): Promise<void> {
+    await this.prismaService.session.deleteMany({ where: { userId, ...(keepId && { id: { not: keepId } }) } });
   }
 }

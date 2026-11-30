@@ -1,6 +1,6 @@
 import type { UserView } from '@tomato/types';
 import { apiClient } from '@/shared/lib/api-client';
-import type { UserInput, UserListParams } from '../users.schemas';
+import type { ChangePasswordInput, ProfileInput, UserInput, UserListParams } from '../users.schemas';
 
 export const usersService = {
   async list(params: UserListParams) {
@@ -25,5 +25,14 @@ export const usersService = {
 
   async remove(id: string) {
     await apiClient.delete(`/users/${id}`);
+  },
+
+  async updateCurrent(input: ProfileInput) {
+    const { data } = await apiClient.patch<UserView>('/sessions/current', input);
+    return data;
+  },
+
+  async changePassword({ currentPassword, newPassword }: ChangePasswordInput) {
+    await apiClient.put('/sessions/current/password', { currentPassword, newPassword });
   },
 };

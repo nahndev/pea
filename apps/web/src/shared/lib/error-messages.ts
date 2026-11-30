@@ -32,6 +32,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.USER_NOT_FOUND]: 'This user does not exist.',
   [ErrorCode.USER_ALREADY_EXISTS]: 'A user with this username already exists.',
   [ErrorCode.USER_SELF_DELETE]: 'You cannot delete your own account.',
+  [ErrorCode.CURRENT_PASSWORD_INVALID]: 'The current password is incorrect.',
   [ErrorCode.GROUP_NOT_FOUND]: 'This group does not exist.',
   [ErrorCode.GROUP_ALREADY_EXISTS]: 'A group with this name already exists.',
   [ErrorCode.GROUP_IN_USE]: 'This group still has users and cannot be deleted.',

@@ -47,8 +47,8 @@ export class AuthService {
     if (token) await this.authRepository.deleteSession(hashToken(token));
   }
 
-  async revokeUserSessions(userId: string): Promise<void> {
-    await this.authRepository.deleteUserSessions(userId);
+  async revokeUserSessions(userId: string, keepToken?: string): Promise<void> {
+    await this.authRepository.deleteUserSessions(userId, keepToken && hashToken(keepToken));
   }
 
   private toCurrentUser({ id, name, username, group }: AuthUserRecord): CurrentUser {

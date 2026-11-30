@@ -1,11 +1,12 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ErrorCode, type UserSortField } from '@tomato/constants';
 import type { UserView } from '@tomato/types';
 import { Prisma } from '../../generated/client';
-import { hashPassword } from '../../common/crypto/password';
+import { hashPassword, verifyPassword } from '../../common/crypto/password';
 import { type Ordering, sortItems } from '../../common/sort/sort';
 import { AuthService } from '../auth/auth.service';
 import { GroupsService } from '../groups/groups.service';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersRepository } from './users.repository';
@@ -50,6 +51,14 @@ export class UsersService {
     const user = await this.save(() => this.usersRepository.update(id, { ...dto, passwordHash }));
     if (passwordHash) await this.authService.revokeUserSessions(id);
     return this.toView(user);
+  }
+
+  /** Ends the user's other sessions, keeping `sessionToken` signed in */
+  async changePassword(id: string, { currentPassword, newPassword }: ChangePasswordDto, sessionToken?: string): Promise<void> {
+    const user = await this.findRecord(id);
+    if (!(await verifyPassword(currentPassword, user.passwordHash))) throw new BadRequestException({ code: ErrorCode.CURRENT_PASSWORD_INVALID });
+    await this.usersRepository.update(id, { passwordHash: await hashPassword(newPassword) });
+    await this.authService.revokeUserSessions(id, sessionToken);
   }
 
   async remove(id: string, currentUserId: string): Promise<void> {

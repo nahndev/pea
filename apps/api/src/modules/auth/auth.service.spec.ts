@@ -77,6 +77,16 @@ describe('AuthService', () => {
     await expect(authService.authenticate('token')).resolves.toBeNull();
   });
 
+  it('keeps the given session when revoking the others', async () => {
+    authRepository.findUserByUsername.mockResolvedValue(user);
+    const { token } = await authService.login({ username: 'ada', password: 'correct horse' });
+
+    await authService.revokeUserSessions('user-1', token);
+    await authService.revokeUserSessions('user-1');
+
+    expect(authRepository.deleteUserSessions.mock.calls).toEqual([['user-1', authRepository.createSession.mock.calls[0][0].id], ['user-1', undefined]]);
+  });
+
   it.each([
     ['https://pea.example.com', true],
     ['http://10.0.0.5:3000', false],
