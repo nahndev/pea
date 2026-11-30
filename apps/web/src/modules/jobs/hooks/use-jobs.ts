@@ -4,6 +4,12 @@ import { jobsService } from '../services/jobs.service';
 
 export const useJobs = (params: JobListParams = {}) => useQuery({ queryKey: ['jobs', 'list', params], queryFn: () => jobsService.list(params) });
 
+/** For the menu badge; shares the cache of the unsorted list */
+export const useActiveJobCount = () => {
+  const { data } = useJobs();
+  return data?.filter(({ isActive }) => isActive).length ?? 0;
+};
+
 export const useJob = (jobId: string) => useQuery({ queryKey: ['jobs', jobId], queryFn: () => jobsService.get(jobId) });
 
 /** Log sources count the jobs using them */

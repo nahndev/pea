@@ -10,8 +10,15 @@ export interface StatusStyle {
 
 interface StatusBadgeProps {
   style: StatusStyle;
+  /** Leading dot in the intent color */
+  hasDot?: boolean;
 }
 
-export function StatusBadge({ style }: StatusBadgeProps) {
-  return <Badge intent={style.intent}>{style.label}</Badge>;
+export function StatusBadge({ style, hasDot }: StatusBadgeProps) {
+  return (
+    <Badge intent={style.intent}>
+      {hasDot ? <span aria-hidden className="size-1.5 rounded-full bg-current" /> : null}
+      {style.label}
+    </Badge>
+  );
 }

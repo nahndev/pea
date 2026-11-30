@@ -11,6 +11,7 @@ import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { SortTable } from '@/shared/lib/sort.constants';
+import { describeCron } from '../cron-description';
 import { useJobs } from '../hooks/use-jobs';
 import type { JobListParams } from '../jobs.schemas';
 
@@ -57,10 +58,13 @@ export function JobListView({ params }: JobListViewProps) {
                       {name}
                     </Link>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{cronExpression}</TableCell>
+                  <TableCell>
+                    <div className="font-mono text-sm">{cronExpression}</div>
+                    <div className="text-xs text-muted-foreground">{describeCron(cronExpression)}</div>
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">{taskCount}</TableCell>
                   <TableCell>
-                    <StatusBadge style={isActive ? { label: 'Active', intent: 'success' } : { label: 'Paused', intent: 'neutral' }} />
+                    <StatusBadge style={isActive ? { label: 'Active', intent: 'success' } : { label: 'Paused', intent: 'neutral' }} hasDot />
                   </TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(updatedAt)}</TableCell>
                 </TableRow>

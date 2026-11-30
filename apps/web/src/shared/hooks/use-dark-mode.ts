@@ -1,7 +1,3 @@
-'use client';
-
-import { Button } from '@tomato/ui';
-import { MoonIcon, SunIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { THEME_STORAGE_KEY } from '../lib/theme.constants';
 
@@ -13,7 +9,7 @@ const subscribe = (onChange: () => void) => {
 const getSnapshot = () => document.documentElement.classList.contains('dark');
 const getServerSnapshot = () => false;
 
-export function ThemeToggle() {
+export function useDarkMode() {
   const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggle = () => {
@@ -26,9 +22,5 @@ export function ThemeToggle() {
     }
   };
 
-  return (
-    <Button variant="ghost" intent="neutral" size="icon" onClick={toggle} aria-label="Toggle dark mode">
-      {isDark ? <SunIcon /> : <MoonIcon />}
-    </Button>
-  );
+  return { isDark, toggle };
 }

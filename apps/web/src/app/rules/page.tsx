@@ -1,8 +1,10 @@
 import { buttonVariants } from '@tomato/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PlusIcon } from 'lucide-react';
 import { RuleListView, ruleListParamsSchema } from '@/modules/rules';
 import { PageHeader } from '@/shared/components/page-header';
+import { navSectionOf } from '@/shared/lib/navigation';
 import { SchemaTabs } from '@/shared/components/schema-tabs';
 import { buildHref } from '@/shared/lib/pagination';
 import { withCachedOrdering } from '@/shared/lib/sort-cache';
@@ -21,8 +23,9 @@ export default async function RulesPage({ searchParams }: RulesPageProps) {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHeader title="Rules" description="Rules used to create issues. Open a rule to configure it." />
-        <Link href={buildHref('/rules/new', { schema })} className={buttonVariants({ size: 'sm' })}>
+        <PageHeader eyebrow={navSectionOf('/rules')} title="Rules" description="Rules used to create issues. Open a rule to configure it." />
+        <Link href={buildHref('/rules/new', { schema })} className={buttonVariants()}>
+          <PlusIcon aria-hidden />
           Create rule
         </Link>
       </div>

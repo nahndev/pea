@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { HomeRedirect } from '@/shared/components/home-redirect';
 
 export default function HomePage() {
-  redirect('/repos');
+  return <HomeRedirect />;
 }

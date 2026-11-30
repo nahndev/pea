@@ -1,8 +1,10 @@
 import { Theme } from '@tomato/constants';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
-import { AppHeader } from '@/shared/components/app-header';
+import { AppShell } from '@/shared/components/app-shell';
+import { SIDEBAR_COOKIE_NAME } from '@/shared/lib/sidebar.constants';
 import { THEME_INIT_SCRIPT } from '@/shared/lib/theme.constants';
 import { Providers } from './providers';
 import './globals.css';
@@ -15,7 +17,9 @@ export const metadata: Metadata = {
   description: 'Performance analysis of your repositories',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const isSidebarOpen = (await cookies()).get(SIDEBAR_COOKIE_NAME)?.value !== 'false';
+
   return (
     <html lang="en" data-theme={Theme.TWILIGHT} className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
@@ -23,8 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen bg-canvas font-sans">
         <Providers>
-          <AppHeader />
-          <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">{children}</main>
+          <AppShell isSidebarOpen={isSidebarOpen}>{children}</AppShell>
         </Providers>
       </body>
     </html>
