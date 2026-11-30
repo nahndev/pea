@@ -7,7 +7,7 @@ This guide runs Pea on one server with Docker Compose: PostgreSQL, the API and t
 | Service    | Image                                  | Reachable from                       | Data                                                         |
 | ---------- | -------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
 | `postgres` | `postgres:17-alpine`                   | `api` only                           | volume `postgres-data`                                       |
-| `api`      | built from `apps/api/Dockerfile`       | `web` only (port 3001 in the network) | volume `uploads` (stored logs), `LOG_DIR` read-only at `/storage` |
+| `api`      | built from `apps/api/Dockerfile`       | `web` only (port 3001 in the network) | volume `uploads` (stored logs), `./storage` read-only at `/storage` |
 | `web`      | built from `apps/web/Dockerfile`       | the host, on `WEB_PORT` (default 3000) | none                                                         |
 
 The browser only talks to `web`. Next.js forwards every `/rest/*` request to `http://api:3001`, so the API needs no public port and no CORS. Swagger stays available at `/rest/docs` through the web app.
@@ -72,18 +72,17 @@ Every value lives in `deploy.env`. A change takes effect after `up -d` again.
 | `POSTGRES_PASSWORD`       | required    | Password of Pea's PostgreSQL. It is put into the database URL, so use only URL-safe characters.                                                                                              |
 | `ADMIN_PASSWORD`          | empty       | Used only by `pnpm seed` to create `admin`.                                                                                                                                                   |
 | `TZ`                      | `UTC`       | Time zone of the API. Job schedules (`0 1 * * *` = 01:00 in this zone) and `{date}` / `{time}` in log file names use it. Example: `Asia/Ho_Chi_Minh`.                                         |
-| `LOG_DIR`                 | `./storage` | Host folder with the logs that jobs read, mounted read-only at `/storage` in `api`. Relative paths start from the repository folder.                                                       |
 | `WEB_PORT`                | `3000`      | Host port of the web app.                                                                                                                                                                     |
 | `SESSION_COOKIE_SECURE`   | `false`     | Set `true` once the site is served over HTTPS (see [HTTPS](#https)). With `true` on plain HTTP, sign-in does not stick.                                                                       |
 | `POSTGRES_USER`, `POSTGRES_DB` | `pea`  | Optional. Change them only before the first start.                                                                                                                                            |
 
 ## Logs for jobs
 
-Jobs read log files only inside `/storage` in the `api` container, which is `LOG_DIR` on the host.
+Jobs read log files only inside `/storage` in the `api` container, which is the `storage/` folder of the repository on the host.
 
-- A log source **file pattern** is relative to that folder. For example, `frontend_performance/prod-{date}.log` reads `$LOG_DIR/frontend_performance/prod-2026-11-30.log` on 30 November 2026.
+- A log source **file pattern** is relative to that folder. For example, `frontend_performance/prod-{date}.log` reads `storage/frontend_performance/prod-2026-11-30.log` on 30 November 2026.
 - An absolute pattern must start with `/storage/`. Any path outside it fails with "The log file is outside the shared storage folder."
-- Point `LOG_DIR` at the folder where your applications write their logs, or copy the logs there (for example with `rsync` from cron) before the job's schedule.
+- Write or copy the logs into `storage/` (for example with `rsync` from cron) before the job's schedule.
 - When a run says "The log file does not exist.", the run page shows the full path it looked for. Check it with:
 
   ```bash

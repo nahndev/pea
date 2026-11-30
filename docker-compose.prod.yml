@@ -31,7 +31,7 @@ services:
       TZ: ${TZ:-UTC}
     volumes:
       - uploads:/data/uploads
-      - ${LOG_DIR:-./storage}:/storage:ro
+      - ./storage:/storage:ro
     depends_on:
       postgres:
         condition: service_healthy
