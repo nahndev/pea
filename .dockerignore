@@ -1,0 +1,14 @@
+**/node_modules
+**/.turbo
+**/dist
+**/.next
+**/.env
+**/.env.*
+**/*.log
+.git
+.vscode
+.claude
+storage
+deploy.env
+apps/api/uploads
+apps/api/src/generated

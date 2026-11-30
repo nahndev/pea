@@ -70,6 +70,7 @@ pnpm test
 
 - Scripts run through Turborepo; `packages/*` are built (tsup → `dist/`) before the apps use them.
 - Database (api): `docker compose up -d` starts PostgreSQL; copy `apps/api/.env.example` → `apps/api/.env` (`DATABASE_URL`), then `pnpm migrate` (dev migration; `pnpm --filter @tomato/api migrate:deploy` in production). `pnpm generate` regenerates the Prisma client in `apps/api/src/generated` (gitignored); it also runs on install/build/dev.
+- Production: see [DEPLOY.md](DEPLOY.md) (Docker Compose: PostgreSQL, api, web).
 - Shared folder: `storage/` (repo root, contents gitignored) is mounted at `/storage` in the PostgreSQL container, e.g. `COPY ... FROM '/storage/data.csv'` reads `storage/data.csv`. The api reaches it through `SHARE_STORAGE_DIR`, its absolute path (e.g. `$(pwd)/storage`): jobs read log source files only inside it.
 - Jobs: the api schedules every active job with `@nestjs/schedule` in its own time zone; each run is saved as a job history, listed under the jobs on the Jobs menu (or **Run now** on a job). Runs cut by a restart are marked failed at startup.
 - Web environment variables: copy `apps/web/.env.example` → `apps/web/.env.local` (`API_URL`, the api origin). The browser calls the relative `/rest/*`; Next.js rewrites it to `API_URL`, so the api needs no CORS.
