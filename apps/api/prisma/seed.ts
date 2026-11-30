@@ -3,7 +3,6 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { AnalysisSchema, MetricConditionOperator, MetricType, MetricUnit, Permission, RuleType, Severity } from '@tomato/constants';
 import { hashPassword } from '../src/common/crypto/password';
 import { PrismaClient } from '../src/generated/client';
-import { PASSWORD_MIN_LENGTH } from '../src/modules/users/users.constants';
 import { DEFAULT_SUBJECT } from '../src/modules/subjects/subject';
 
 const RULES = [
@@ -106,6 +105,7 @@ const OBSOLETE_METRICS = [{ schema: AnalysisSchema.FRONTEND, type: 'PAGE_P95' }]
 /** Always granted every permission */
 const ADMIN_GROUP_NAME = 'Administrators';
 const ADMIN = { name: 'Administrator', username: 'admin' };
+const DEFAULT_ADMIN_PASSWORD = 'admin';
 
 async function main() {
   const prismaClient = new PrismaClient({
@@ -150,10 +150,7 @@ async function main() {
     });
 
     if (!(await prismaClient.user.count())) {
-      const password = process.env.ADMIN_PASSWORD;
-      if (!password || password.length < PASSWORD_MIN_LENGTH) {
-        throw new Error(`Set ADMIN_PASSWORD (at least ${PASSWORD_MIN_LENGTH} characters) to create the first user`);
-      }
+      const password = process.env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD;
       await prismaClient.user.create({ data: { ...ADMIN, passwordHash: await hashPassword(password), groupId: adminGroup.id } });
     }
   } finally {

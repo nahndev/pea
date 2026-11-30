@@ -71,7 +71,7 @@ The cookie is marked `Secure` when the sign-in request's `Origin` is `https://`,
 ## First user
 
 `pnpm seed` creates or updates the `Administrators` group with every permission. When no user exists it also creates
-`admin` with the password in `ADMIN_PASSWORD`:
+`admin` with the password `admin`, or `ADMIN_PASSWORD` when set. Change it in the app after the first sign-in.
 
 ```sh
 ADMIN_PASSWORD='a-long-secret' pnpm seed
