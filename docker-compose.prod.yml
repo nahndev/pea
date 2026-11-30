@@ -1,4 +1,4 @@
-# Production: docker compose -f docker-compose.prod.yml --env-file deploy.env up -d --build (see DEPLOY.md)
+# Production: docker compose -f docker-compose.prod.yml up -d --build (see DEPLOY.md)
 name: pea
 
 services:
@@ -6,7 +6,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pea}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pea}
       POSTGRES_DB: ${POSTGRES_DB:-pea}
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -23,7 +23,7 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       PORT: 3001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-pea}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-pea}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-pea}:${POSTGRES_PASSWORD:-pea}@postgres:5432/${POSTGRES_DB:-pea}
       UPLOAD_DIR: /data/uploads
       SHARE_STORAGE_DIR: /storage
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -43,7 +43,7 @@ services:
       args:
         API_URL: http://api:3001
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "${WEB_PORT:-8024}:3000"
     depends_on:
       api:
         condition: service_healthy

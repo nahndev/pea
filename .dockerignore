@@ -9,6 +9,5 @@
 .vscode
 .claude
 storage
-deploy.env
 apps/api/uploads
 apps/api/src/generated

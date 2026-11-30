@@ -3,7 +3,6 @@ dist
 .turbo
 .env
 .env.local
-deploy.env
 *.log
 uploads
 apps/api/src/generated

@@ -8,7 +8,7 @@ This guide runs Pea on one server with Docker Compose: PostgreSQL, the API and t
 | ---------- | -------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
 | `postgres` | `postgres:17-alpine`                   | `api` only                           | volume `postgres-data`                                       |
 | `api`      | built from `apps/api/Dockerfile`       | `web` only (port 3001 in the network) | volume `uploads` (stored logs), `./storage` read-only at `/storage` |
-| `web`      | built from `apps/web/Dockerfile`       | the host, on `WEB_PORT` (default 3000) | none                                                         |
+| `web`      | built from `apps/web/Dockerfile`       | the host, on `WEB_PORT` (default 8024) | none                                                         |
 
 The browser only talks to `web`. Next.js forwards every `/rest/*` request to `http://api:3001`, so the API needs no public port and no CORS. Swagger stays available at `/rest/docs` through the web app.
 
@@ -30,49 +30,34 @@ When the `api` container starts, it applies pending database migrations (`prisma
    cd pea
    ```
 
-2. Create `deploy.env` from the template. It is gitignored:
+2. Build and start:
 
    ```bash
-   cp deploy.env.example deploy.env
-   ```
-
-   Set at least these three values:
-
-   ```bash
-   POSTGRES_PASSWORD=<letters, digits, - _ . ~ only>
-   ADMIN_PASSWORD=<password of the first user, admin>
-   ```
-
-   See [Configuration](#configuration) for the other values.
-
-3. Build and start:
-
-   ```bash
-   docker compose -f docker-compose.prod.yml --env-file deploy.env up -d --build
+   docker compose -f docker-compose.prod.yml up -d --build
    ```
 
    The first build takes a few minutes. `web` starts once `api` reports healthy.
 
-4. Create the first user and the default rules and metrics:
+3. Create the first user and the default rules and metrics:
 
    ```bash
-   docker compose -f docker-compose.prod.yml --env-file deploy.env exec api pnpm seed
+   docker compose -f docker-compose.prod.yml exec api pnpm seed
    ```
 
-   The seed creates the user `admin` with `ADMIN_PASSWORD`, only when no user exists yet. Running it again is safe.
+   The seed creates the user `admin` with the password `admin` (or `ADMIN_PASSWORD`), only when no user exists yet. Running it again is safe.
 
-5. Open `http://<server>:3000` and sign in as `admin`.
+4. Open `http://<server>:8024`, sign in as `admin` / `admin`, then change the password right away in **Users** → **Administrator**.
 
 ## Configuration
 
-Every value lives in `deploy.env`. A change takes effect after `up -d` again.
+Every value has a default. To change one, put it in a `.env` file at the root of the repository (gitignored; Compose reads it on its own). A change takes effect after `up -d` again.
 
 | Variable                  | Default     | Description                                                                                                                                                                                  |
 | ------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_PASSWORD`       | required    | Password of Pea's PostgreSQL. It is put into the database URL, so use only URL-safe characters.                                                                                              |
-| `ADMIN_PASSWORD`          | empty       | Used only by `pnpm seed` to create `admin`.                                                                                                                                                   |
+| `POSTGRES_PASSWORD`       | `pea`       | Optional: PostgreSQL is not published outside Docker. Set it before the first start and keep it; use only URL-safe characters (letters, digits, `- _ . ~`).                                |
+| `ADMIN_PASSWORD`          | `admin`     | Used only by `pnpm seed` to create `admin`. Change the password in the app after the first sign-in.                                                                                          |
 | `TZ`                      | `UTC`       | Time zone of the API. Job schedules (`0 1 * * *` = 01:00 in this zone) and `{date}` / `{time}` in log file names use it. Example: `Asia/Ho_Chi_Minh`.                                         |
-| `WEB_PORT`                | `3000`      | Host port of the web app.                                                                                                                                                                     |
+| `WEB_PORT`                | `8024`      | Host port of the web app.                                                                                                                                                                     |
 | `POSTGRES_USER`, `POSTGRES_DB` | `pea`  | Optional. Change them only before the first start.                                                                                                                                            |
 
 ## Logs for jobs
@@ -85,15 +70,17 @@ Jobs read log files only inside `/storage` in the `api` container, which is the 
 - When a run says "The log file does not exist.", the run page shows the full path it looked for. Check it with:
 
   ```bash
-  docker compose -f docker-compose.prod.yml --env-file deploy.env exec api ls -l /storage/<folder>
+  docker compose -f docker-compose.prod.yml exec api ls -l /storage/<folder>
   ```
 
 ## Update to a new version
 
 ```bash
 git pull
-docker compose -f docker-compose.prod.yml --env-file deploy.env up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 ```
+
+A server set up with a `deploy.env` file must rename it first: `mv deploy.env .env`.
 
 New migrations are applied when `api` restarts. Back up the database first (see below) when the release notes in [changelogs/](changelogs) mention a database change.
 
@@ -102,7 +89,7 @@ New migrations are applied when `api` restarts. Back up the database first (see 
 Shorten the commands with an alias:
 
 ```bash
-alias pea='docker compose -f docker-compose.prod.yml --env-file deploy.env'
+alias pea='docker compose -f docker-compose.prod.yml'
 ```
 
 | Task                                    | Command                       |
@@ -121,7 +108,7 @@ The stack serves plain HTTP. For HTTPS, put a reverse proxy (Nginx, Caddy, Traef
 
 ## Troubleshooting
 
-- **`api` keeps restarting:** run `pea logs api`. "Invalid environment variables" names the wrong value in `deploy.env`. A database error usually means `POSTGRES_PASSWORD` was changed after the first start: PostgreSQL keeps the password it was created with.
+- **`api` keeps restarting:** run `pea logs api`. "Invalid environment variables" names the wrong value in `.env`. A database error usually means `POSTGRES_PASSWORD` was changed after the first start: PostgreSQL keeps the password it was created with.
 - **`web` never starts:** it waits for `api` to be healthy; fix `api` first.
 - **Build fails on fonts or packages:** the build server needs internet access (see [Requirements](#requirements)).
 - **Jobs run at the wrong hour or read the wrong date:** set `TZ` and restart `api`.
