@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { PaginationBar } from '@/shared/components/pagination-bar';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
@@ -64,7 +65,7 @@ export function RepoListView({ params }: RepoListViewProps) {
               </TableHeader>
               <TableBody>
                 {data.items.map((repo) => (
-                  <TableRow key={repo.id}>
+                  <LinkTableRow key={repo.id} href={repoSchemaHref(repo.slug, DEFAULT_ANALYSIS_SCHEMA)}>
                     <TableCell className="font-medium">
                       <Link
                         href={repoSchemaHref(repo.slug, DEFAULT_ANALYSIS_SCHEMA)}
@@ -77,7 +78,7 @@ export function RepoListView({ params }: RepoListViewProps) {
                     <TableCell className="text-muted-foreground">
                       {repo.latestAnalysisAt ? formatDateTime(repo.latestAnalysisAt) : '—'}
                     </TableCell>
-                  </TableRow>
+                  </LinkTableRow>
                 ))}
               </TableBody>
             </Table>

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { METRIC_LABEL, METRIC_UNIT_LABEL } from '@/modules/metrics';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { useChartMetrics, useUpdateChartMetric } from '../hooks/use-charts';
 
@@ -41,7 +42,7 @@ export function ChartSettingsView({ schema }: ChartSettingsViewProps) {
                 const isSaving = pendingId === id;
                 const isPerSubject = SUBJECT_METRIC_TYPES.includes(type);
                 return (
-                  <TableRow key={id}>
+                  <LinkTableRow key={id} href={`/metrics/${id}`}>
                     <TableCell className="font-medium">
                       <Link href={`/metrics/${id}`} title={label} className="block truncate hover:underline focus-ring rounded-sm">
                         {label}
@@ -65,7 +66,7 @@ export function ChartSettingsView({ schema }: ChartSettingsViewProps) {
                         onCheckedChange={(checked) => update.mutate({ id, input: { isTrend: checked } })}
                       />
                     </TableCell>
-                  </TableRow>
+                  </LinkTableRow>
                 );
               })}
             </TableBody>

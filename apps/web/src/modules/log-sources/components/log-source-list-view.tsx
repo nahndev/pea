@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { formatDateTime } from '@/shared/lib/format';
@@ -47,7 +48,7 @@ export function LogSourceListView({ params }: LogSourceListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map(({ id, name, filePattern, jobCount, updatedAt }) => (
-                <TableRow key={id}>
+                <LinkTableRow key={id} href={`/log-sources/${id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/log-sources/${id}`} className="hover:underline focus-ring rounded-sm">
                       {name}
@@ -56,7 +57,7 @@ export function LogSourceListView({ params }: LogSourceListViewProps) {
                   <TableCell className="break-all font-mono text-xs text-muted-foreground">{filePattern}</TableCell>
                   <TableCell className="text-right tabular-nums">{jobCount}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(updatedAt)}</TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>

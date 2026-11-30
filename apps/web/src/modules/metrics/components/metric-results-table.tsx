@@ -2,9 +2,9 @@ import { MetricResultSortField, type MetricUnit, Permission } from '@tomato/cons
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import type { MetricResultView } from '@tomato/types';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { RequirePermission } from '@/modules/auth';
 import { GateStatusBadge } from '@/modules/analyses';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { SortTable } from '@/shared/lib/sort.constants';
 import { formatMetricValue } from '../format-metric-value';
@@ -21,7 +21,6 @@ interface MetricResultsTableProps {
 }
 
 export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, ordering, sortHref }: MetricResultsTableProps) {
-  const router = useRouter();
 
   return (
     <div className="rounded-lg border bg-card shadow-card">
@@ -53,13 +52,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
             const isPicked = pickedKeys.includes(key);
             const isOtherUnit = pickedUnit !== undefined && pickedUnit !== metric.unit;
             return (
-              <TableRow
-                key={id}
-                className="cursor-pointer"
-                onClick={(event) => {
-                  if (!(event.target as HTMLElement).closest('a, input')) router.push(`/metrics/${metric.id}`);
-                }}
-              >
+              <LinkTableRow key={id} href={`/metrics/${metric.id}`}>
                 <TableCell>
                   <input
                     type="checkbox"
@@ -114,7 +107,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     </ul>
                   )}
                 </TableCell>
-              </TableRow>
+              </LinkTableRow>
             );
           })}
         </TableBody>

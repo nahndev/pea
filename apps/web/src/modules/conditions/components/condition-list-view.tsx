@@ -3,6 +3,7 @@
 import { ConditionSortField } from '@tomato/constants';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
@@ -46,7 +47,7 @@ export function ConditionListView({ params }: ConditionListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map(({ id, metric, operator, threshold, aggregates, isActive }) => (
-                <TableRow key={id}>
+                <LinkTableRow key={id} href={`/conditions/${id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/conditions/${id}`} className="hover:underline focus-ring rounded-sm">
                       {METRIC_LABEL[metric.type]}
@@ -74,7 +75,7 @@ export function ConditionListView({ params }: ConditionListViewProps) {
                       }
                     />
                   </TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>

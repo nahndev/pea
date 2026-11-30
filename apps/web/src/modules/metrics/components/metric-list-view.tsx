@@ -3,9 +3,9 @@
 import { MetricSortField } from '@tomato/constants';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
@@ -20,7 +20,6 @@ interface MetricListViewProps {
 }
 
 export function MetricListView({ params }: MetricListViewProps) {
-  const router = useRouter();
   const { data, error, isPending } = useMetrics(params);
   const { ordering } = params;
   const sortHref = (next: string | undefined) => buildHref('/metrics', { schema: params.schema, ordering: next });
@@ -51,13 +50,7 @@ export function MetricListView({ params }: MetricListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map(({ id, type, unit, description, isActive }) => (
-                <TableRow
-                  key={id}
-                  className="cursor-pointer"
-                  onClick={(event) => {
-                    if (!(event.target as HTMLElement).closest('a')) router.push(`/metrics/${id}`);
-                  }}
-                >
+                <LinkTableRow key={id} href={`/metrics/${id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/metrics/${id}`} title={METRIC_LABEL[type]} className="block truncate hover:underline focus-ring rounded-sm">
                       {METRIC_LABEL[type]}
@@ -70,7 +63,7 @@ export function MetricListView({ params }: MetricListViewProps) {
                   <TableCell>
                     <StatusBadge style={isActive ? { label: 'Active', intent: 'success' } : { label: 'Disabled', intent: 'neutral' }} />
                   </TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>

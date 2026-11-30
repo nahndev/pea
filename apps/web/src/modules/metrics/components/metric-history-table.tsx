@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { MetricHistoryItemView, MetricView } from '@tomato/types';
 import Link from 'next/link';
 import { GateStatusBadge } from '@/modules/analyses';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { formatDateTime } from '@/shared/lib/format';
 import { SortTable } from '@/shared/lib/sort.constants';
@@ -42,7 +43,7 @@ export function MetricHistoryTable({ metric, items, ordering, sortHref }: Metric
         </TableHeader>
         <TableBody>
           {items.map(({ id, value, createdAt, subject, analysis, evaluations }) => (
-            <TableRow key={id}>
+            <LinkTableRow key={id} href={`/analyses/${analysis.id}/metrics`}>
               <TableCell className="font-medium">
                 <Link
                   href={`/analyses/${analysis.id}/metrics`}
@@ -82,7 +83,7 @@ export function MetricHistoryTable({ metric, items, ordering, sortHref }: Metric
                 )}
               </TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(createdAt)}</TableCell>
-            </TableRow>
+            </LinkTableRow>
           ))}
         </TableBody>
       </Table>

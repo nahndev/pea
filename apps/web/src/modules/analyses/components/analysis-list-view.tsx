@@ -5,6 +5,7 @@ import { type AnalysisSchema, AnalysisSortField } from '@tomato/constants';
 import Link from 'next/link';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { PaginationBar } from '@/shared/components/pagination-bar';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
@@ -61,9 +62,11 @@ export function AnalysisListView({ repoId, schema, params: { page, ordering } }:
               </TableHeader>
               <TableBody>
                 {data.items.map((analysis) => (
-                  <TableRow key={analysis.id}>
+                  <LinkTableRow key={analysis.id} href={`/analyses/${analysis.id}`}>
                     <TableCell className="max-w-64 truncate font-medium" title={analysis.title}>
-                      {analysis.title}
+                      <Link href={`/analyses/${analysis.id}`} className="hover:underline focus-ring rounded-sm">
+                        {analysis.title}
+                      </Link>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{formatDateTime(analysis.createdAt)}</TableCell>
                     <TableCell>
@@ -84,7 +87,7 @@ export function AnalysisListView({ repoId, schema, params: { page, ordering } }:
                         </Link>
                       </span>
                     </TableCell>
-                  </TableRow>
+                  </LinkTableRow>
                 ))}
               </TableBody>
             </Table>

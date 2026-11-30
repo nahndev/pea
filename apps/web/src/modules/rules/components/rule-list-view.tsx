@@ -4,6 +4,7 @@ import { RuleSortField } from '@tomato/constants';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
@@ -44,7 +45,7 @@ export function RuleListView({ params }: RuleListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map((rule) => (
-                <TableRow key={rule.id}>
+                <LinkTableRow key={rule.id} href={`/rules/${rule.id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/rules/${rule.id}`} className="hover:underline focus-ring rounded-sm">
                       {rule.description}
@@ -54,7 +55,7 @@ export function RuleListView({ params }: RuleListViewProps) {
                     <StatusBadge style={SEVERITY_STYLE[rule.severity]} />
                   </TableCell>
                   <TableCell className="text-muted-foreground">{rule.type}</TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>

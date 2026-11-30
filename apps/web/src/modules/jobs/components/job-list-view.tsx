@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { RunJobButton } from '@/modules/job-histories';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
@@ -56,7 +57,7 @@ export function JobListView({ params }: JobListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map(({ id, name, cronExpression, taskCount, isActive, updatedAt }) => (
-                <TableRow key={id}>
+                <LinkTableRow key={id} href={`/jobs/${id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/jobs/${id}`} className="hover:underline focus-ring rounded-sm">
                       {name}
@@ -74,7 +75,7 @@ export function JobListView({ params }: JobListViewProps) {
                   <TableCell className="text-right">
                     <RunJobButton jobId={id} isCompact />
                   </TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>

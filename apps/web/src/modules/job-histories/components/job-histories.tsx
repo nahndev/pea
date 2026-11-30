@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import Link from 'next/link';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { PaginationBar } from '@/shared/components/pagination-bar';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
@@ -46,7 +47,7 @@ export function JobHistories({ params, pathname, jobId }: JobHistoriesProps) {
               </TableHeader>
               <TableBody>
                 {data.items.map(({ id, job, trigger, status, taskCount, failedTaskCount, startedAt, finishedAt }) => (
-                  <TableRow key={id}>
+                  <LinkTableRow key={id} href={`/job-histories/${id}`}>
                     <TableCell className="font-medium">
                       <Link href={`/job-histories/${id}`} className="hover:underline focus-ring rounded-sm">
                         {formatDateTime(startedAt)}
@@ -68,7 +69,7 @@ export function JobHistories({ params, pathname, jobId }: JobHistoriesProps) {
                       {taskCount}
                     </TableCell>
                     <TableCell className="text-right tabular-nums text-muted-foreground">{formatRunDuration(startedAt, finishedAt) ?? '—'}</TableCell>
-                  </TableRow>
+                  </LinkTableRow>
                 ))}
               </TableBody>
             </Table>

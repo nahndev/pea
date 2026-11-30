@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { PageHeader } from '@/shared/components/page-header';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { getErrorMessage } from '@/shared/lib/error-messages';
@@ -67,7 +68,7 @@ function Tasks({ history }: { history: JobHistoryView }) {
         </TableHeader>
         <TableBody>
           {history.details.map(({ taskId, name, schema, repo, logSource, file, title, status, analysisId, issueCount }) => (
-            <TableRow key={taskId}>
+            <LinkTableRow key={taskId} href={analysisId ? `/analyses/${analysisId}` : undefined}>
               <TableCell>
                 <div className="font-medium">{name}</div>
                 <div className="text-xs text-muted-foreground">
@@ -91,7 +92,7 @@ function Tasks({ history }: { history: JobHistoryView }) {
                 <StatusBadge style={JOB_TASK_STATUS_STYLE[status]} />
               </TableCell>
               <TableCell className="text-right tabular-nums">{issueCount ?? '—'}</TableCell>
-            </TableRow>
+            </LinkTableRow>
           ))}
         </TableBody>
       </Table>

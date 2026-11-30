@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { buildHref } from '@/shared/lib/pagination';
@@ -45,7 +46,7 @@ export function GroupListView({ params }: GroupListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map(({ id, name, permissions, users }) => (
-                <TableRow key={id}>
+                <LinkTableRow key={id} href={`/groups/${id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/groups/${id}`} className="hover:underline focus-ring rounded-sm">
                       {name}
@@ -56,7 +57,7 @@ export function GroupListView({ params }: GroupListViewProps) {
                     <span className="text-muted-foreground"> / {PERMISSION_COUNT}</span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{users.length}</TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>

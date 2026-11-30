@@ -3,9 +3,9 @@
 import { IssueSortField } from '@tomato/constants';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { PaginationBar } from '@/shared/components/pagination-bar';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { StatusBadge } from '@/shared/components/status-badge';
@@ -25,7 +25,6 @@ interface IssueListViewProps {
 }
 
 export function IssueListView({ analysisId, params }: IssueListViewProps) {
-  const router = useRouter();
   const { data, error, isPending } = useIssues(analysisId, params);
   const pathname = `/analyses/${analysisId}/issues`;
   const hasFilters = Boolean(params.status || params.severity || params.ruleType);
@@ -71,13 +70,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
               </TableHeader>
               <TableBody>
                 {data.items.map((issue) => (
-                  <TableRow
-                    key={issue.id}
-                    className="cursor-pointer"
-                    onClick={(event) => {
-                      if (!(event.target as HTMLElement).closest('a')) router.push(`${pathname}/${issue.id}`);
-                    }}
-                  >
+                  <LinkTableRow key={issue.id} href={`${pathname}/${issue.id}`}>
                     <TableCell>
                       <StatusBadge style={SEVERITY_STYLE[issue.severity]} />
                     </TableCell>
@@ -103,7 +96,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{issue.issueCount}</TableCell>
                     <TableCell className="truncate text-muted-foreground">{formatDateTime(issue.createdAt)}</TableCell>
-                  </TableRow>
+                  </LinkTableRow>
                 ))}
               </TableBody>
             </Table>

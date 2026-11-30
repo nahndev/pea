@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
+import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { formatDateTime } from '@/shared/lib/format';
@@ -47,7 +48,7 @@ export function UserListView({ params }: UserListViewProps) {
             </TableHeader>
             <TableBody>
               {data.map(({ id, name, username, group, createdAt }) => (
-                <TableRow key={id}>
+                <LinkTableRow key={id} href={`/users/${id}`}>
                   <TableCell className="font-medium">
                     <Link href={`/users/${id}`} className="hover:underline focus-ring rounded-sm">
                       {name}
@@ -60,7 +61,7 @@ export function UserListView({ params }: UserListViewProps) {
                     </Link>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(createdAt)}</TableCell>
-                </TableRow>
+                </LinkTableRow>
               ))}
             </TableBody>
           </Table>
