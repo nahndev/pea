@@ -1,5 +1,6 @@
 'use client';
 
+import { Permission } from '@tomato/constants';
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +24,7 @@ import { usePathname } from 'next/navigation';
 import type { ComponentType } from 'react';
 import { hasPermission, useCurrentUser, UserMenu } from '@/modules/auth';
 import { useActiveJobCount } from '@/modules/jobs';
+import { RepoNavGroup } from '@/modules/repos';
 import { useDarkMode } from '../hooks/use-dark-mode';
 import { isNavItemActive } from '../lib/navigation';
 import { NAV_SECTIONS } from '../lib/navigation.constants';
@@ -63,6 +65,7 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { data: user } = useCurrentUser();
   const { isMobile, setOpenMobile } = useSidebar();
+  const closeMobile = () => isMobile && setOpenMobile(false);
   const sections = NAV_SECTIONS.map((section) => ({ ...section, items: section.items.filter(({ permission }) => hasPermission(user, permission)) })).filter(
     ({ items }) => items.length > 0,
   );
@@ -77,17 +80,18 @@ export function AppSidebar() {
         <SidebarTrigger className="hidden md:inline-flex" />
       </SidebarHeader>
       <SidebarContent>
+        {hasPermission(user, Permission.REPO_VIEW) ? <RepoNavGroup pathname={pathname} onNavigate={closeMobile} /> : null}
         {sections.map(({ title, items }) => (
           <SidebarGroup key={title}>
             <SidebarGroupLabel>{title}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {items.map(({ href, label, icon: Icon }) => {
+                {items.map(({ href, label, icon: Icon, isExact }) => {
                   const Badge = NAV_BADGES[href];
                   return (
                     <SidebarMenuItem key={href}>
-                      <SidebarMenuButton asChild isActive={isNavItemActive(href, pathname)} tooltip={label}>
-                        <Link href={href} onClick={() => isMobile && setOpenMobile(false)}>
+                      <SidebarMenuButton asChild isActive={isNavItemActive(href, pathname, isExact)} tooltip={label}>
+                        <Link href={href} onClick={closeMobile}>
                           <Icon />
                           <span>{label}</span>
                         </Link>

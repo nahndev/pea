@@ -31,6 +31,10 @@ export const useDeleteRepo = ({ id, slug }: Repo) => {
   return useMutation({
     mutationFn: () => reposService.remove(id),
     onSuccess: () => [id, slug].forEach((key) => queryClient.removeQueries({ queryKey: ['repos', key] })),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['repos', 'list'] }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['repos', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: ['repos', 'options'] }),
+      ]),
   });
 };

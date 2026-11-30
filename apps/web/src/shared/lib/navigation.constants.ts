@@ -18,6 +18,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   permission: Permission;
+  /** Sub pages have their own menu item, e.g. `/repos/<slug>` */
+  isExact?: boolean;
 }
 
 export interface NavSection {
@@ -29,7 +31,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Sources',
     items: [
-      { href: '/repos', label: 'Repositories', icon: FolderIcon, permission: Permission.REPO_VIEW },
+      { href: '/repos', label: 'Repositories', icon: FolderIcon, permission: Permission.REPO_VIEW, isExact: true },
       { href: '/databases', label: 'Databases', icon: DatabaseIcon, permission: Permission.MANAGER_DATABASE },
       { href: '/log-sources', label: 'Log sources', icon: FileTextIcon, permission: Permission.MANAGER_LOG_SOURCE },
     ],

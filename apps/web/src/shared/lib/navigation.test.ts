@@ -12,4 +12,9 @@ describe('navigation', () => {
     expect(isNavItemActive('/repos', '/repos/acme')).toBe(true);
     expect(isNavItemActive('/user', '/users')).toBe(false);
   });
+
+  it('matches only the page itself when exact', () => {
+    expect(isNavItemActive('/repos', '/repos', true)).toBe(true);
+    expect(isNavItemActive('/repos', '/repos/acme', true)).toBe(false);
+  });
 });
