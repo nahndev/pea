@@ -70,6 +70,7 @@ pnpm test
 
 - Scripts run through Turborepo; `packages/*` are built (tsup → `dist/`) before the apps use them.
 - Database (api): `docker compose up -d` starts PostgreSQL; copy `apps/api/.env.example` → `apps/api/.env` (`DATABASE_URL`), then `pnpm migrate` (dev migration; `pnpm --filter @tomato/api migrate:deploy` in production). `pnpm generate` regenerates the Prisma client in `apps/api/src/generated` (gitignored); it also runs on install/build/dev.
+- Shared folder: `storage/` (repo root, contents gitignored) is mounted at `/storage` in the PostgreSQL container, e.g. `COPY ... FROM '/storage/data.csv'` reads `storage/data.csv`.
 - Web environment variables: copy `apps/web/.env.example` → `apps/web/.env.local` (`API_URL`, the api origin). The browser calls the relative `/rest/*`; Next.js rewrites it to `API_URL`, so the api needs no CORS.
 - The api listens on `PORT` (default `3001`) with the `/rest` prefix, e.g. `GET /rest/health`. Swagger UI is served at `/rest/docs`.
 - The api validates its env at startup (`@tomato/config`, zod) and refuses to start when a variable is missing or invalid: every variable listed in its `.env.example` is required, there are no defaults.
