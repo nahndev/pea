@@ -1,4 +1,3 @@
-import type { DimensionValue } from './dimension.types';
 import type {
   AnalysisSchema,
   MetricConditionAggregate,
@@ -19,7 +18,7 @@ export interface SubjectView {
   qualifier: string;
   /** Parts of a `COMPOSITE` subject, in order; its description has one `[subject:<uuid>]` per part */
   parts?: SubjectView[];
-  /** Alias of the dimension value of a `DIMENSION` subject */
+  /** Alias of the identity of an `IDENTITY` subject */
   alias?: string | null;
 }
 
@@ -53,7 +52,6 @@ export interface MetricResultView {
   id: string;
   value: number;
   subject: SubjectView | null;
-  dimensions: DimensionValue[];
   metric: { id: string; type: MetricType; unit: MetricUnit; description: string };
   evaluations: MetricEvaluationView[];
 }
@@ -69,8 +67,6 @@ export interface MetricSummaryView {
 export interface MetricResultFilterOptions {
   metricTypes: MetricType[];
   subjects: SubjectView[];
-  /** Dimension values of the results, counts summed */
-  dimensions: DimensionValue[];
 }
 
 export interface MetricTrendSeries {
@@ -97,7 +93,6 @@ export interface MetricHistoryItemView {
   value: number;
   createdAt: string;
   subject: SubjectView | null;
-  dimensions: DimensionValue[];
   analysis: { id: string; title: string; repo: { id: string; name: string; slug: string } };
   evaluations: MetricEvaluationView[];
 }

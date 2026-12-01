@@ -8,32 +8,15 @@ export class SubjectsRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   /** Parts must be in `subjects` too */
-  async createMany(subjects: (SubjectSource & { dimensionId?: string })[]): Promise<number> {
+  async createMany(subjects: (SubjectSource & { identityId?: string })[]): Promise<number> {
     const { count } = await this.prismaService.subject.createMany({
-      data: subjects.map(({ uuid, type, description, name, qualifier, dimensionId }) => ({ uuid, type, description, name, qualifier, dimensionId })),
+      data: subjects.map(({ uuid, type, description, name, qualifier, identityId }) => ({ uuid, type, description, name, qualifier, identityId })),
       skipDuplicates: true,
     });
     const parts = subjects.flatMap(({ uuid, parts = [] }) => parts.map((part, position) => ({ subjectUuid: uuid, position, partUuid: part.uuid })));
     if (parts.length) await this.prismaService.subjectPart.createMany({ data: parts, skipDuplicates: true });
     await this.fillMissingSummaries(subjects);
-    await this.fillMissingDimensions(subjects);
     return count;
-  }
-
-  /** Dimension subjects saved before they were linked to their dimension */
-  private async fillMissingDimensions(subjects: (SubjectSource & { dimensionId?: string })[]): Promise<void> {
-    const withDimension = subjects.filter(({ dimensionId }) => dimensionId);
-    if (!withDimension.length) return;
-    const missing = await this.prismaService.subject.findMany({
-      where: { uuid: { in: withDimension.map(({ uuid }) => uuid) }, dimensionId: null },
-      select: { uuid: true },
-    });
-    if (!missing.length) return;
-
-    const dimensionIdOf = new Map(withDimension.map(({ uuid, dimensionId }) => [uuid, dimensionId]));
-    await this.prismaService.$transaction(
-      missing.map(({ uuid }) => this.prismaService.subject.update({ where: { uuid }, data: { dimensionId: dimensionIdOf.get(uuid) } })),
-    );
   }
 
   /** Subjects saved before they had a summary */

@@ -6,7 +6,7 @@ describe('navigation', () => {
     expect(navSectionOf('/jobs')).toBe('Automation');
     expect(navSectionOf('/resources/1')).toBe('Sources');
     expect(navSectionOf('/platforms/jira')).toBe('Integrations');
-    expect(navSectionOf('/dimensions/1')).toBe('Analysis');
+    expect(navSectionOf('/identities/1')).toBe('Analysis');
     expect(navSectionOf('/login')).toBeUndefined();
   });
 

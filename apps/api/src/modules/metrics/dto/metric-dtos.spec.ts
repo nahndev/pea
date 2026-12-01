@@ -49,16 +49,9 @@ describe('ListMetricResultsQueryDto', () => {
     });
   });
 
-  it('reads one or more dimension ids', async () => {
-    const id = '0193f1e2-7a3b-7c4d-8e5f-0123456789ab';
-    await expect(validate({ dimension: id })).resolves.toMatchObject({ dimension: [id] });
-    await expect(validate({ dimension: [id, id] })).resolves.toMatchObject({ dimension: [id, id] });
-  });
-
   it.each([
     ['an unknown metric type', { metricType: 'P99' }],
     ['a subject that is not a uuid', { subjectUuid: 'GET /api/cart' }],
-    ['a dimension that is not a uuid', { dimension: 'tid:42' }],
   ])('rejects %s', async (_, query) => {
     await expect(validate(query)).rejects.toBeInstanceOf(BadRequestException);
   });

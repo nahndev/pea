@@ -1,21 +1,15 @@
 import type { IssueSubjectStatus } from '@tomato/constants';
-import type { DimensionValue, IssueSubjectView, IssueView, Paginated } from '@tomato/types';
+import type { IssueSubjectView, IssueView, Paginated } from '@tomato/types';
 import { apiClient } from '@/shared/lib/api-client';
 import { toOffset } from '@/shared/lib/pagination';
 import { PAGE_SIZE } from '@/shared/lib/pagination.constants';
 import type { IssueListParams } from '../issues.schemas';
 
 export const issuesService = {
-  async list(analysisId: string, { page, status, severity, ruleType, dimension, ordering }: IssueListParams) {
+  async list(analysisId: string, { page, status, severity, ruleType, ordering }: IssueListParams) {
     const { data } = await apiClient.get<Paginated<IssueView>>(`/analyses/${analysisId}/issues`, {
-      params: { limit: PAGE_SIZE, offset: toOffset(page), status, severity, ruleType, dimension, ordering },
-      paramsSerializer: { indexes: null },
+      params: { limit: PAGE_SIZE, offset: toOffset(page), status, severity, ruleType, ordering },
     });
-    return data;
-  },
-
-  async listDimensions(analysisId: string) {
-    const { data } = await apiClient.get<DimensionValue[]>(`/analyses/${analysisId}/issues/dimensions`);
     return data;
   },
 

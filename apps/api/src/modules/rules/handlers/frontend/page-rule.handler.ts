@@ -3,7 +3,6 @@ import { AnalysisSchema, SubjectType } from '@tomato/constants';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { queryRows } from '../../../files/duckdb-query';
-import { dimensionValues } from '../../../files/log-dimensions';
 import { FRONTEND_PAGE_COLUMN, frontendPageLoads } from '../../../files/frontend-page-loads';
 import { createSubject } from '../../../subjects/subject';
 import { MAX_FRONTEND_ISSUES, PAGE_RULE_BY_TYPE } from '../../rules.constants';
@@ -19,11 +18,10 @@ export class PageRuleHandler implements RuleHandler {
     const limit = definition ? config[definition.limit] : undefined;
     if (!definition || typeof limit !== 'number' || typeof config.minLoads !== 'number') return [];
 
-    const source = frontendPageLoads(context.logPath);
     const rows = await queryRows(`
       SELECT * FROM (
         SELECT ${FRONTEND_PAGE_COLUMN} AS page, count(*) AS total, ${definition.value} AS value
-        FROM ${source}
+        FROM ${frontendPageLoads(context.logPath)}
         WHERE ${FRONTEND_PAGE_COLUMN} IS NOT NULL
         GROUP BY ${FRONTEND_PAGE_COLUMN}
       )
@@ -32,12 +30,10 @@ export class PageRuleHandler implements RuleHandler {
       LIMIT ${MAX_FRONTEND_ISSUES}
     `);
 
-    const dimensions = await dimensionValues({ source, groupBy: FRONTEND_PAGE_COLUMN });
     return rows.map((row) => ({
       ruleId: rule.id,
       description: definition.describe(Number(row.value), limit),
       subject: createSubject(SubjectType.PAGE, String(row.page)),
-      dimensions: dimensions.get(String(row.page)),
     }));
   }
 }

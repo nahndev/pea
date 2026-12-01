@@ -43,8 +43,8 @@ storage, so a 50 MB log is never held in memory; the temporary files are removed
 | `queries`    | `N_PLUS_ONE`   | `queries.log`    | [n_plus_one_log](n_plus_one_log.md) |
 
 
-Every Leaneo converter writes `dimensions` with the `tid` and `aid` of `context.batch` (else of `context`), only when
-they are opaque ids (`extractDimensions`, see [dimensions.md](dimensions.md)); emails, IPs and other keys are dropped.
+The `frontend-performance` converter writes `identities` with the `tid` and `aid` of `context.batch`, only when they
+are opaque ids (`extractIdentities`, see [identities.md](identities.md)); emails, IPs and other keys are dropped.
 
 ### `slow-api`
 
@@ -134,7 +134,7 @@ One line in, one `frontend_metric` line out.
 | `@timestamp`                                                             | `datetime`, ISO 8601 in UTC (milliseconds)   |
 | `name`, `source`, `route`, `previousRoute`, `status`, `startTime`, `duration`, `visibleDuration` | same keys of `context.metric`  |
 | `requestCount`, `requestDuration`, `longFrameCount`, `longFrameDuration`, `addedNodes` | same keys of `context.metric.detail` |
-| `dimensions`                                                             | `tid`, `aid` of `context.batch`, see below |
+| `identities`                                                             | `tid`, `aid` of `context.batch`, see below |
 
 The other `context.batch` ids (session) and `detail.slowRequests` (urls) are dropped.
 Lines that are blank, not valid JSON, or have no non-negative `context.metric.duration` are skipped and counted.

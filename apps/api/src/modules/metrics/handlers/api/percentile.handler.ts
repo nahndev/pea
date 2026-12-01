@@ -2,7 +2,6 @@ import { DuckDBInstance } from '@duckdb/node-api';
 import { Injectable } from '@nestjs/common';
 import type { Metric } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
-import { wholeFileDimensions } from '../../../files/log-dimensions';
 import { type LogDurations, logDurations } from '../../../files/log-durations';
 import { PERCENTILE_BY_METRIC_TYPE } from '../../metrics.constants';
 import type { MetricHandler, MetricMeasurement } from '../metric-handler.types';
@@ -13,10 +12,8 @@ export class PercentileHandler implements MetricHandler {
     const percentile = PERCENTILE_BY_METRIC_TYPE.get(metric.type);
     if (percentile === undefined) return [];
 
-    const durations = logDurations(context.schema, context.logPath);
-    const value = await this.percentile(durations, percentile);
-    if (value === null) return [];
-    return [{ value, dimensions: await wholeFileDimensions({ source: durations.source, measure: `quantile_cont(${durations.column}, ${percentile})` }) }];
+    const value = await this.percentile(logDurations(context.schema, context.logPath), percentile);
+    return value === null ? [] : [{ value }];
   }
 
   private async percentile({ source, column }: LogDurations, percentile: number): Promise<number | null> {

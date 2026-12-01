@@ -8,8 +8,6 @@ import { UpdateMetricDto } from './dto/update-metric.dto';
 import { MetricHandlerFactory } from './handlers/metric-handler.factory';
 import { filterBySubject, mergeMetricConfig, parseMetricConfig } from './metric-config';
 import { MetricResultsRepository, type MetricResultSource } from './metric-results.repository';
-import { DimensionsService, toDimensionValues } from '../dimensions/dimensions.service';
-import type { DimensionCount } from '../dimensions/dimensions.types';
 import { type SubjectSource, toSubjectView } from '../subjects/subject';
 import { SubjectsService } from '../subjects/subjects.service';
 import { MetricsRepository } from './metrics.repository';
@@ -29,28 +27,23 @@ export class MetricsService {
     private readonly metricResultsRepository: MetricResultsRepository,
     private readonly subjectsService: SubjectsService,
     private readonly metricHandlerFactory: MetricHandlerFactory,
-    private readonly dimensionsService: DimensionsService,
   ) {}
 
   async measure(analysisResultId: string, context: AnalysisContext): Promise<number> {
     const metrics = await this.metricsRepository.findAll({ isActive: true, schema: context.schema });
-    const items: (Omit<MetricResultSource, 'dimensions'> & { dimensions?: DimensionCount[] })[] = [];
+    const items: MetricResultSource[] = [];
     const subjects: SubjectSource[] = [];
     for (const metric of metrics) {
       if (!this.metricHandlerFactory.supports(metric.type)) continue;
       const handled = await this.metricHandlerFactory.create(metric.type).handle(metric, context, analysisResultId);
       const measurements = filterBySubject(handled, parseMetricConfig(metric.config));
-      for (const { value, subject, dimensions } of measurements) {
+      for (const { value, subject } of measurements) {
         if (subject) subjects.push(subject);
-        items.push({ metricId: metric.id, subjectUuid: subject?.uuid ?? null, value, dimensions });
+        items.push({ metricId: metric.id, subjectUuid: subject?.uuid ?? null, value });
       }
     }
     await this.subjectsService.createMany(subjects);
-    const links = await this.dimensionsService.link(items.map(({ dimensions }) => dimensions));
-    return this.metricResultsRepository.createMany(
-      analysisResultId,
-      items.map((item, index) => ({ ...item, dimensions: links[index] })),
-    );
+    return this.metricResultsRepository.createMany(analysisResultId, items);
   }
 
   async findAll(
@@ -101,7 +94,7 @@ export class MetricsService {
 
   async findResultPage(
     analysisResultId: string,
-    filters: { metricType?: MetricType; subjectUuid?: string; dimensionIds?: string[] },
+    filters: { metricType?: MetricType; subjectUuid?: string },
     limit: number,
     offset: number,
     ordering: Ordering<MetricResultSortField> = [],
@@ -109,11 +102,10 @@ export class MetricsService {
     const { items, total } = await this.metricResultsRepository.findDetailedPage(analysisResultId, filters, limit, offset, ordering);
     return {
       total,
-      items: items.map(({ id, value, subject, dimensions, metric, evaluations }) => ({
+      items: items.map(({ id, value, subject, metric, evaluations }) => ({
         id,
         value,
         subject: subject && toSubjectView(subject),
-        dimensions: toDimensionValues(dimensions),
         metric: { id: metric.id, type: metric.type as MetricType, unit: metric.unit as MetricUnit, description: metric.description },
         evaluations: evaluations.map((evaluation) => this.toEvaluationView(evaluation)),
       })),
@@ -121,12 +113,11 @@ export class MetricsService {
   }
 
   async findResultFilterOptions(analysisResultId: string): Promise<MetricResultFilterOptions> {
-    const [metricTypes, subjects, dimensions] = await Promise.all([
+    const [metricTypes, subjects] = await Promise.all([
       this.metricsRepository.findTypesByAnalysisResult(analysisResultId),
       this.subjectsService.findByAnalysisResult(analysisResultId),
-      this.metricResultsRepository.sumDimensions(analysisResultId).then((sums) => this.dimensionsService.toOptions(sums)),
     ]);
-    return { metricTypes: metricTypes as MetricType[], subjects, dimensions };
+    return { metricTypes: metricTypes as MetricType[], subjects };
   }
 
   async findSummaries(analysisResultId: string): Promise<MetricSummaryView[]> {
@@ -143,12 +134,11 @@ export class MetricsService {
     const { items, total } = await this.metricResultsRepository.findHistoryByMetric(metricId, limit, offset, ordering);
     return {
       total,
-      items: items.map(({ id, value, createdAt, subject, dimensions, evaluations, analysisResult: { analysis } }) => ({
+      items: items.map(({ id, value, createdAt, subject, evaluations, analysisResult: { analysis } }) => ({
         id,
         value,
         createdAt: createdAt.toISOString(),
         subject: subject && toSubjectView(subject),
-        dimensions: toDimensionValues(dimensions),
         analysis: { id: analysis.id, title: analysis.title, repo: { id: analysis.repo.id, name: analysis.repo.name, slug: analysis.repo.slug } },
         evaluations: evaluations.map((evaluation) => this.toEvaluationView(evaluation)),
       })),

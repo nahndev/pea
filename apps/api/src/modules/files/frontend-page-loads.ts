@@ -1,4 +1,4 @@
-import { DIMENSIONS_COLUMN, DIMENSIONS_JSON_COLUMN } from './log-dimensions';
+import { IDENTITIES_COLUMN, IDENTITIES_JSON_COLUMN } from './log-identities';
 
 export const FRONTEND_PAGE_COLUMN = 'page';
 export const FRONTEND_DURATION_COLUMN = 'duration_ms';
@@ -22,7 +22,7 @@ const COLUMNS = `{
   visibleDuration: 'DOUBLE',
   requestCount: 'INTEGER',
   longFrameDuration: 'DOUBLE',
-  ${DIMENSIONS_JSON_COLUMN}
+  ${IDENTITIES_JSON_COLUMN}
 }`;
 
 /**
@@ -41,7 +41,7 @@ export const frontendPageLoads = (path: string): string => `(
     "requestCount" AS ${FRONTEND_REQUEST_COUNT_COLUMN},
     aborted AS ${FRONTEND_IS_ABORTED_COLUMN},
     nullif(trim("previousRoute"), '') IS NOT NULL AS ${FRONTEND_IS_FROM_ROUTE_COLUMN},
-    ${DIMENSIONS_COLUMN}
+    ${IDENTITIES_COLUMN}
   FROM (
     SELECT *, coalesce(lower(status) = '${ABORTED}', false) AS aborted
     FROM read_json('${path.replaceAll("'", "''")}', format = 'newline_delimited', columns = ${COLUMNS})

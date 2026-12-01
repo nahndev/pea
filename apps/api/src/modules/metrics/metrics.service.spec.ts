@@ -6,7 +6,6 @@ import { createSubject } from "../subjects/subject";
 import { MetricResultsRepository } from "./metric-results.repository";
 import { MetricsRepository } from "./metrics.repository";
 import { MetricsService } from "./metrics.service";
-import { DimensionsService } from "../dimensions/dimensions.service";
 import { SubjectsService } from "../subjects/subjects.service";
 
 describe("MetricsService", () => {
@@ -21,7 +20,6 @@ describe("MetricsService", () => {
       MetricResultsRepository,
       | "createMany"
       | "findByAnalysisResult"
-      | "sumDimensions"
       | "findDetailedPage"
       | "findCardSources"
       | "findHistoryByMetric"
@@ -37,7 +35,6 @@ describe("MetricsService", () => {
     Pick<MetricHandlerFactory, "supports" | "create">
   >;
   let handler: jest.Mocked<MetricHandler>;
-  let dimensionsService: jest.Mocked<Pick<DimensionsService, 'link' | 'toOptions'>>;
   let metricsService: MetricsService;
 
   const context = {
@@ -63,7 +60,6 @@ describe("MetricsService", () => {
       findByAnalysisResult: jest.fn(),
       findDetailedPage: jest.fn(),
       findCardSources: jest.fn(),
-      sumDimensions: jest.fn().mockResolvedValue([{ dimensionId: 'd-1', count: 3 }]),
       findHistoryByMetric: jest.fn(),
     };
     subjectsService = {
@@ -76,16 +72,11 @@ describe("MetricsService", () => {
       supports: jest.fn().mockImplementation((type: string) => type === "P90"),
       create: jest.fn().mockReturnValue(handler),
     };
-    dimensionsService = {
-      link: jest.fn().mockImplementation(async (facts: unknown[]) => facts.map(() => [])),
-      toOptions: jest.fn(),
-    };
     metricsService = new MetricsService(
       metricsRepository as unknown as MetricsRepository,
       metricResultsRepository as unknown as MetricResultsRepository,
       subjectsService as unknown as SubjectsService,
       metricHandlerFactory as unknown as MetricHandlerFactory,
-      dimensionsService as unknown as DimensionsService,
     );
   });
 
@@ -100,7 +91,7 @@ describe("MetricsService", () => {
   it("stores a result for every supported metric", async () => {
     await expect(metricsService.measure("res-1", context)).resolves.toBe(1);
     expect(metricResultsRepository.createMany).toHaveBeenCalledWith("res-1", [
-      { metricId: "m-1", subjectUuid: null, value: 10, dimensions: [] },
+      { metricId: "m-1", subjectUuid: null, value: 10 },
     ]);
   });
 
@@ -114,8 +105,8 @@ describe("MetricsService", () => {
 
     await expect(metricsService.measure("res-1", context)).resolves.toBe(2);
     expect(metricResultsRepository.createMany).toHaveBeenCalledWith("res-1", [
-      { metricId: "m-1", subjectUuid: cart.uuid, value: 30, dimensions: [] },
-      { metricId: "m-1", subjectUuid: checkout.uuid, value: 20, dimensions: [] },
+      { metricId: "m-1", subjectUuid: cart.uuid, value: 30 },
+      { metricId: "m-1", subjectUuid: checkout.uuid, value: 20 },
     ]);
   });
 
@@ -157,7 +148,7 @@ describe("MetricsService", () => {
     await expect(metricsService.measure("res-1", context)).resolves.toBe(1);
     expect(subjectsService.createMany).toHaveBeenCalledWith([cart]);
     expect(metricResultsRepository.createMany).toHaveBeenCalledWith("res-1", [
-      { metricId: "m-1", subjectUuid: cart.uuid, value: 1, dimensions: [] },
+      { metricId: "m-1", subjectUuid: cart.uuid, value: 1 },
     ]);
   });
 
@@ -240,7 +231,6 @@ describe("MetricsService", () => {
           id: "mr-1",
           value: 3,
           subject: { uuid: "su-1", type: "API", description: "GET /api/cart", name: "GET /api/cart", qualifier: "" },
-          dimensions: [],
           metric: {
             id: "m-9",
             type: "HIGH_ISSUE_COUNT",
@@ -253,7 +243,6 @@ describe("MetricsService", () => {
           id: "mr-2",
           value: 4,
           subject: null,
-          dimensions: [],
           metric: {
             id: "m-9",
             type: "P50",
@@ -292,8 +281,6 @@ describe("MetricsService", () => {
   });
 
   it("lists the metric types and subjects measured in an analysis result", async () => {
-    const option = { id: "d-1", type: "tid", value: "42", alias: null, count: 3 };
-    dimensionsService.toOptions.mockResolvedValue([option] as never);
     const subject = { uuid: "su-1", type: "API", description: "GET /api/cart", name: "GET /api/cart", qualifier: "" };
     metricsRepository.findTypesByAnalysisResult.mockResolvedValue([
       "ENDPOINT_P95",
@@ -303,8 +290,7 @@ describe("MetricsService", () => {
 
     await expect(
       metricsService.findResultFilterOptions("res-1"),
-    ).resolves.toEqual({ metricTypes: ["ENDPOINT_P95", "P50"], subjects: [subject], dimensions: [option] });
-    expect(dimensionsService.toOptions).toHaveBeenCalledWith([{ dimensionId: "d-1", count: 3 }]);
+    ).resolves.toEqual({ metricTypes: ["ENDPOINT_P95", "P50"], subjects: [subject] });
     expect(metricsRepository.findTypesByAnalysisResult).toHaveBeenCalledWith(
       "res-1",
     );
@@ -468,7 +454,6 @@ describe("MetricsService", () => {
             value: 12,
             createdAt: "2026-01-02T03:04:05.000Z",
             subject: null,
-            dimensions: [],
             analysis: {
               id: "a-1",
               title: "Run 1",

@@ -5,7 +5,7 @@ export const SubjectType = {
   PAGE: 'PAGE',
   QUERY: 'QUERY',
   COMPOSITE: 'COMPOSITE',
-  DIMENSION: 'DIMENSION',
+  IDENTITY: 'IDENTITY',
 } as const;
 
 export type SubjectType = (typeof SubjectType)[keyof typeof SubjectType];

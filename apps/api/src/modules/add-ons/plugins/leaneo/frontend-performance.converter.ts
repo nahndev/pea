@@ -1,5 +1,5 @@
 import type { LineConverter } from '../../add-ons.types';
-import { extractDimensions } from '../../extract-dimensions';
+import { extractIdentities } from '../../extract-identities';
 import type { PageLoad } from './leaneo.types';
 
 const asRecord = (value: unknown): Record<string, unknown> | undefined =>
@@ -15,7 +15,7 @@ const toTimestamp = (value: unknown): string | undefined => {
   return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
 };
 
-/** `frontend_performance.log` line → `frontend_metric` line (docs/frontend_metric.md); only the `batch` ids of dimension types are kept, slow request urls are dropped */
+/** `frontend_performance.log` line → `frontend_metric` line (docs/frontend_metric.md); only the `batch` ids of identity types are kept, slow request urls are dropped */
 export const convertFrontendPerformanceLine: LineConverter = (line) => {
   const entry = asRecord(JSON.parse(line));
   const metric = asRecord(asRecord(entry?.context)?.metric);
@@ -38,7 +38,7 @@ export const convertFrontendPerformanceLine: LineConverter = (line) => {
     longFrameCount: asNumber(detail?.longFrameCount),
     longFrameDuration: asNumber(detail?.longFrameDuration),
     addedNodes: asNumber(detail?.addedNodes),
-    dimensions: extractDimensions(asRecord(entry?.context)?.batch),
+    identities: extractIdentities(asRecord(entry?.context)?.batch),
   };
   return pageLoad;
 };

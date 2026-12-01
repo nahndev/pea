@@ -230,8 +230,7 @@ describe('AnalysisResultService reads', () => {
     await expect(analysisResultService.listIssues('an-1', query)).resolves.toEqual({ items: [], total: 0 });
     await expect(analysisResultService.listMetrics('an-1', query)).resolves.toEqual({ items: [], total: 0 });
     await expect(analysisResultService.listMetricSummaries('an-1')).resolves.toEqual([]);
-    await expect(analysisResultService.listMetricFilterOptions('an-1')).resolves.toEqual({ metricTypes: [], subjects: [], dimensions: [] });
-    await expect(analysisResultService.listIssueDimensions('an-1')).resolves.toEqual([]);
+    await expect(analysisResultService.listMetricFilterOptions('an-1')).resolves.toEqual({ metricTypes: [], subjects: [] });
     expect(issuesService.findPage).not.toHaveBeenCalled();
     expect(metricsService.findResultPage).not.toHaveBeenCalled();
     expect(metricsService.findResultFilterOptions).not.toHaveBeenCalled();

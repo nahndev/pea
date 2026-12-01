@@ -2,7 +2,7 @@
 
 ## Currently
 
-- Since [implement-dimensions-for-issues-and-metrics.md](implement-dimensions-for-issues-and-metrics.md), a tenant (`tid`) is a **dimension**, not a subject (see [dimensions.md](../../docs/dimensions.md)):
+- Since [implement-dimensions-for-issues-and-metrics.md](implement-dimensions-for-issues-and-metrics.md), a tenant (`tid`) is a **dimension**, not a subject (see [identities.md](../../docs/identities.md)):
   - `TENANT_P50` / `P90` / `P95` and `TENANT_PAGE_FROM_ROUTE_P95` / `TENANT_PAGE_RELOAD_P95` were removed with the `CONTEXT` subjects.
   - Page × tenant now exists only as the **breakdown** of the per-page metrics `PAGE_FROM_ROUTE_P95` / `PAGE_RELOAD_P95` (subject `PAGE`, [page-percentile.handler.ts](../../apps/api/src/modules/metrics/handlers/frontend/page-percentile.handler.ts)): each page result stores `dimensions` `{ type: 'tid', value, count, measure? }`.
 - What the breakdown can't do for one page on one tenant:
@@ -40,4 +40,4 @@
   - `TENANT_PAGE_FROM_ROUTE_P95` / `TENANT_PAGE_RELOAD_P95` removed from `OBSOLETE_METRICS` in seed
 - [x] Titles: `<metric> · <page> · [dimension:tid:<id>]`, e.g. `P95 load duration per page and tenant on reload · [page-load][route] /agenda · Acme`; subjects in tables, filters, trend labels and issues go through `LookupText`
 - [x] Filters: the results subject filter lists the page and the tenant parts, so one tenant keeps all its pages (and one page all its tenants); `?dimension=tid:<id>` works too
-- [x] Docs: [dimensions.md](../../docs/dimensions.md#page-on-tenant), [frontend_metric.md](../../docs/frontend_metric.md)
+- [x] Docs: [identities.md](../../docs/identities.md#page-on-tenant), [frontend_metric.md](../../docs/frontend_metric.md)

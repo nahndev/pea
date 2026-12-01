@@ -3,7 +3,6 @@ import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { apiMetricRequests } from '../../../files/api-metric-requests';
 import { queryRows } from '../../../files/duckdb-query';
-import { wholeFileDimensions } from '../../../files/log-dimensions';
 import { RATE_BY_RULE_TYPE } from '../../rules.constants';
 import type { RuleConfig } from '../../rules.types';
 import type { RuleHandler, RuleIssue } from '../rule-handler.types';
@@ -16,8 +15,9 @@ export class RateHandler implements RuleHandler {
     const condition = rate?.condition(config);
     if (!rate || !condition || typeof config.maxPercent !== 'number') return [];
 
-    const source = apiMetricRequests(context.logPath);
-    const [row] = await queryRows(`SELECT count(*) AS total, count(*) FILTER (WHERE ${condition}) AS matched FROM ${source}`);
+    const [row] = await queryRows(
+      `SELECT count(*) AS total, count(*) FILTER (WHERE ${condition}) AS matched FROM ${apiMetricRequests(context.logPath)}`,
+    );
     const total = Number(row?.total ?? 0);
     if (total === 0) return [];
 
@@ -28,7 +28,6 @@ export class RateHandler implements RuleHandler {
       {
         ruleId: rule.id,
         description: `${rate.label(config)} ${percent.toFixed(1)}% exceeds threshold ${config.maxPercent}%`,
-        dimensions: await wholeFileDimensions({ source, where: condition }),
       },
     ];
   }

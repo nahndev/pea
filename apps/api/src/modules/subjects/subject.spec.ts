@@ -1,5 +1,5 @@
 import { SubjectType } from '@tomato/constants';
-import { createCompositeSubject, createDimensionSubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
+import { createCompositeSubject, createIdentitySubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
 
 describe('createSubject', () => {
   it('derives a stable uuid-v5 from the type and description', () => {
@@ -106,8 +106,8 @@ describe('createCompositeSubject', () => {
   });
 });
 
-describe('createDimensionSubject', () => {
-  it('names a dimension value after its value, qualified by its type', () => {
-    expect(createDimensionSubject({ type: 'tid', value: '42' })).toMatchObject({ type: SubjectType.DIMENSION, description: '[dimension:tid:42]', name: '42', qualifier: 'tid' });
+describe('createIdentitySubject', () => {
+  it('names an identity value after its value, qualified by its type', () => {
+    expect(createIdentitySubject({ type: 'tid', value: '42' })).toMatchObject({ type: SubjectType.IDENTITY, description: '[identity:tid:42]', name: '42', qualifier: 'tid' });
   });
 });

@@ -20,4 +20,4 @@ export * from './session.constants';
 export * from './resource.constants';
 export * from './job.constants';
 export * from './platform.constants';
-export * from './dimension.constants';
+export * from './identity.constants';

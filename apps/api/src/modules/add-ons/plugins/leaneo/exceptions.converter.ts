@@ -1,5 +1,4 @@
 import type { LogConverterFactory } from '../../add-ons.types';
-import { extractDimensions } from '../../extract-dimensions';
 import {
   API_EXCEPTION_DELAY_MS,
   API_EXCEPTION_MESSAGE,
@@ -131,7 +130,6 @@ const parse = (raw: string): ParsedLine | null => {
     'error.type': errorType,
     'error.message': toErrorMessage(context, exception),
     'error.stack_trace': toStackTrace(entry?.context, exception, details),
-    dimensions: extractDimensions(context?.batch, context),
   };
   return {
     event,

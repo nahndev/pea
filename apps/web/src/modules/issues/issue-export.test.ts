@@ -14,7 +14,6 @@ const row: IssueExportRow = {
   count: 3,
   raised: '1 Dec 2026, 10:00',
   subject: 'SELECT * FROM users WHERE id = ?',
-  dimensions: '',
 };
 
 describe('issuesToMarkdown', () => {
@@ -41,8 +40,8 @@ describe('issuesToCsv', () => {
   it('writes the header then one line per issue', () => {
     expect(issuesToCsv([row], ISSUE_EXPORT_FIELDS)).toBe(
       [
-        'Title,Rule,Severity,Status,Count,Raised,Details,Subject,Dimensions',
-        '[Frequent N+1 query] users - GET /users,Frequent N+1 query,High,To review,3,"1 Dec 2026, 10:00",The same query runs 12 times in one request,SELECT * FROM users WHERE id = ?,',
+        'Title,Rule,Severity,Status,Count,Raised,Details,Subject',
+        '[Frequent N+1 query] users - GET /users,Frequent N+1 query,High,To review,3,"1 Dec 2026, 10:00",The same query runs 12 times in one request,SELECT * FROM users WHERE id = ?',
       ].join('\r\n'),
     );
   });
@@ -70,7 +69,6 @@ describe('toJiraIssueInput', () => {
     severity: Severity.HIGH,
     description: 'The same query runs 12 times in one request',
     subject: { uuid: 'su-1', type: SubjectType.QUERY, name: 'users', qualifier: 'GET /users', description: 'SELECT * FROM users WHERE id = ?' },
-    dimensions: [{ id: 'd-1', type: 'tid', value: '42', alias: 'Acme', count: 12 }],
     issueSubject: { id: 'is-1', status: IssueSubjectStatus.TO_REVIEW, links: [] },
     issueCount: 3,
     createdAt: '2026-12-01T03:00:00.000Z',
@@ -83,11 +81,5 @@ describe('toJiraIssueInput', () => {
       summary: '[Frequent N+1 query] users - GET /users',
       description: 'The same query runs 12 times in one request\n\n**Subject**\n\n```\nSELECT * FROM users WHERE id = ?\n```',
     });
-  });
-
-  it('keeps the title free of dimensions and lists them in the description', () => {
-    const { summary, description } = toJiraIssueInput(issue, [IssueExportField.TITLE, IssueExportField.DIMENSIONS]);
-    expect(summary).toBe('[Frequent N+1 query] users - GET /users');
-    expect(description).toBe('- **Dimensions:** Acme×12');
   });
 });

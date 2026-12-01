@@ -14,11 +14,6 @@ export const useIssues = (analysisId: string, params: IssueListParams) => {
   });
 };
 
-export const useIssueDimensions = (analysisId: string) => {
-  const { isLoaded, version } = useAnalysisProgress(analysisId);
-  return useQuery({ queryKey: ['issues', analysisId, 'dimensions', version], queryFn: () => issuesService.listDimensions(analysisId), enabled: isLoaded });
-};
-
 export const useIssue =(issueId: string) =>
   useQuery({ queryKey: ['issues', 'detail', issueId], queryFn: () => issuesService.get(issueId) });
 

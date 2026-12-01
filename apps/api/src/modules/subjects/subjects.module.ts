@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { DimensionsModule } from '../dimensions/dimensions.module';
+import { IdentitiesModule } from '../identities/identities.module';
 import { SubjectsRepository } from './subjects.repository';
 import { SubjectsService } from './subjects.service';
 
 @Module({
-  imports: [DimensionsModule],
+  imports: [IdentitiesModule],
   providers: [SubjectsService, SubjectsRepository],
   exports: [SubjectsService],
 })

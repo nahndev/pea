@@ -4,14 +4,11 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
-import { DimensionChips } from '@/modules/dimensions';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { StatusBadge } from '@/shared/components/status-badge';
-import { dimensionsText } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
-import { buildHref } from '@/shared/lib/pagination';
 import { expandSubject } from '@/shared/lib/subject';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { useIssue } from '../hooks/use-issues';
@@ -52,7 +49,6 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
               count: data.issueCount,
               raised: formatDateTime(data.createdAt),
               subject: expandSubject(subject),
-              dimensions: dimensionsText(data.dimensions),
             })}
           />
         </div>
@@ -72,17 +68,6 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
           <dd className="break-all font-mono text-xs" title={expandSubject(subject)}>
             {expandSubject(subject)}
           </dd>
-          {data.dimensions.length > 0 ? (
-            <>
-              <dt className="text-muted-foreground">Dimensions</dt>
-              <dd>
-                <DimensionChips
-                  dimensions={data.dimensions}
-                  hrefOf={({ id }) => buildHref(`/analyses/${analysisId}/issues`, { dimension: id })}
-                />
-              </dd>
-            </>
-          ) : null}
           <dt className="text-muted-foreground">Severity</dt>
           <dd>
             <StatusBadge style={SEVERITY_STYLE[data.severity]} />

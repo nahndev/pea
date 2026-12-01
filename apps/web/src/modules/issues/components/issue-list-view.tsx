@@ -32,8 +32,8 @@ interface IssueListViewProps {
 export function IssueListView({ analysisId, params }: IssueListViewProps) {
   const { data, error, isPending } = useIssues(analysisId, params);
   const pathname = `/analyses/${analysisId}/issues`;
-  const hasFilters = Boolean(params.status || params.severity || params.ruleType || params.dimension.length);
-  const filters = { status: params.status, severity: params.severity, ruleType: params.ruleType, dimension: params.dimension };
+  const hasFilters = Boolean(params.status || params.severity || params.ruleType);
+  const filters = { status: params.status, severity: params.severity, ruleType: params.ruleType };
   const { ordering } = params;
   const sortHref = (next: string | undefined) => buildHref(pathname, { ...filters, ordering: next });
   const { selected, toggle, clear, refresh } = useIssueSelection(analysisId);

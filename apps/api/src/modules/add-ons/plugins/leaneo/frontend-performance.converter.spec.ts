@@ -41,7 +41,7 @@ const performanceLine = (metric: Record<string, unknown> = {}, entry: Record<str
 const convert = (lines: string[]) => convertWith(perLine(convertFrontendPerformanceLine), lines.join('\n'));
 
 describe('convertFrontendPerformanceLine', () => {
-  it('converts a page load to a flat frontend_metric line with its dimensions, without other ids nor urls', async () => {
+  it('converts a page load to a flat frontend_metric line with its identities, without other ids nor urls', async () => {
     const { content, converted, skipped } = await convert([performanceLine()]);
 
     expect({ converted, skipped }).toEqual({ converted: 1, skipped: 0 });
@@ -60,7 +60,7 @@ describe('convertFrontendPerformanceLine', () => {
       longFrameCount: 2,
       longFrameDuration: 448,
       addedNodes: 1687,
-      dimensions: { tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7', aid: 'de6aa4a3-2abc-427d-a560-5202b1ca79d7' },
+      identities: { tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7', aid: 'de6aa4a3-2abc-427d-a560-5202b1ca79d7' },
     });
     expect(content).not.toMatch(/sessionId|01a1e255|email|slowRequests/);
   });
@@ -71,10 +71,10 @@ describe('convertFrontendPerformanceLine', () => {
     expect(JSON.parse(content)).not.toHaveProperty('requestCount');
   });
 
-  it('leaves out dimensions without a valid id', async () => {
+  it('leaves out identities without a valid id', async () => {
     const { context } = JSON.parse(performanceLine()) as { context: Record<string, unknown> };
     const { content } = await convert([performanceLine({}, { context: { ...context, batch: { tid: ' ', aid: 'someone@example.com' } } })]);
-    expect(JSON.parse(content)).not.toHaveProperty('dimensions');
+    expect(JSON.parse(content)).not.toHaveProperty('identities');
   });
 
   it('skips lines without a metric duration and invalid json', async () => {
@@ -93,7 +93,7 @@ describe('convertFrontendPerformanceLine', () => {
       const { content } = await convert([performanceLine(), performanceLine({ route: '/groupe', status: 'settled', duration: 1012 })]);
       const path = join(dir, 'frontend_metric.log');
       await writeFile(path, content);
-      await expect(queryRows(`SELECT page, duration_ms, request_count, is_aborted, json_extract_string(dimensions, '$.tid') AS tid FROM ${frontendPageLoads(path)} ORDER BY page`)).resolves.toEqual([
+      await expect(queryRows(`SELECT page, duration_ms, request_count, is_aborted, json_extract_string(identities, '$.tid') AS tid FROM ${frontendPageLoads(path)} ORDER BY page`)).resolves.toEqual([
         { page: '[page-load][route] /groupe', duration_ms: 1012, request_count: 9, is_aborted: false, tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7' },
         { page: '[page-load][route] /tableau/:id', duration_ms: null, request_count: 9, is_aborted: true, tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7' },
       ]);

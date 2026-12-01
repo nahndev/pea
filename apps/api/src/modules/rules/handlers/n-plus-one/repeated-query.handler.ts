@@ -3,7 +3,6 @@ import { AnalysisSchema, SubjectType } from '@tomato/constants';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { queryRows } from '../../../files/duckdb-query';
-import { dimensionValues } from '../../../files/log-dimensions';
 import {
   N_PLUS_ONE_ENDPOINT_COLUMN,
   N_PLUS_ONE_REPEATS_COLUMN,
@@ -23,7 +22,6 @@ export class RepeatedQueryHandler implements RuleHandler {
     const limit = definition ? (rule.config as RuleConfig)[definition.limit] : undefined;
     if (!definition || typeof limit !== 'number') return [];
 
-    const source = nPlusOneQueries(context.logPath);
     const rows = await queryRows(`
       SELECT * FROM (
         SELECT
@@ -32,7 +30,7 @@ export class RepeatedQueryHandler implements RuleHandler {
           max(${N_PLUS_ONE_REPEATS_COLUMN}) AS max_repeats,
           count(DISTINCT ${N_PLUS_ONE_ENDPOINT_COLUMN})::INTEGER AS endpoints,
           arg_max(${N_PLUS_ONE_ENDPOINT_COLUMN}, ${N_PLUS_ONE_REPEATS_COLUMN}) AS worst_endpoint
-        FROM ${source}
+        FROM ${nPlusOneQueries(context.logPath)}
         GROUP BY ${N_PLUS_ONE_STATEMENT_COLUMN}
       )
       WHERE ${definition.value} ${definition.isStrict ? '>' : '>='} ${limit}
@@ -40,7 +38,6 @@ export class RepeatedQueryHandler implements RuleHandler {
       LIMIT ${MAX_N_PLUS_ONE_ISSUES}
     `);
 
-    const dimensions = await dimensionValues({ source, groupBy: N_PLUS_ONE_STATEMENT_COLUMN });
     return rows.map((row) => ({
       ruleId: rule.id,
       description: definition.describe(
@@ -53,7 +50,6 @@ export class RepeatedQueryHandler implements RuleHandler {
         limit,
       ),
       subject: createSubject(SubjectType.QUERY, String(row.statement)),
-      dimensions: dimensions.get(String(row.statement)),
     }));
   }
 }

@@ -2,7 +2,7 @@
 
 ## Currently
 
-- 7 `FRONTEND` metrics measure a page on a tenant, one result per page × tenant (see [dimensions.md](../../docs/dimensions.md#page-on-tenant)):
+- 7 `FRONTEND` metrics measure a page on a tenant, one result per page × tenant (see [identities.md](../../docs/identities.md#page-on-tenant)):
   - `TENANT_PAGE_FROM_ROUTE_P95`, `TENANT_PAGE_RELOAD_P95` (load duration), `TENANT_PAGE_VISIBLE_P95`, `TENANT_PAGE_LONG_FRAME_P95` (ms)
   - `TENANT_PAGE_REQUEST_COUNT_P95`, `TENANT_PAGE_LOAD_COUNT` (count), `TENANT_PAGE_ABORTED_RATE` (%)
   - Subject: a `COMPOSITE` of the page and the tenant (`DIMENSION` subject, shown by its alias), e.g. `[page-load][route] /agenda · Acme`.
@@ -36,4 +36,4 @@
   - `TENANT_PAGE_ACCOUNT_COUNT` (count): distinct valid `aid`, no minimum of loads
 - [x] `TenantPageMetric.pageAggregate` ([metrics.constants.ts](../../apps/api/src/modules/metrics/metrics.constants.ts)): aggregate of the page over every load, joined as `page_value` in [tenant-page.handler.ts](../../apps/api/src/modules/metrics/handlers/frontend/tenant-page.handler.ts)
 - [x] Left for later: request duration, backend share, added nodes and long frame count (need `requestDuration`, `addedNodes`, `longFrameCount` in `frontendPageLoads`)
-- [x] Docs: [dimensions.md](../../docs/dimensions.md#page-on-tenant)
+- [x] Docs: [identities.md](../../docs/identities.md#page-on-tenant)

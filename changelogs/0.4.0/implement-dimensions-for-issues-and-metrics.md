@@ -2,7 +2,7 @@
 
 ## Currently
 
-- A tenant can only be analyzed as a subject, and only for frontend performance (see [dimensions.md](../../docs/dimensions.md)):
+- A tenant can only be analyzed as a subject, and only for frontend performance (see [identities.md](../../docs/identities.md)):
   - `SubjectType.CONTEXT`: description is the token `[context:<key>:<value>]` (`createContextSubject` in [subject.ts](../../apps/api/src/modules/subjects/subject.ts)).
   - The only key is `tid`, hard-coded: `frontend_metric` keeps `context.tid` ([frontend_metric.md](../../docs/frontend_metric.md)), read by `frontendPageLoads` as `FRONTEND_TID_COLUMN` ([frontend-page-loads.ts](../../apps/api/src/modules/files/frontend-page-loads.ts)).
   - Each breakdown is its own metric type and handler: `TENANT_P50` / `P90` / `P95` (subject `CONTEXT`), `TENANT_PAGE_FROM_ROUTE_P95` / `TENANT_PAGE_RELOAD_P95` (subject `COMPOSITE` tenant × page). A new id (e.g. `aid`) means new metric types again.
@@ -80,4 +80,4 @@
 - [x] Titles stay subject-only (Copy as title, Jira summary, trend labels)
   - a breakdown value is titled `<metric label> · <subject> · [dimension:<type>:<value>]` (chip tooltip, e.g. `P95 duration · Acme`); `METRIC_CONTEXT_LABEL` removed
   - `[subject:<uuid>]` stays the storage key of `COMPOSITE` subjects, expanded by `expandSubject`, never shown
-- [x] Docs: [dimensions.md](../../docs/dimensions.md) (was `lookups.md`), formats in [docs](../../docs/), [add-ons.md](../../docs/add-ons.md)
+- [x] Docs: [identities.md](../../docs/identities.md) (was `lookups.md`), formats in [docs](../../docs/), [add-ons.md](../../docs/add-ons.md)

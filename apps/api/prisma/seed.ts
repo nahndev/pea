@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { AnalysisSchema, MetricConditionOperator, MetricType, MetricUnit, Permission, RuleType, Severity, SubjectType } from '@tomato/constants';
+import { AnalysisSchema, MetricConditionOperator, MetricType, MetricUnit, Permission, RuleType, Severity } from '@tomato/constants';
 import { hashPassword } from '../src/common/crypto/password';
 import { PrismaClient } from '../src/generated/client';
 import { DEFAULT_SUBJECT } from '../src/modules/subjects/subject';
@@ -142,8 +142,8 @@ const OBSOLETE_METRICS = ['PAGE_P95', 'TENANT_P50', 'TENANT_P90', 'TENANT_P95'].
   type,
 }));
 
-/** Tenants are dimensions now: their subjects, and the composites using them, are deleted once unused */
-const OBSOLETE_SUBJECT_TYPE = 'CONTEXT';
+/** Replaced subject types (tenants are `IDENTITY` subjects now): their results, the composites using them and themselves are deleted */
+const OBSOLETE_SUBJECT_TYPES = ['CONTEXT', 'DIMENSION'];
 const UNUSED_SUBJECT = { results: { none: {} }, issues: { none: {} }, issueSubjects: { none: {} }, composites: { none: {} } };
 
 /** Always granted every permission */
@@ -167,13 +167,10 @@ async function main() {
     }
 
     await prismaClient.metric.deleteMany({ where: { OR: OBSOLETE_METRICS } });
-    await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, parts: { some: { part: { type: OBSOLETE_SUBJECT_TYPE } } } } });
-    await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, type: OBSOLETE_SUBJECT_TYPE } });
-
-    for (const { uuid, qualifier: type, name: value } of await prismaClient.subject.findMany({ where: { type: SubjectType.DIMENSION, dimensionId: null } })) {
-      const dimension = await prismaClient.dimension.upsert({ where: { type_value: { type, value } }, create: { type, value }, update: {} });
-      await prismaClient.subject.update({ where: { uuid }, data: { dimensionId: dimension.id } });
-    }
+    const obsolete = { OR: [{ type: { in: OBSOLETE_SUBJECT_TYPES } }, { parts: { some: { part: { type: { in: OBSOLETE_SUBJECT_TYPES } } } } }] };
+    await prismaClient.metricResult.deleteMany({ where: { subject: obsolete } });
+    await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, parts: { some: { part: { type: { in: OBSOLETE_SUBJECT_TYPES } } } } } });
+    await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, type: { in: OBSOLETE_SUBJECT_TYPES } } });
 
     for (const metric of METRICS) {
       const existing = await prismaClient.metric.findFirst({ where: { schema: metric.schema, type: metric.type }, select: { id: true } });

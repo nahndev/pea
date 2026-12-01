@@ -36,4 +36,4 @@
 - [x] Filters: metric `include` / `exclude` and the results `subjectUuid` filter match a composite subject by any part; filter options list the parts of composite subjects too
 - [x] Metrics `TENANT_PAGE_FROM_ROUTE_P95`, `TENANT_PAGE_RELOAD_P95` (`FRONTEND`, ms, seeded): P95 per tenant × page, ≥ 20 settled loads (`MIN_TENANT_PAGE_LOADS`), 50 slowest (`MAX_TENANT_PAGE_SUBJECTS`)
 - [x] Web: `SubjectText` / `useSubjectText` expand part tokens then resolve lookups (`Acme [page-load][route] /agenda`); tooltips, copies and exports use `expandSubject` (no uuid tokens, context tokens raw)
-- [x] Docs: [dimensions.md](../../docs/dimensions.md), [frontend_metric.md](../../docs/frontend_metric.md)
+- [x] Docs: [identities.md](../../docs/identities.md), [frontend_metric.md](../../docs/frontend_metric.md)

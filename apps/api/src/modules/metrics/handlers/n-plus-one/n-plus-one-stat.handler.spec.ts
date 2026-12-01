@@ -42,7 +42,7 @@ describe('NPlusOneStatHandler', () => {
   ])('measures %s', async (type, expected) => {
     await writeLog(LINES);
 
-    await expect(nPlusOneStatHandler.handle(metric(type), context())).resolves.toEqual([{ value: expected, dimensions: [] }]);
+    await expect(nPlusOneStatHandler.handle(metric(type), context())).resolves.toEqual([{ value: expected }]);
   });
 
   it('measures the P95 of runs per detection', async () => {
@@ -55,8 +55,8 @@ describe('NPlusOneStatHandler', () => {
   it('counts zero on an empty log and skips values it cannot measure', async () => {
     await writeLog([]);
 
-    await expect(nPlusOneStatHandler.handle(metric(MetricType.N_PLUS_ONE_COUNT), context())).resolves.toEqual([{ value: 0, dimensions: [] }]);
-    await expect(nPlusOneStatHandler.handle(metric(MetricType.REPEATED_QUERY_COUNT), context())).resolves.toEqual([{ value: 0, dimensions: [] }]);
+    await expect(nPlusOneStatHandler.handle(metric(MetricType.N_PLUS_ONE_COUNT), context())).resolves.toEqual([{ value: 0 }]);
+    await expect(nPlusOneStatHandler.handle(metric(MetricType.REPEATED_QUERY_COUNT), context())).resolves.toEqual([{ value: 0 }]);
     await expect(nPlusOneStatHandler.handle(metric(MetricType.MAX_QUERY_REPEATS), context())).resolves.toEqual([]);
   });
 

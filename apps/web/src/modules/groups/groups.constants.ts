@@ -21,7 +21,7 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
       { value: Permission.MANAGER_RULE, description: 'Manage rules.' },
       { value: Permission.MANAGER_CONDITION, description: 'Manage conditions.' },
       { value: Permission.MANAGER_METRIC, description: 'Manage metrics and the chart settings.' },
-      { value: Permission.MANAGER_DIMENSION, description: 'Manage dimensions: the ids seen in the logs (tenants, accounts) and their aliases.' },
+      { value: Permission.MANAGER_IDENTITY, description: 'Manage identities: the ids seen in the logs (tenants, accounts) and their aliases.' },
     ],
   },
   {

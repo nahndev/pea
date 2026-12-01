@@ -31,7 +31,7 @@ describe('metricResultListParamsSchema', () => {
   it('reads the page and the filters', () => {
     expect(
       metricResultListParamsSchema.parse({ page: '2', metricType: 'ENDPOINT_P95', subjectUuid: '1774ce23-c32c-58aa-9b40-bd08fcfdb938' }),
-    ).toEqual({ page: 2, metricType: 'ENDPOINT_P95', subjectUuid: '1774ce23-c32c-58aa-9b40-bd08fcfdb938', dimension: [] });
+    ).toEqual({ page: 2, metricType: 'ENDPOINT_P95', subjectUuid: '1774ce23-c32c-58aa-9b40-bd08fcfdb938' });
   });
 
   it('drops invalid filters', () => {
@@ -39,7 +39,6 @@ describe('metricResultListParamsSchema', () => {
       page: 1,
       metricType: undefined,
       subjectUuid: undefined,
-      dimension: [],
     });
   });
 });

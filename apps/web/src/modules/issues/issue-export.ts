@@ -1,5 +1,4 @@
 import type { IssueView, JiraIssueInput } from '@tomato/types';
-import { dimensionsText } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
 import { expandSubject } from '@/shared/lib/subject';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
@@ -29,7 +28,6 @@ export const toIssueExportRow = (issue: IssueView): IssueExportRow => {
     count: issue.issueCount,
     raised: formatDateTime(issue.createdAt),
     subject: expandSubject(issue.subject),
-    dimensions: dimensionsText(issue.dimensions),
   };
 };
 
@@ -39,7 +37,6 @@ const LIST_FIELDS = [
   IssueExportField.STATUS,
   IssueExportField.COUNT,
   IssueExportField.RAISED,
-  IssueExportField.DIMENSIONS,
 ] as const;
 
 /** `Copy details` layout, keeping only `fields` */

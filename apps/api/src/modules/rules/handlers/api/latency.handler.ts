@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { queryRows } from '../../../files/duckdb-query';
-import { wholeFileDimensions } from '../../../files/log-dimensions';
 import { logDurations } from '../../../files/log-durations';
 import { LATENCY_STAT_BY_RULE_TYPE } from '../../rules.constants';
 import type { RuleConfig } from '../../rules.types';
@@ -26,7 +25,6 @@ export class LatencyHandler implements RuleHandler {
       {
         ruleId: rule.id,
         description: `${stat.label} ${value.toFixed(1)}ms exceeds threshold ${thresholdMs}ms`,
-        dimensions: await wholeFileDimensions({ source }),
       },
     ];
   }

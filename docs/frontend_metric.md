@@ -4,7 +4,7 @@ The **frontend metric log** of a `FRONTEND` analysis (upload field `frontend_met
 It is NDJSON: one JSON object per line, one line per page load measured in the browser.
 
 ```json
-{"@timestamp":"2026-11-16T03:09:36.343Z","name":"page-load","source":"route","route":"/synthese/:id?","previousRoute":null,"status":"settled","startTime":0,"duration":12183,"visibleDuration":3729,"requestCount":58,"requestDuration":29880,"longFrameCount":9,"longFrameDuration":3554,"addedNodes":1825,"dimensions":{"tid":"33c1bde5-2fab-4c17-9689-8556bf4058e7"}}
+{"@timestamp":"2026-11-16T03:09:36.343Z","name":"page-load","source":"route","route":"/synthese/:id?","previousRoute":null,"status":"settled","startTime":0,"duration":12183,"visibleDuration":3729,"requestCount":58,"requestDuration":29880,"longFrameCount":9,"longFrameDuration":3554,"addedNodes":1825,"identities":{"tid":"33c1bde5-2fab-4c17-9689-8556bf4058e7"}}
 ```
 
 ## Fields
@@ -21,19 +21,19 @@ It is NDJSON: one JSON object per line, one line per page load measured in the b
 | `source`            | string  | What triggered the load (`route`)                                          |
 | `previousRoute`     | string  | Route the user came from, `null` on a first load                           |
 | `@timestamp`        | string  | When it was logged, ISO 8601; accepted, not used yet                       |
-| `dimensions`        | object  | Opaque ids of the load (`tid`, `aid`), see [dimensions.md](dimensions.md)  |
+| `identities`        | object  | Opaque ids of the load (`tid`, `aid`), see [identities.md](identities.md)  |
 | `startTime`, `requestDuration`, `longFrameCount`, `addedNodes` | | Accepted, not used yet |
 
 - A line needs `duration`; others are ignored. A line that is not valid JSON makes the whole file unreadable.
 - Aborted loads count as page loads but their `duration` and `visibleDuration` are ignored, so they don't lower percentiles.
 - A **page** (subject `PAGE`) is `[name][source] route`, e.g. `[page-load][route] /agenda`; a missing `source` is left out.
   A load without route only counts in the overall metrics.
-- Do not put personal data in the file (user, session, urls with ids…): nothing reads it. Only opaque ids go in `dimensions`.
+- Do not put personal data in the file (user, session, urls with ids…): nothing reads it. Only opaque ids go in `identities`.
 
 ## What reads it
 
 `frontendPageLoads` in `apps/api/src/modules/files/frontend-page-loads.ts` exposes `page` (see above), `duration_ms`, `visible_ms`,
-`long_frame_ms`, `request_count`, `is_aborted`, `is_from_route` (has a `previousRoute`) and `dimensions` to DuckDB.
+`long_frame_ms`, `request_count`, `is_aborted`, `is_from_route` (has a `previousRoute`) and `identities` to DuckDB.
 
 | Consumer                                                              | Uses                     |
 | --------------------------------------------------------------------- | ------------------------ |
@@ -43,9 +43,8 @@ It is NDJSON: one JSON object per line, one line per page load measured in the b
 | `VISIBLE_P95`, `LONG_FRAME_P95`, `REQUEST_COUNT_P95`, `PAGE_LOAD_COUNT`, `ABORTED_PAGE_LOAD_RATE` metrics | one column each |
 | `SLOW_PAGE`, `SLOW_VISIBLE_PAGE`, `LONG_FRAME_PAGE`, `CHATTY_PAGE`, `ABORTED_PAGE` rules | `page` and one column each |
 
-`TENANT_PAGE_*` metrics (one result per page × tenant, see [dimensions.md](dimensions.md#page-on-tenant)) read `page`,
-`dimensions.tid` and one column each. Every rule and metric also reads `dimensions`: P95 per tenant is the breakdown of `P95`, page × tenant the breakdown
-of `PAGE_RELOAD_P95` / `PAGE_FROM_ROUTE_P95`.
+`TENANT_PAGE_*` metrics (one result per page × tenant, see [identities.md](identities.md#page-on-tenant)) read `page`,
+`identities.tid` / `aid` and one column each.
 
 ## Producing the file
 

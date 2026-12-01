@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { type AnalysisSchema, AnalysisResultStatus } from '@tomato/constants';
-import type { DimensionValue, IssueView, MetricResultFilterOptions, MetricResultView, MetricSummaryView, Paginated } from '@tomato/types';
+import type { IssueView, MetricResultFilterOptions, MetricResultView, MetricSummaryView, Paginated } from '@tomato/types';
 import type { AnalysisResult } from '../../generated/client';
 import type { AnalysisWithData } from '../analyses/analyses.types';
 import { AnalysesService } from '../analyses/analyses.service';
@@ -53,23 +53,18 @@ export class AnalysisResultService {
     return this.issuesService.findPage(result.id, query);
   }
 
-  async listIssueDimensions(analysisId: string): Promise<DimensionValue[]> {
-    const result = await this.findLatest(analysisId);
-    return result ? this.issuesService.findDimensionOptions(result.id) : [];
-  }
-
   async listMetrics(
     analysisId: string,
-    { metricType, subjectUuid, dimension, limit, offset, ordering }: ListMetricResultsQueryDto,
+    { metricType, subjectUuid, limit, offset, ordering }: ListMetricResultsQueryDto,
   ): Promise<Paginated<MetricResultView>> {
     const result = await this.findLatest(analysisId);
     if (!result) return { items: [], total: 0 };
-    return this.metricsService.findResultPage(result.id, { metricType, subjectUuid, dimensionIds: dimension }, limit, offset, ordering);
+    return this.metricsService.findResultPage(result.id, { metricType, subjectUuid }, limit, offset, ordering);
   }
 
   async listMetricFilterOptions(analysisId: string): Promise<MetricResultFilterOptions> {
     const result = await this.findLatest(analysisId);
-    if (!result) return { metricTypes: [], subjects: [], dimensions: [] };
+    if (!result) return { metricTypes: [], subjects: [] };
     return this.metricsService.findResultFilterOptions(result.id);
   }
 

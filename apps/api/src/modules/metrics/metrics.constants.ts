@@ -1,4 +1,4 @@
-import { DIMENSION_VALUE_PATTERN, DimensionType, MIN_BREAKDOWN_LINES, MetricType, Severity, SubjectType } from '@tomato/constants';
+import { IDENTITY_VALUE_PATTERN, IdentityType, MetricType, Severity, SubjectType } from '@tomato/constants';
 import { BUG_LOG_GROUP_COLUMN, BUG_LOG_IS_CRITICAL_COLUMN } from '../files/bug-log-events';
 import {
   FRONTEND_DURATION_COLUMN,
@@ -8,7 +8,7 @@ import {
   FRONTEND_REQUEST_COUNT_COLUMN,
   FRONTEND_VISIBLE_COLUMN,
 } from '../files/frontend-page-loads';
-import { DIMENSIONS_COLUMN } from '../files/log-dimensions';
+import { IDENTITIES_COLUMN } from '../files/log-identities';
 import { N_PLUS_ONE_ENDPOINT_COLUMN, N_PLUS_ONE_REPEATS_COLUMN, N_PLUS_ONE_STATEMENT_COLUMN } from '../files/n-plus-one-queries';
 
 export const MAX_METRIC_SUBJECT_FILTERS = 200;
@@ -81,6 +81,9 @@ export const N_PLUS_ONE_SUBJECT_BY_METRIC_TYPE: ReadonlyMap<string, { column: st
   [MetricType.ENDPOINT_N_PLUS_ONE_COUNT, { column: N_PLUS_ONE_ENDPOINT_COLUMN, type: SubjectType.API }],
 ]);
 
+/** Loads a page × tenant needs for a percentile or a rate: a few loads are noise */
+export const MIN_TENANT_PAGE_LOADS = 20;
+
 /** Loads slower than this are slow, as for the `SLOW_PAGE` rule default */
 export const SLOW_LOAD_MS = 5000;
 
@@ -95,13 +98,13 @@ export interface TenantPageMetric {
 
 const durationP95 = `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.95)`;
 
-/** Valid ids of a dimension type in a load */
-const dimensionIds = (type: DimensionType) => {
-  const id = `json_extract_string(${DIMENSIONS_COLUMN}, '$.${type}')`;
-  return `CASE WHEN regexp_full_match(${id}, '${DIMENSION_VALUE_PATTERN.source}', 'i') THEN ${id} END`;
+/** Valid ids of an identity type in a load */
+const identityIds = (type: IdentityType) => {
+  const id = `json_extract_string(${IDENTITIES_COLUMN}, '$.${type}')`;
+  return `CASE WHEN regexp_full_match(${id}, '${IDENTITY_VALUE_PATTERN.source}', 'i') THEN ${id} END`;
 };
 
-const tenantPageP95 = (column: string, where?: string): TenantPageMetric => ({ aggregate: `quantile_cont(${column}, 0.95)`, where, minLoads: MIN_BREAKDOWN_LINES });
+const tenantPageP95 = (column: string, where?: string): TenantPageMetric => ({ aggregate: `quantile_cont(${column}, 0.95)`, where, minLoads: MIN_TENANT_PAGE_LOADS });
 
 export const TENANT_PAGE_METRIC_BY_TYPE: ReadonlyMap<string, TenantPageMetric> = new Map([
   [MetricType.TENANT_PAGE_FROM_ROUTE_P95, tenantPageP95(FRONTEND_DURATION_COLUMN, FRONTEND_IS_FROM_ROUTE_COLUMN)],
@@ -110,11 +113,11 @@ export const TENANT_PAGE_METRIC_BY_TYPE: ReadonlyMap<string, TenantPageMetric> =
   [MetricType.TENANT_PAGE_LONG_FRAME_P95, tenantPageP95(FRONTEND_LONG_FRAME_COLUMN)],
   [MetricType.TENANT_PAGE_REQUEST_COUNT_P95, tenantPageP95(FRONTEND_REQUEST_COUNT_COLUMN)],
   [MetricType.TENANT_PAGE_LOAD_COUNT, { aggregate: 'count(*)', minLoads: 1 }],
-  [MetricType.TENANT_PAGE_ABORTED_RATE, { aggregate: `100 * avg(${FRONTEND_IS_ABORTED_COLUMN}::int)`, minLoads: MIN_BREAKDOWN_LINES }],
-  [MetricType.TENANT_PAGE_P50, { aggregate: `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.5)`, minLoads: MIN_BREAKDOWN_LINES }],
-  [MetricType.TENANT_PAGE_P90, { aggregate: `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.9)`, minLoads: MIN_BREAKDOWN_LINES }],
-  [MetricType.TENANT_PAGE_P95, { aggregate: durationP95, minLoads: MIN_BREAKDOWN_LINES }],
-  [MetricType.TENANT_PAGE_P95_RATIO, { aggregate: `100 * ${durationP95} / nullif(page_value, 0)`, pageAggregate: durationP95, minLoads: MIN_BREAKDOWN_LINES }],
-  [MetricType.TENANT_PAGE_SLOW_RATE, { aggregate: `100 * avg((${FRONTEND_DURATION_COLUMN} > ${SLOW_LOAD_MS})::int)`, minLoads: MIN_BREAKDOWN_LINES }],
-  [MetricType.TENANT_PAGE_ACCOUNT_COUNT, { aggregate: `count(DISTINCT ${dimensionIds(DimensionType.ACCOUNT)})`, minLoads: 1 }],
+  [MetricType.TENANT_PAGE_ABORTED_RATE, { aggregate: `100 * avg(${FRONTEND_IS_ABORTED_COLUMN}::int)`, minLoads: MIN_TENANT_PAGE_LOADS }],
+  [MetricType.TENANT_PAGE_P50, { aggregate: `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.5)`, minLoads: MIN_TENANT_PAGE_LOADS }],
+  [MetricType.TENANT_PAGE_P90, { aggregate: `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.9)`, minLoads: MIN_TENANT_PAGE_LOADS }],
+  [MetricType.TENANT_PAGE_P95, { aggregate: durationP95, minLoads: MIN_TENANT_PAGE_LOADS }],
+  [MetricType.TENANT_PAGE_P95_RATIO, { aggregate: `100 * ${durationP95} / nullif(page_value, 0)`, pageAggregate: durationP95, minLoads: MIN_TENANT_PAGE_LOADS }],
+  [MetricType.TENANT_PAGE_SLOW_RATE, { aggregate: `100 * avg((${FRONTEND_DURATION_COLUMN} > ${SLOW_LOAD_MS})::int)`, minLoads: MIN_TENANT_PAGE_LOADS }],
+  [MetricType.TENANT_PAGE_ACCOUNT_COUNT, { aggregate: `count(DISTINCT ${identityIds(IdentityType.ACCOUNT)})`, minLoads: 1 }],
 ]);

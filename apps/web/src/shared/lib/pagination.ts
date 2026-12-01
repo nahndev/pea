@@ -4,7 +4,7 @@ export const toOffset = (page: number) => (page - 1) * PAGE_SIZE;
 
 export const toPageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-/** An array value repeats its key, e.g. `dimension=a&dimension=b` */
+/** An array value repeats its key, e.g. `key=a&key=b` */
 export function buildHref(pathname: string, params: Record<string, string | number | string[] | undefined>) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {

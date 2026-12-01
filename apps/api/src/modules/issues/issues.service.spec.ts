@@ -1,7 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { IssueSubjectStatus, PlatformType, Severity, SortOrder, SubjectType } from '@tomato/constants';
 import { createSubject, DEFAULT_SUBJECT } from '../subjects/subject';
-import { DimensionsService } from '../dimensions/dimensions.service';
 import { SubjectsService } from '../subjects/subjects.service';
 import { IssueSubjectsRepository } from './issue-subjects.repository';
 import { IssuesRepository } from './issues.repository';
@@ -11,7 +10,6 @@ describe('IssuesService', () => {
   let issuesRepository: jest.Mocked<Pick<IssuesRepository, 'createMany' | 'countBySeverity' | 'countByKeys' | 'findPage' | 'findById' | 'findWithLinks'>>;
   let issueSubjectsRepository: jest.Mocked<Pick<IssueSubjectsRepository, 'createMany' | 'findById' | 'update' | 'createLink'>>;
   let subjectsService: jest.Mocked<Pick<SubjectsService, 'createMany'>>;
-  let dimensionsService: jest.Mocked<Pick<DimensionsService, 'link' | 'toOptions'>>;
   let issuesService: IssuesService;
 
   const items = [{ ruleId: 'r-1', description: 'failed', severity: 'HIGH' }];
@@ -32,34 +30,17 @@ describe('IssuesService', () => {
       createLink: jest.fn(),
     };
     subjectsService = { createMany: jest.fn().mockResolvedValue(0) };
-    dimensionsService = {
-      link: jest.fn().mockImplementation(async (facts: unknown[]) => facts.map(() => [])),
-      toOptions: jest.fn(),
-    };
     issuesService = new IssuesService(
       issuesRepository as unknown as IssuesRepository,
       issueSubjectsRepository as unknown as IssueSubjectsRepository,
       subjectsService as unknown as SubjectsService,
-      dimensionsService as unknown as DimensionsService,
     );
   });
 
   it('gives the default subject to issues without one', async () => {
     await expect(issuesService.createMany('res-1', items)).resolves.toBe(1);
     expect(subjectsService.createMany).toHaveBeenCalledWith([DEFAULT_SUBJECT]);
-    expect(issuesRepository.createMany).toHaveBeenCalledWith('res-1', [{ ...items[0], subjectUuid: DEFAULT_SUBJECT.uuid, dimensions: [] }]);
-  });
-
-  it('links each issue to its saved dimension values', async () => {
-    dimensionsService.link.mockResolvedValue([[{ dimensionId: 'd-1', count: 4, measure: null }]]);
-    const dimensions = [{ type: 'tid', value: '42', count: 4 }];
-
-    await issuesService.createMany('res-1', [{ ...items[0], dimensions }]);
-
-    expect(dimensionsService.link).toHaveBeenCalledWith([dimensions]);
-    expect(issuesRepository.createMany).toHaveBeenCalledWith('res-1', [
-      { ...items[0], subjectUuid: DEFAULT_SUBJECT.uuid, dimensions: [{ dimensionId: 'd-1', count: 4, measure: null }] },
-    ]);
+    expect(issuesRepository.createMany).toHaveBeenCalledWith('res-1', [{ ...items[0], subjectUuid: DEFAULT_SUBJECT.uuid}]);
   });
 
   it('saves the subjects before linking them to the issues', async () => {
@@ -69,8 +50,8 @@ describe('IssuesService', () => {
 
     expect(subjectsService.createMany).toHaveBeenCalledWith([cart, DEFAULT_SUBJECT]);
     expect(issuesRepository.createMany).toHaveBeenCalledWith('res-1', [
-      { ...items[0], subjectUuid: cart.uuid, dimensions: [] },
-      { ...items[0], subjectUuid: DEFAULT_SUBJECT.uuid, dimensions: [] },
+      { ...items[0], subjectUuid: cart.uuid},
+      { ...items[0], subjectUuid: DEFAULT_SUBJECT.uuid},
     ]);
     expect(subjectsService.createMany.mock.invocationCallOrder[0]).toBeLessThan(
       issuesRepository.createMany.mock.invocationCallOrder[0],
@@ -195,7 +176,6 @@ describe('IssuesService', () => {
         severity: 'HIGH',
         description: 'slow',
         subject: DEFAULT_SUBJECT,
-        dimensions: [],
         issueSubject: { id: 'is-1', status: IssueSubjectStatus.PLANNING, links: [] },
         createdAt: '2026-10-02T10:00:00.000Z',
         rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },

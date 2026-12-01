@@ -106,11 +106,11 @@ export const JobSortField = {
 
 export type JobSortField = (typeof JobSortField)[keyof typeof JobSortField];
 
-export const DimensionSortField = {
+export const IdentitySortField = {
   TYPE: 'type',
   VALUE: 'value',
   ALIAS: 'alias',
   LAST_SEEN_AT: 'lastSeenAt',
 } as const;
 
-export type DimensionSortField = (typeof DimensionSortField)[keyof typeof DimensionSortField];
+export type IdentitySortField = (typeof IdentitySortField)[keyof typeof IdentitySortField];

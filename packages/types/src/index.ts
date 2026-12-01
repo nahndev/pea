@@ -12,4 +12,4 @@ export * from './group.types';
 export * from './resource.types';
 export * from './job.types';
 export * from './platform.types';
-export * from './dimension.types';
+export * from './identity.types';

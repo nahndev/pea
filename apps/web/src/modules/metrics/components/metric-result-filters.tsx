@@ -3,7 +3,6 @@
 import type { MetricType } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
-import { DimensionFilterSelects } from '@/modules/dimensions';
 import { expandSubject } from '@/shared/lib/subject';
 import { buildHref } from '@/shared/lib/pagination';
 import { useMetricResultFilters } from '../hooks/use-metrics';
@@ -19,12 +18,11 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
   const router = useRouter();
   const { data } = useMetricResultFilters(analysisId);
 
-  const update = (change: Partial<Pick<MetricResultListParams, 'metricType' | 'subjectUuid' | 'dimension'>>) => {
+  const update = (change: Partial<Pick<MetricResultListParams, 'metricType' | 'subjectUuid'>>) => {
     const next = { ...params, ...change };
     const href = buildHref(`/analyses/${analysisId}/metrics`, {
       metricType: next.metricType,
       subjectUuid: next.subjectUuid,
-      dimension: next.dimension,
       ordering: next.ordering,
     });
     router.push(`${href}#${METRIC_RESULTS_ANCHOR}`, { scroll: false });
@@ -61,7 +59,6 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
           ))}
         </SelectContent>
       </Select>
-      <DimensionFilterSelects options={data?.dimensions ?? []} selected={params.dimension} onChange={(dimension) => update({ dimension })} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ export interface PageLoadFixture {
   visibleMs?: number;
   requestCount?: number;
   longFrameMs?: number;
-  dimensions?: unknown;
+  identities?: unknown;
 }
 
 export const pageLoadLine = ({
@@ -17,7 +17,7 @@ export const pageLoadLine = ({
   visibleMs = durationMs / 2,
   requestCount = 10,
   longFrameMs = 0,
-  dimensions,
+  identities,
 }: PageLoadFixture): string =>
   JSON.stringify({
     '@timestamp': '2026-11-16T03:09:36.343Z',
@@ -30,7 +30,7 @@ export const pageLoadLine = ({
     visibleDuration: visibleMs,
     requestCount,
     longFrameDuration: longFrameMs,
-    dimensions,
+    identities,
   });
 
 /** Page subject of a fixture load */

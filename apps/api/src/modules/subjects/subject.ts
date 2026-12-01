@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { SubjectType } from '@tomato/constants';
 import type { SubjectView } from '@tomato/types';
 import type { Prisma, Subject } from '../../generated/client';
-import { type DimensionFilter, dimensionToken } from '../../common/dimensions/dimensions';
+import { type IdentityFilter, identityToken } from '../../common/identities/identities';
 import {
   DEFAULT_SUBJECT_DESCRIPTION,
   SUBJECT_PART_SEPARATOR,
@@ -24,11 +24,11 @@ export interface SubjectSource extends SubjectSummary {
   description: string;
   /** Parts of a `COMPOSITE` subject, in order */
   parts?: SubjectSource[];
-  /** Dimension value of a `DIMENSION` subject */
-  dimension?: DimensionFilter;
+  /** Identity of an `IDENTITY` subject */
+  identity?: IdentityFilter;
 }
 
-type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'qualifier'> & { dimension?: { alias: string | null } | null };
+type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'qualifier'> & { identity?: { alias: string | null } | null };
 
 export type SubjectRecord = SubjectFields & { parts?: { part: SubjectFields }[] };
 
@@ -38,7 +38,7 @@ const SUBJECT_FIELDS = {
   description: true,
   name: true,
   qualifier: true,
-  dimension: { select: { alias: true } },
+  identity: { select: { alias: true } },
 } satisfies Prisma.SubjectSelect;
 
 /** Subject with its parts, for `toSubjectView` */
@@ -110,10 +110,10 @@ export const createCompositeSubject = (parts: SubjectSource[]): SubjectSource =>
   parts,
 });
 
-/** One dimension value as a subject, to be a part of a composite one: named after its value, qualified by its type */
-export const createDimensionSubject = (dimension: DimensionFilter): SubjectSource => ({
-  ...createSubject(SubjectType.DIMENSION, dimensionToken(dimension), { name: dimension.value, qualifier: dimension.type }),
-  dimension,
+/** One identity value as a subject, to be a part of a composite one: named after its value, qualified by its type */
+export const createIdentitySubject = (identity: IdentityFilter): SubjectSource => ({
+  ...createSubject(SubjectType.IDENTITY, identityToken(identity), { name: identity.value, qualifier: identity.type }),
+  identity,
 });
 
 /** Uuids a subject filter matches: the subject and its parts */
@@ -130,12 +130,12 @@ export const createErrorSubject = (group: string, type: unknown, location: unkno
 export const DEFAULT_SUBJECT = createSubject(SubjectType.DEFAULT, DEFAULT_SUBJECT_DESCRIPTION);
 
 /** Falls back to the description for subjects saved before they had a summary */
-export const toSubjectView = ({ uuid, type, description, name, qualifier, parts, dimension }: SubjectRecord): SubjectView => ({
+export const toSubjectView = ({ uuid, type, description, name, qualifier, parts, identity }: SubjectRecord): SubjectView => ({
   uuid,
   type: type as SubjectType,
   description,
   name: name || description,
   qualifier,
   ...(parts?.length ? { parts: parts.map(({ part }) => toSubjectView(part)) } : {}),
-  ...(dimension ? { alias: dimension.alias } : {}),
+  ...(identity ? { alias: identity.alias } : {}),
 });

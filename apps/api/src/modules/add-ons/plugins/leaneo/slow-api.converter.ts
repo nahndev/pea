@@ -1,5 +1,4 @@
 import type { LineConverter } from '../../add-ons.types';
-import { extractDimensions } from '../../extract-dimensions';
 import { MS_PER_SECOND } from './leaneo.constants';
 import type { SlowApiRecord } from './leaneo.types';
 import { toRoute } from './to-route';
@@ -29,7 +28,7 @@ const parse = (raw: string): SlowApiRecord | null => {
   const endSeconds = asNumber(context?.responseTime) ?? (Number.isNaN(datetimeSeconds) ? undefined : datetimeSeconds);
   if (endSeconds === undefined) return null;
 
-  return { url: request.url, method: request.method, durationMs, endSeconds, dimensions: extractDimensions(context?.batch, context) };
+  return { url: request.url, method: request.method, durationMs, endSeconds };
 };
 
 /** `slow_api.log` line → `api_metric` line (docs/api_metric.md) */
@@ -41,6 +40,5 @@ export const convertSlowApiLine: LineConverter = (line) => {
     method: record.method.toUpperCase(),
     route: toRoute(record.url),
     ms: record.durationMs,
-    dimensions: record.dimensions,
   };
 };

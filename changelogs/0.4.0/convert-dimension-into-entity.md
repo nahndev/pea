@@ -2,7 +2,7 @@
 
 ## Currently
 
-- A dimension value is not stored as a row anywhere: it lives as a copy inside every fact that carries it (see [dimensions.md](../../docs/dimensions.md)):
+- A dimension value is not stored as a row anywhere: it lives as a copy inside every fact that carries it (see [identities.md](../../docs/identities.md)):
   - `issues.dimensions` and `metric_results.dimensions` ([schema.prisma](../../apps/api/prisma/schema.prisma)): `JSONB` arrays of `{ type, value, count, measure? }`, GIN index (`jsonb_path_ops`), filtered with `dimensions @> '[{"type":"tid","value":"…"}]'` (`dimensionsWhere` / `dimensionsSql` in [dimensions.ts](../../apps/api/src/common/dimensions/dimensions.ts)).
   - The same id is repeated in each issue / metric result of each analysis; nothing says when it was first or last seen, nor in which repos.
 - The dimension types are hard-coded:
@@ -45,4 +45,4 @@
 - [x] Filters by dimension id (`?dimension=<uuid>`, repeatable); options from the join tables (counts summed, 100 per type)
 - [x] Alias instead of tokens: a `DIMENSION` subject has `alias` in its view; `expandSubject` shows a dimension part as its alias, else `tid:<id>`, e.g. `P95 load duration per page and tenant on reload · [page-load][route] /agenda · Acme`; copies / exports write `Acme×12`
 - [x] Web: menu `Dimensions` (`/dimensions`): list (type filter, sort, pagination), page with type, value, first / last seen and the alias form; `LookupText` and the lookups module removed (names come from the API)
-- [x] Docs: [dimensions.md](../../docs/dimensions.md), [users.md](../../docs/users.md)
+- [x] Docs: [identities.md](../../docs/identities.md), [users.md](../../docs/users.md)

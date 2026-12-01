@@ -16,7 +16,6 @@ It is NDJSON: one JSON object per line, one line per HTTP request.
 | `route`  | string  | no       | Route template without query string, ids as `{id}` (`/api/orders/{id}`) |
 | `status` | integer | no       | HTTP response status code                                            |
 | `ts`     | integer | no       | When the request ended, Unix epoch in milliseconds (UTC)             |
-| `dimensions` | object  | no       | Opaque ids of the request (`tid`, `aid`), see [dimensions.md](dimensions.md) |
 
 - An **endpoint** is `<method> <route>` (`GET /api/cart`). It is what per-endpoint rules and metrics group by.
   Without `route` the endpoint is just the method, without both it is empty.
@@ -24,7 +23,7 @@ It is NDJSON: one JSON object per line, one line per HTTP request.
 - `ts` is stored for time based analysis but not used yet.
 - Without `status` the status based rules (`ERROR_RATE`, `CLIENT_ERROR_RATE`, `ROUTE_ERROR_RATE`) never match.
 - A line that is not valid JSON makes the whole file unreadable.
-- Do not put personal data in the file (user, ip, ...): nothing reads it. Only opaque ids go in `dimensions`.
+- Do not put personal data in the file (user, ip, ...): nothing reads it.
 
 ## What reads it
 

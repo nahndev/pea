@@ -1,12 +1,12 @@
 import { SubjectType } from '@tomato/constants';
-import { createCompositeSubject, createDimensionSubject, createSubject, type SubjectSource } from './subject';
-import { DimensionsService } from '../dimensions/dimensions.service';
+import { createCompositeSubject, createIdentitySubject, createSubject, type SubjectSource } from './subject';
+import { IdentitiesService } from '../identities/identities.service';
 import { SubjectsRepository } from './subjects.repository';
 import { SubjectsService } from './subjects.service';
 
 describe('SubjectsService', () => {
   let subjectsRepository: jest.Mocked<Pick<SubjectsRepository, 'createMany' | 'findByMetric' | 'findByAnalysisResult'>>;
-  let dimensionsService: jest.Mocked<Pick<DimensionsService, 'save'>>;
+  let identitiesService: jest.Mocked<Pick<IdentitiesService, 'save'>>;
   let subjectsService: SubjectsService;
 
   const cart = createSubject(SubjectType.API, 'GET /api/cart');
@@ -19,8 +19,8 @@ describe('SubjectsService', () => {
       findByMetric: jest.fn(),
       findByAnalysisResult: jest.fn(),
     };
-    dimensionsService = { save: jest.fn().mockResolvedValue(new Map()) };
-    subjectsService = new SubjectsService(subjectsRepository as unknown as SubjectsRepository, dimensionsService as unknown as DimensionsService);
+    identitiesService = { save: jest.fn().mockResolvedValue(new Map()) };
+    subjectsService = new SubjectsService(subjectsRepository as unknown as SubjectsRepository, identitiesService as unknown as IdentitiesService);
   });
 
   it('saves each subject once', async () => {
@@ -45,15 +45,15 @@ describe('SubjectsService', () => {
     expect(view.parts?.map(({ uuid }) => uuid)).toEqual([tenant.uuid, cart.uuid]);
   });
 
-  it('links a dimension subject to its saved dimension and shows its alias', async () => {
-    const tenant = createDimensionSubject({ type: 'tid', value: '42' });
-    dimensionsService.save.mockResolvedValue(new Map([['tid:42', 'd-1']]));
+  it('links an identity subject to its saved identity and shows its alias', async () => {
+    const tenant = createIdentitySubject({ type: 'tid', value: '42' });
+    identitiesService.save.mockResolvedValue(new Map([['tid:42', 'd-1']]));
 
     await subjectsService.createMany([tenant]);
-    expect(dimensionsService.save).toHaveBeenCalledWith([{ type: 'tid', value: '42' }]);
-    expect(subjectsRepository.createMany).toHaveBeenCalledWith([{ ...tenant, dimensionId: 'd-1' }]);
+    expect(identitiesService.save).toHaveBeenCalledWith([{ type: 'tid', value: '42' }]);
+    expect(subjectsRepository.createMany).toHaveBeenCalledWith([{ ...tenant, identityId: 'd-1' }]);
 
-    subjectsRepository.findByMetric.mockResolvedValue([{ ...record(tenant), dimension: { alias: 'Acme' } }]);
+    subjectsRepository.findByMetric.mockResolvedValue([{ ...record(tenant), identity: { alias: 'Acme' } }]);
     await expect(subjectsService.findByMetric('m-1')).resolves.toEqual([{ ...record(tenant), alias: 'Acme' }]);
   });
 
