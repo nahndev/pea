@@ -362,3 +362,16 @@ model IssueSubjectLink {
   @@unique([issueSubjectId, platformType])
   @@map("issue_subject_links")
 }
+
+/// A display name for a raw value, e.g. key `tid`, value `33c1…`, display `Acme`
+model Lookup {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  key       String   @db.VarChar(100)
+  value     String   @db.VarChar(255)
+  display   String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([key, value])
+  @@map("lookups")
+}

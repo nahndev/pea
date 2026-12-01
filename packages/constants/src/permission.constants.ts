@@ -9,6 +9,7 @@ export const Permission = {
   MANAGER_RESOURCE: 'manager:resource',
   MANAGER_JOB: 'manager:job',
   MANAGER_PLATFORM: 'manager:platform',
+  MANAGER_LOOKUP: 'manager:lookup',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];

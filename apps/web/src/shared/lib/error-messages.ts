@@ -53,6 +53,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.PLATFORM_UNREACHABLE]: 'Jira could not be reached. Check the URL.',
   [ErrorCode.SECRET_KEY_MISSING]: 'Set SECRET_KEY on the API server to save or use an API token.',
   [ErrorCode.LOG_FILE_NOT_FOUND]: 'The log file does not exist.',
+  [ErrorCode.LOOKUP_NOT_FOUND]: 'This lookup does not exist.',
+  [ErrorCode.LOOKUP_ALREADY_EXISTS]: 'This key already has a lookup for this value.',
   [ErrorCode.LOG_FILE_OUTSIDE_ROOT]: 'The log file is outside the shared storage folder.',
 };
 

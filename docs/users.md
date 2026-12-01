@@ -19,6 +19,7 @@ what the user can do.
 | `manager:resource`   | Resources menu                                                                      |
 | `manager:job`        | Jobs menu with job runs, Run now (also lists resources and repos)                 |
 | `manager:platform`   | Third-party platform → Jira menu                                                    |
+| `manager:lookup`     | Lookup data menu                                                                    |
 
 A new permission is added to `Permission`, to `PERMISSION_SECTIONS` (web, `groups.constants.ts`) for its switch,
 and to the routes that need it. The seed grants it to `Administrators`.
