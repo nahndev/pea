@@ -20,22 +20,22 @@ export class TenantPageHandler implements MetricHandler {
     if (!definition) return [];
 
     const source = frontendPageLoads(context.logPath);
-    const where = [
-      `${FRONTEND_PAGE_COLUMN} IS NOT NULL`,
-      `regexp_full_match(${TENANT}, '${DIMENSION_VALUE_PATTERN.source}', 'i')`,
-      ...(definition.where ? [definition.where] : []),
-    ].join(' AND ');
+    const pageLoads = [`${FRONTEND_PAGE_COLUMN} IS NOT NULL`, ...(definition.where ? [definition.where] : [])].join(' AND ');
+    const isOnTenant = `regexp_full_match(${TENANT}, '${DIMENSION_VALUE_PATTERN.source}', 'i')`;
     const rows = await queryRows(`
+      WITH loads AS (SELECT *, ${TENANT} AS tenant FROM ${source} WHERE ${pageLoads}),
+        pages AS (SELECT ${FRONTEND_PAGE_COLUMN}, ${definition.pageAggregate ?? 'NULL'} AS page_value FROM loads GROUP BY ${FRONTEND_PAGE_COLUMN})
       SELECT * FROM (
-        SELECT ${TENANT} AS tenant, ${FRONTEND_PAGE_COLUMN} AS page, count(*) AS loads, ${definition.aggregate} AS value
-        FROM ${source}
-        WHERE ${where}
-        GROUP BY ALL
+        SELECT tenant, ${FRONTEND_PAGE_COLUMN} AS page, count(*) AS loads, ${definition.aggregate} AS value
+        FROM loads JOIN pages USING (${FRONTEND_PAGE_COLUMN})
+        WHERE ${isOnTenant}
+        GROUP BY tenant, ${FRONTEND_PAGE_COLUMN}, page_value
       )
       WHERE loads >= ${definition.minLoads} AND value IS NOT NULL
       ORDER BY value DESC, tenant ASC, page ASC
       LIMIT ${MAX_TENANT_PAGE_SUBJECTS}
     `);
+    const where = `${pageLoads} AND ${isOnTenant}`;
 
     const dimensions = await dimensionValues({ source, groupBy: `${TENANT} || ' ' || ${FRONTEND_PAGE_COLUMN}`, where });
     return rows.map((row) => ({

@@ -76,4 +76,35 @@ describe('TenantPageHandler', () => {
     await expect(tenantPageHandler.handle(metric(MetricType.TENANT_PAGE_LOAD_COUNT), context(AnalysisSchema.API))).resolves.toEqual([]);
     await expect(tenantPageHandler.handle(metric(MetricType.P95), context())).resolves.toEqual([]);
   });
+
+  it('measures a page on a tenant against the same page on every tenant', async () => {
+    await writeLog([
+      ...times(MIN_BREAKDOWN_LINES, { durationMs: 2000, route: '/agenda', dimensions: { tid: acme } }),
+      ...times(MIN_BREAKDOWN_LINES * 3, { durationMs: 1000, route: '/agenda', dimensions: { tid: globex } }),
+    ]);
+
+    const measurements = await tenantPageHandler.handle(metric(MetricType.TENANT_PAGE_P95_RATIO), context());
+
+    expect(measurements.map(({ subject, value }) => [subject?.name, value])).toEqual([
+      [`/agenda · ${acme}`, 100],
+      [`/agenda · ${globex}`, 50],
+    ]);
+  });
+
+  it('measures the median, the share of slow loads and the accounts of a page on a tenant', async () => {
+    await writeLog([
+      ...times(MIN_BREAKDOWN_LINES - 2, { durationMs: 1000, route: '/agenda', dimensions: { tid: acme, aid: 1 } }),
+      { durationMs: 6000, route: '/agenda', dimensions: { tid: acme, aid: 2 } },
+      { durationMs: 7000, route: '/agenda', dimensions: { tid: acme, aid: 'someone@example.com' } },
+      { durationMs: 9000, route: '/agenda', status: 'aborted', dimensions: { tid: acme, aid: 3 } },
+    ]);
+
+    const [median] = await tenantPageHandler.handle(metric(MetricType.TENANT_PAGE_P50), context());
+    const [slow] = await tenantPageHandler.handle(metric(MetricType.TENANT_PAGE_SLOW_RATE), context());
+    const [accounts] = await tenantPageHandler.handle(metric(MetricType.TENANT_PAGE_ACCOUNT_COUNT), context());
+
+    expect(median.value).toBe(1000);
+    expect(slow.value).toBeCloseTo(10);
+    expect(accounts.value).toBe(3);
+  });
 });

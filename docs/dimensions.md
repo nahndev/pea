@@ -95,7 +95,12 @@ result per page × tenant, its subject a composite of the page and the tenant (d
 | `TENANT_PAGE_REQUEST_COUNT_P95` | count | all |
 | `TENANT_PAGE_LOAD_COUNT` | count | all |
 | `TENANT_PAGE_ABORTED_RATE` | % | all |
+| `TENANT_PAGE_P50` | ms | all (median load duration) |
+| `TENANT_PAGE_P95_RATIO` | % | all: P95 load duration against the P95 of the same page on every load (100 % = like every tenant) |
+| `TENANT_PAGE_SLOW_RATE` | % | all: loads over 5 s (`SLOW_LOAD_MS`), aborted loads left out |
+| `TENANT_PAGE_ACCOUNT_COUNT` | count | all: distinct valid `aid` |
 
 - Only loads with a valid `tid` and a page; a page × tenant needs `MIN_BREAKDOWN_LINES` (20) loads, except for
-  `TENANT_PAGE_LOAD_COUNT`.
+  `TENANT_PAGE_LOAD_COUNT` and `TENANT_PAGE_ACCOUNT_COUNT`.
+- A metric can compare with the page on every load (`pageAggregate`, read as `page_value`), e.g. `TENANT_PAGE_P95_RATIO`.
 - The 50 highest values are kept per metric (`MAX_TENANT_PAGE_SUBJECTS`).
