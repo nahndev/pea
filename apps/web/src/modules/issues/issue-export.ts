@@ -1,8 +1,14 @@
 import type { IssueView } from '@tomato/types';
 import { formatDateTime } from '@/shared/lib/format';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
-import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from './issues.constants';
-import { type IssueDetailsFields, issueDetails } from './issue-details';
+import {
+  ISSUE_EXPORT_FIELD_LABEL,
+  ISSUE_EXPORT_FIELDS,
+  ISSUE_SUBJECT_STATUS_STYLE,
+  IssueExportField,
+  RULE_TYPE_LABEL,
+} from './issues.constants';
+import type { IssueDetailsFields } from './issue-details';
 import { issueTitle } from './issue-title';
 
 export interface IssueExportRow extends IssueDetailsFields {
@@ -24,20 +30,31 @@ export const toIssueExportRow = (issue: IssueView): IssueExportRow => {
   };
 };
 
-/** One `## <title>` section per issue, with the `Copy details` body */
-export const issuesToMarkdown = (rows: IssueExportRow[]): string =>
-  rows.map(({ title, ...fields }) => `## ${title}\n\n${issueDetails(fields)}`).join('\n\n');
+const LIST_FIELDS = [
+  IssueExportField.RULE,
+  IssueExportField.SEVERITY,
+  IssueExportField.STATUS,
+  IssueExportField.COUNT,
+  IssueExportField.RAISED,
+] as const;
 
-const CSV_COLUMNS = [
-  ['Title', 'title'],
-  ['Rule', 'rule'],
-  ['Severity', 'severity'],
-  ['Status', 'status'],
-  ['Count', 'count'],
-  ['Raised', 'raised'],
-  ['Details', 'detail'],
-  ['Subject', 'subject'],
-] as const satisfies ReadonlyArray<readonly [string, keyof IssueExportRow]>;
+/** `Copy details` layout, keeping only `fields` */
+const issueToMarkdown = (row: IssueExportRow, fields: readonly IssueExportField[]): string => {
+  const has = (field: IssueExportField) => fields.includes(field);
+  const list = LIST_FIELDS.filter(has).map((field) => `- **${ISSUE_EXPORT_FIELD_LABEL[field]}:** ${row[field]}`);
+  return [
+    has(IssueExportField.TITLE) && `## ${row.title}`,
+    has(IssueExportField.DETAILS) && row.detail,
+    list.length > 0 && list.join('\n'),
+    has(IssueExportField.SUBJECT) && `**Subject**\n\n\`\`\`\n${row.subject}\n\`\`\``,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+};
+
+/** One section per issue; split by a rule when there is no title */
+export const issuesToMarkdown = (rows: IssueExportRow[], fields: readonly IssueExportField[]): string =>
+  rows.map((row) => issueToMarkdown(row, fields)).join(fields.includes(IssueExportField.TITLE) ? '\n\n' : '\n\n---\n\n');
 
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
@@ -47,7 +64,10 @@ const csvCell = (value: string | number): string => {
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
-export const issuesToCsv = (rows: IssueExportRow[]): string =>
-  [CSV_COLUMNS.map(([header]) => header), ...rows.map((row) => CSV_COLUMNS.map(([, key]) => row[key]))]
+/** Columns follow `ISSUE_EXPORT_FIELDS` order, whatever the order of `fields` */
+export const issuesToCsv = (rows: IssueExportRow[], fields: readonly IssueExportField[]): string => {
+  const columns = ISSUE_EXPORT_FIELDS.filter((field) => fields.includes(field));
+  return [columns.map((field) => ISSUE_EXPORT_FIELD_LABEL[field]), ...rows.map((row) => columns.map((field) => row[field]))]
     .map((cells) => cells.map(csvCell).join(','))
     .join('\r\n');
+};

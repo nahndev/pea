@@ -54,13 +54,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
               Clear selection ({selected.size})
             </Button>
           ) : null}
-          <IssueExportDialog
-            analysisId={analysisId}
-            params={params}
-            selected={[...selected.values()]}
-            pageItems={pageItems}
-            total={data?.total ?? 0}
-          />
+          <IssueExportDialog analysisId={analysisId} selected={[...selected.values()]} />
         </div>
       </div>
       {isPending ? <TableSkeleton /> : null}

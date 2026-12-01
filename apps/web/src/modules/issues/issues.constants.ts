@@ -36,16 +36,39 @@ export const RULE_TYPE_LABEL: Record<RuleType, string> = {
 
 export const ALL_FILTER = 'all';
 
-export const IssueExportScope = {
-  SELECTED: 'selected',
-  PAGE: 'page',
-  ALL: 'all',
+/** Values are `IssueExportRow` keys, in CSV column order */
+export const IssueExportField = {
+  TITLE: 'title',
+  RULE: 'rule',
+  SEVERITY: 'severity',
+  STATUS: 'status',
+  COUNT: 'count',
+  RAISED: 'raised',
+  DETAILS: 'detail',
+  SUBJECT: 'subject',
 } as const;
 
-export type IssueExportScope = (typeof IssueExportScope)[keyof typeof IssueExportScope];
+export type IssueExportField = (typeof IssueExportField)[keyof typeof IssueExportField];
 
-/** Max `limit` the API accepts */
-export const EXPORT_PAGE_SIZE = 100;
+export const ISSUE_EXPORT_FIELDS = Object.values(IssueExportField);
+
+export const ISSUE_EXPORT_FIELD_LABEL: Record<IssueExportField, string> = {
+  [IssueExportField.TITLE]: 'Title',
+  [IssueExportField.RULE]: 'Rule',
+  [IssueExportField.SEVERITY]: 'Severity',
+  [IssueExportField.STATUS]: 'Status',
+  [IssueExportField.COUNT]: 'Count',
+  [IssueExportField.RAISED]: 'Raised',
+  [IssueExportField.DETAILS]: 'Details',
+  [IssueExportField.SUBJECT]: 'Subject',
+};
+
+export const DEFAULT_ISSUE_EXPORT_FIELDS: readonly IssueExportField[] = [
+  IssueExportField.TITLE,
+  IssueExportField.RULE,
+  IssueExportField.DETAILS,
+  IssueExportField.SUBJECT,
+];
 
 /** Followed by the analysis id */
 export const ISSUE_SELECTION_STORAGE_PREFIX = 'pea-issue-selection:';
