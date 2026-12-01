@@ -27,6 +27,7 @@ services:
       UPLOAD_DIR: /data/uploads
       SHARE_STORAGE_DIR: /storage
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SECRET_KEY: ${SECRET_KEY:-}
       TZ: ${TZ:-UTC}
     volumes:
       - uploads:/data/uploads

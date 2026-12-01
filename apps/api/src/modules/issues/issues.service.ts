@@ -2,21 +2,23 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import {
   ErrorCode,
   type IssueSubjectStatus,
+  type PlatformType,
   type RuleType,
   type Severity,
 } from "@tomato/constants";
-import type { IssueSubjectView, IssueView, Paginated } from "@tomato/types";
-import type { IssueSubject } from "../../generated/client";
+import type { IssueSubjectView, IssueView, Paginated, PlatformLinkView } from "@tomato/types";
+import type { IssueSubjectLink } from "../../generated/client";
 import { DEFAULT_SUBJECT, toSubjectView } from "../subjects/subject";
 import { SubjectsService } from "../subjects/subjects.service";
 import { ListIssuesQueryDto } from "./dto/list-issues-query.dto";
 import { UpdateIssueSubjectDto } from "./dto/update-issue-subject.dto";
 import {
   type IssueSubjectKey,
+  type IssueSubjectWithLinks,
   IssueSubjectsRepository,
 } from "./issue-subjects.repository";
 import { type IssueWithRelations, IssuesRepository } from "./issues.repository";
-import type { NewIssue } from "./issues.types";
+import type { IssueExportTarget, NewIssue } from "./issues.types";
 
 const toKey = ({ ruleId, subjectUuid }: IssueSubjectKey) =>
   `${ruleId}:${subjectUuid}`;
@@ -94,6 +96,26 @@ export class IssuesService {
     );
   }
 
+  /** Issue subject and its `platformType` link of each issue; throws when one is missing */
+  async findExportTargets(
+    ids: string[],
+    platformType: PlatformType,
+  ): Promise<Map<string, IssueExportTarget>> {
+    const issues = await this.issuesRepository.findWithLinks(ids, platformType);
+    if (issues.length !== new Set(ids).size)
+      throw new NotFoundException({ code: ErrorCode.ISSUE_NOT_FOUND });
+    return new Map(
+      issues.map(({ id, issueSubject }) => {
+        const [link] = issueSubject.links;
+        return [id, { issueSubjectId: issueSubject.id, link: link ? this.toLinkView(link) : null }];
+      }),
+    );
+  }
+
+  async saveLink(issueSubjectId: string, { platformType, key, url }: PlatformLinkView): Promise<void> {
+    await this.issueSubjectsRepository.createLink({ issueSubjectId, platformType, key, url });
+  }
+
   private async toViews(issues: IssueWithRelations[]): Promise<IssueView[]> {
     if (!issues.length) return [];
     const keys = issues.map(({ ruleId, subjectUuid }) => ({ ruleId, subjectUuid }));
@@ -119,7 +141,11 @@ export class IssuesService {
     };
   }
 
-  private toIssueSubjectView({ id, status }: IssueSubject): IssueSubjectView {
-    return { id, status: status as IssueSubjectStatus };
+  private toIssueSubjectView({ id, status, links }: IssueSubjectWithLinks): IssueSubjectView {
+    return { id, status: status as IssueSubjectStatus, links: links.map((link) => this.toLinkView(link)) };
+  }
+
+  private toLinkView({ platformType, key, url }: IssueSubjectLink): PlatformLinkView {
+    return { platformType: platformType as PlatformType, key, url };
   }
 }

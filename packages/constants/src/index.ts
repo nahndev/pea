@@ -19,3 +19,4 @@ export * from './permission.constants';
 export * from './session.constants';
 export * from './resource.constants';
 export * from './job.constants';
+export * from './platform.constants';

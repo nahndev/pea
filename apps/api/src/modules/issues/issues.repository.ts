@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { type IssueSortField, IssueSubjectStatus, Severity } from '@tomato/constants';
-import { Prisma } from '../../generated/client';
+import { type IssueSubjectLink, Prisma } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { IssueSubjectKey } from './issue-subjects.repository';
 
-const ISSUE_INCLUDE = { rule: true, subject: true, issueSubject: true } as const satisfies Prisma.IssueInclude;
+const ISSUE_INCLUDE = { rule: true, subject: true, issueSubject: { include: { links: true } } } as const satisfies Prisma.IssueInclude;
 
 const ORDER_BY: Record<IssueSortField, Prisma.Sql> = {
   severity: Prisma.sql`array_position(${Object.values(Severity)}::text[], i.severity::text)`,
@@ -17,6 +17,11 @@ const ORDER_BY: Record<IssueSortField, Prisma.Sql> = {
 };
 
 export type IssueWithRelations = Prisma.IssueGetPayload<{ include: typeof ISSUE_INCLUDE }>;
+
+export interface IssueWithPlatformLink {
+  id: string;
+  issueSubject: { id: string; links: IssueSubjectLink[] };
+}
 
 export interface IssueSource {
   ruleId: string;
@@ -40,6 +45,13 @@ export class IssuesRepository {
     return this.prismaService.issue.findUnique({
       where: { id },
       include: ISSUE_INCLUDE,
+    });
+  }
+
+  findWithLinks(ids: string[], platformType: string): Promise<IssueWithPlatformLink[]> {
+    return this.prismaService.issue.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, issueSubject: { select: { id: true, links: { where: { platformType } } } } },
     });
   }
 

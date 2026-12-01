@@ -7,7 +7,9 @@ import {
   FolderIcon,
   GitBranchIcon,
   ListChecksIcon,
+  TicketIcon,
   type LucideIcon,
+  PlugIcon,
   UserIcon,
   UsersIcon,
 } from 'lucide-react';
@@ -19,6 +21,8 @@ export interface NavItem {
   permission: Permission;
   /** Sub pages have their own menu item, e.g. `/repos/<slug>` */
   isExact?: boolean;
+  /** Sub-menu, shown under the item */
+  children?: NavItem[];
 }
 
 export interface NavSection {
@@ -46,6 +50,18 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Automation',
     items: [{ href: '/jobs', label: 'Jobs', icon: ClockIcon, permission: Permission.MANAGER_JOB }],
+  },
+  {
+    title: 'Integrations',
+    items: [
+      {
+        href: '/platforms',
+        label: 'Third-party platform',
+        icon: PlugIcon,
+        permission: Permission.MANAGER_PLATFORM,
+        children: [{ href: '/platforms/jira', label: 'Jira', icon: TicketIcon, permission: Permission.MANAGER_PLATFORM }],
+      },
+    ],
   },
   {
     title: 'Access',

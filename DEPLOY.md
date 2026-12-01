@@ -57,6 +57,7 @@ Every value has a default. To change one, put it in a `.env` file at the root of
 | `POSTGRES_PASSWORD`       | `pea`       | Optional: PostgreSQL is not published outside Docker. Set it before the first start and keep it; use only URL-safe characters (letters, digits, `- _ . ~`).                                |
 | `ADMIN_PASSWORD`          | `admin`     | Used only by `pnpm seed` to create `admin`. Change the password in the app after the first sign-in.                                                                                          |
 | `TZ`                      | `UTC`       | Time zone of the API. Job schedules (`0 1 * * *` = 01:00 in this zone) and `{date}` / `{time}` in log file names use it. Example: `Asia/Ho_Chi_Minh`.                                         |
+| `SECRET_KEY`              | none        | Needed only for **Third-party platform → Jira**: encrypts the saved API token. At least 32 characters (`openssl rand -base64 32`). **Never change it once used**: the saved token can no longer be read and must be entered again. |
 | `WEB_PORT`                | `8024`      | Host port of the web app.                                                                                                                                                                     |
 | `POSTGRES_USER`, `POSTGRES_DB` | `pea`  | Optional. Change them only before the first start.                                                                                                                                            |
 

@@ -1,4 +1,4 @@
-import type { IssueView } from '@tomato/types';
+import type { IssueView, JiraIssueInput } from '@tomato/types';
 import { formatDateTime } from '@/shared/lib/format';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import {
@@ -50,6 +50,19 @@ const issueToMarkdown = (row: IssueExportRow, fields: readonly IssueExportField[
   ]
     .filter(Boolean)
     .join('\n\n');
+};
+
+/** The title is the Jira summary; the other picked fields are the description */
+export const toJiraIssueInput = (issue: IssueView, fields: readonly IssueExportField[]): JiraIssueInput => {
+  const row = toIssueExportRow(issue);
+  return {
+    issueId: issue.id,
+    summary: row.title,
+    description: issueToMarkdown(
+      row,
+      fields.filter((field) => field !== IssueExportField.TITLE),
+    ),
+  };
 };
 
 /** One section per issue; split by a rule when there is no title */

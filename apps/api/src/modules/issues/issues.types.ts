@@ -1,3 +1,4 @@
+import type { PlatformLinkView } from '@tomato/types';
 import type { SubjectSource } from '../subjects/subject';
 
 export interface NewIssue {
@@ -5,4 +6,9 @@ export interface NewIssue {
   description?: string;
   severity: string;
   subject?: SubjectSource;
+}
+
+export interface IssueExportTarget {
+  issueSubjectId: string;
+  link: PlatformLinkView | null;
 }

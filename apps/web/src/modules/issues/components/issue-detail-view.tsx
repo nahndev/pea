@@ -4,6 +4,7 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
+import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { StatusBadge } from '@/shared/components/status-badge';
@@ -74,6 +75,14 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
               <IssueSubjectStatusSelect issueSubject={issueSubject} />
             </RequirePermission>
           </dd>
+          {issueSubject.links.length > 0 ? (
+            <>
+              <dt className="text-muted-foreground">Tickets</dt>
+              <dd>
+                <PlatformLinks links={issueSubject.links} />
+              </dd>
+            </>
+          ) : null}
           <dt className="text-muted-foreground">Count</dt>
           <dd className="tabular-nums">{data.issueCount}</dd>
           <dt className="text-muted-foreground">Raised</dt>

@@ -10,7 +10,7 @@ what the user can do.
 | Permission           | Grants                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------- |
 | `repo:view`          | Repos, analyses, issues, metric results and trends                                  |
-| `repo:analysis`      | Create repos, run and re-run analyses, change issue status; list add-ons            |
+| `repo:analysis`      | Create repos, run and re-run analyses, change issue status, export to Jira; list add-ons |
 | `repo:delete`        | Delete repos                                                                        |
 | `manager:rule`       | Rules menu                                                                          |
 | `manager:condition`  | Conditions menu (also lists metrics)                                                |
@@ -18,6 +18,7 @@ what the user can do.
 | `manager:user`       | Users and Groups menus                                                              |
 | `manager:resource`   | Resources menu                                                                      |
 | `manager:job`        | Jobs menu with job runs, Run now (also lists resources and repos)                 |
+| `manager:platform`   | Third-party platform → Jira menu                                                    |
 
 A new permission is added to `Permission`, to `PERMISSION_SECTIONS` (web, `groups.constants.ts`) for its switch,
 and to the routes that need it. The seed grants it to `Administrators`.

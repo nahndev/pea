@@ -5,6 +5,7 @@ describe('navigation', () => {
   it('finds the section of a page and its sub pages', () => {
     expect(navSectionOf('/jobs')).toBe('Automation');
     expect(navSectionOf('/resources/1')).toBe('Sources');
+    expect(navSectionOf('/platforms/jira')).toBe('Integrations');
     expect(navSectionOf('/login')).toBeUndefined();
   });
 

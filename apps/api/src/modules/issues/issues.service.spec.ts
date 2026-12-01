@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { IssueSubjectStatus, Severity, SortOrder, SubjectType } from '@tomato/constants';
+import { IssueSubjectStatus, PlatformType, Severity, SortOrder, SubjectType } from '@tomato/constants';
 import { createSubject, DEFAULT_SUBJECT } from '../subjects/subject';
 import { SubjectsService } from '../subjects/subjects.service';
 import { IssueSubjectsRepository } from './issue-subjects.repository';
@@ -7,8 +7,8 @@ import { IssuesRepository } from './issues.repository';
 import { IssuesService } from './issues.service';
 
 describe('IssuesService', () => {
-  let issuesRepository: jest.Mocked<Pick<IssuesRepository, 'createMany' | 'countBySeverity' | 'countByKeys' | 'findPage' | 'findById'>>;
-  let issueSubjectsRepository: jest.Mocked<Pick<IssueSubjectsRepository, 'createMany' | 'findById' | 'update'>>;
+  let issuesRepository: jest.Mocked<Pick<IssuesRepository, 'createMany' | 'countBySeverity' | 'countByKeys' | 'findPage' | 'findById' | 'findWithLinks'>>;
+  let issueSubjectsRepository: jest.Mocked<Pick<IssueSubjectsRepository, 'createMany' | 'findById' | 'update' | 'createLink'>>;
   let subjectsService: jest.Mocked<Pick<SubjectsService, 'createMany'>>;
   let issuesService: IssuesService;
 
@@ -21,11 +21,13 @@ describe('IssuesService', () => {
       countByKeys: jest.fn().mockResolvedValue([]),
       findPage: jest.fn().mockResolvedValue({ items: [], total: 0 }),
       findById: jest.fn(),
+      findWithLinks: jest.fn(),
     };
     issueSubjectsRepository = {
       createMany: jest.fn().mockResolvedValue(0),
       findById: jest.fn(),
       update: jest.fn(),
+      createLink: jest.fn(),
     };
     subjectsService = { createMany: jest.fn().mockResolvedValue(0) };
     issuesService = new IssuesService(
@@ -85,7 +87,13 @@ describe('IssuesService', () => {
           severity: 'HIGH',
           description: 'slow',
           subject: { uuid: 'su-1', type: 'API', description: 'GET /api/cart', createdAt: new Date() },
-          issueSubject: { id: 'is-1', ruleId: 'r-1', subjectUuid: 'su-1', status: 'PLANNING' },
+          issueSubject: {
+            id: 'is-1',
+            ruleId: 'r-1',
+            subjectUuid: 'su-1',
+            status: 'PLANNING',
+            links: [{ platformType: 'JIRA', key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' }],
+          },
           createdAt: new Date('2026-10-02T10:00:00.000Z'),
           rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
         },
@@ -96,7 +104,7 @@ describe('IssuesService', () => {
           severity: 'HIGH',
           description: 'slow',
           subject: { ...DEFAULT_SUBJECT, createdAt: new Date() },
-          issueSubject: { id: 'is-2', ruleId: 'r-2', subjectUuid: DEFAULT_SUBJECT.uuid, status: 'FIXED' },
+          issueSubject: { id: 'is-2', ruleId: 'r-2', subjectUuid: DEFAULT_SUBJECT.uuid, status: 'FIXED', links: [] },
           createdAt: new Date('2026-10-02T10:00:00.000Z'),
           rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
         },
@@ -124,7 +132,11 @@ describe('IssuesService', () => {
       id: 'i-1',
       severity: 'HIGH',
       subject: { uuid: 'su-1', type: 'API', description: 'GET /api/cart' },
-      issueSubject: { id: 'is-1', status: IssueSubjectStatus.PLANNING },
+      issueSubject: {
+        id: 'is-1',
+        status: IssueSubjectStatus.PLANNING,
+        links: [{ platformType: 'JIRA', key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' }],
+      },
       issueCount: 5,
     });
     expect(page.items[1]).toMatchObject({
@@ -153,7 +165,7 @@ describe('IssuesService', () => {
         severity: 'HIGH',
         description: 'slow',
         subject: { ...DEFAULT_SUBJECT, createdAt: new Date() },
-        issueSubject: { id: 'is-1', ruleId: 'r-1', subjectUuid: DEFAULT_SUBJECT.uuid, status: 'PLANNING' },
+        issueSubject: { id: 'is-1', ruleId: 'r-1', subjectUuid: DEFAULT_SUBJECT.uuid, status: 'PLANNING', links: [] },
         createdAt: new Date('2026-10-02T10:00:00.000Z'),
         rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
       } as never);
@@ -164,7 +176,7 @@ describe('IssuesService', () => {
         severity: 'HIGH',
         description: 'slow',
         subject: DEFAULT_SUBJECT,
-        issueSubject: { id: 'is-1', status: IssueSubjectStatus.PLANNING },
+        issueSubject: { id: 'is-1', status: IssueSubjectStatus.PLANNING, links: [] },
         createdAt: '2026-10-02T10:00:00.000Z',
         rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
         issueCount: 3,
@@ -183,11 +195,12 @@ describe('IssuesService', () => {
   describe('updateSubject', () => {
     it('updates the status of an issue subject', async () => {
       issueSubjectsRepository.findById.mockResolvedValue({ id: 'is-1', status: 'TO_REVIEW' } as never);
-      issueSubjectsRepository.update.mockResolvedValue({ id: 'is-1', status: 'FIXED' } as never);
+      issueSubjectsRepository.update.mockResolvedValue({ id: 'is-1', status: 'FIXED', links: [] } as never);
 
       await expect(issuesService.updateSubject('is-1', { status: IssueSubjectStatus.FIXED })).resolves.toEqual({
         id: 'is-1',
         status: IssueSubjectStatus.FIXED,
+        links: [],
       });
       expect(issueSubjectsRepository.update).toHaveBeenCalledWith('is-1', { status: IssueSubjectStatus.FIXED });
     });
@@ -199,6 +212,41 @@ describe('IssuesService', () => {
         NotFoundException,
       );
       expect(issueSubjectsRepository.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('findExportTargets', () => {
+    it('gives the issue subject and its link of each issue', async () => {
+      issuesRepository.findWithLinks.mockResolvedValue([
+        { id: 'i-1', issueSubject: { id: 'is-1', links: [{ platformType: 'JIRA', key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' }] } },
+        { id: 'i-2', issueSubject: { id: 'is-2', links: [] } },
+      ] as never);
+
+      const targets = await issuesService.findExportTargets(['i-1', 'i-2'], PlatformType.JIRA);
+
+      expect(issuesRepository.findWithLinks).toHaveBeenCalledWith(['i-1', 'i-2'], PlatformType.JIRA);
+      expect(targets.get('i-1')).toEqual({
+        issueSubjectId: 'is-1',
+        link: { platformType: PlatformType.JIRA, key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' },
+      });
+      expect(targets.get('i-2')).toEqual({ issueSubjectId: 'is-2', link: null });
+    });
+
+    it('throws ISSUE_NOT_FOUND when an issue is missing', async () => {
+      issuesRepository.findWithLinks.mockResolvedValue([{ id: 'i-1', issueSubject: { id: 'is-1', links: [] } }] as never);
+
+      await expect(issuesService.findExportTargets(['i-1', 'missing'], PlatformType.JIRA)).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  it('saves the link of an issue subject', async () => {
+    await issuesService.saveLink('is-1', { platformType: PlatformType.JIRA, key: 'PEA-2', url: 'https://pea.atlassian.net/browse/PEA-2' });
+
+    expect(issueSubjectsRepository.createLink).toHaveBeenCalledWith({
+      issueSubjectId: 'is-1',
+      platformType: PlatformType.JIRA,
+      key: 'PEA-2',
+      url: 'https://pea.atlassian.net/browse/PEA-2',
     });
   });
 });

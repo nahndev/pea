@@ -1,7 +1,9 @@
+import { IssueSubjectStatus, RuleType, Severity, SubjectType } from '@tomato/constants';
+import type { IssueView } from '@tomato/types';
 import { describe, expect, it } from 'vitest';
 import { ISSUE_EXPORT_FIELDS, IssueExportField } from './issues.constants';
 import { issueDetails } from './issue-details';
-import { type IssueExportRow, issuesToCsv, issuesToMarkdown } from './issue-export';
+import { type IssueExportRow, issuesToCsv, issuesToMarkdown, toJiraIssueInput } from './issue-export';
 
 const row: IssueExportRow = {
   title: '[Frequent N+1 query] users - GET /users',
@@ -58,5 +60,26 @@ describe('issuesToCsv', () => {
     const [, line] = issuesToCsv([{ ...row, subject: '=HYPERLINK("x")' }], ISSUE_EXPORT_FIELDS).split('\r\n');
 
     expect(line.endsWith(',"\'=HYPERLINK(""x"")"')).toBe(true);
+  });
+});
+
+describe('toJiraIssueInput', () => {
+  const issue: IssueView = {
+    id: 'i-1',
+    severity: Severity.HIGH,
+    description: 'The same query runs 12 times in one request',
+    subject: { uuid: 'su-1', type: SubjectType.QUERY, name: 'users', context: 'GET /users', description: 'SELECT * FROM users WHERE id = ?' },
+    issueSubject: { id: 'is-1', status: IssueSubjectStatus.TO_REVIEW, links: [] },
+    issueCount: 3,
+    createdAt: '2026-12-01T03:00:00.000Z',
+    rule: { id: 'r-1', type: RuleType.N_PLUS_ONE_QUERY, description: 'N+1' },
+  };
+
+  it('uses the title as summary and the other picked fields as description', () => {
+    expect(toJiraIssueInput(issue, [IssueExportField.TITLE, IssueExportField.DETAILS, IssueExportField.SUBJECT])).toEqual({
+      issueId: 'i-1',
+      summary: '[Frequent N+1 query] users - GET /users',
+      description: 'The same query runs 12 times in one request\n\n**Subject**\n\n```\nSELECT * FROM users WHERE id = ?\n```',
+    });
   });
 });

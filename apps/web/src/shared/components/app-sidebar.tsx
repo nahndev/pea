@@ -13,6 +13,9 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
@@ -86,8 +89,9 @@ export function AppSidebar() {
             <SidebarGroupLabel>{title}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {items.map(({ href, label, icon: Icon, isExact }) => {
+                {items.map(({ href, label, icon: Icon, isExact, children }) => {
                   const Badge = NAV_BADGES[href];
+                  const subItems = children?.filter(({ permission }) => hasPermission(user, permission)) ?? [];
                   return (
                     <SidebarMenuItem key={href}>
                       <SidebarMenuButton asChild isActive={isNavItemActive(href, pathname, isExact)} tooltip={label}>
@@ -97,6 +101,20 @@ export function AppSidebar() {
                         </Link>
                       </SidebarMenuButton>
                       {Badge ? <Badge /> : null}
+                      {subItems.length > 0 ? (
+                        <SidebarMenuSub>
+                          {subItems.map(({ href: subHref, label: subLabel, icon: SubIcon }) => (
+                            <SidebarMenuSubItem key={subHref}>
+                              <SidebarMenuSubButton asChild isActive={isNavItemActive(subHref, pathname)}>
+                                <Link href={subHref} onClick={closeMobile}>
+                                  <SubIcon />
+                                  <span>{subLabel}</span>
+                                </Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      ) : null}
                     </SidebarMenuItem>
                   );
                 })}

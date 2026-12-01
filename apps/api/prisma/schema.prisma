@@ -80,15 +80,16 @@ model Issue {
 }
 
 model IssueSubject {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  ruleId      String   @map("rule_id") @db.Uuid
-  subjectUuid String   @map("subject_uuid") @db.Uuid
-  status      String   @default("TO_REVIEW") @db.VarChar(20)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-  rule        Rule     @relation(fields: [ruleId], references: [id], onDelete: Cascade)
-  subject     Subject  @relation(fields: [subjectUuid], references: [uuid], onDelete: Restrict)
+  id          String             @id @default(uuid(7)) @db.Uuid
+  ruleId      String             @map("rule_id") @db.Uuid
+  subjectUuid String             @map("subject_uuid") @db.Uuid
+  status      String             @default("TO_REVIEW") @db.VarChar(20)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  rule        Rule               @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  subject     Subject            @relation(fields: [subjectUuid], references: [uuid], onDelete: Restrict)
   issues      Issue[]
+  links       IssueSubjectLink[]
 
   @@unique([ruleId, subjectUuid])
   @@index([subjectUuid])
@@ -329,4 +330,35 @@ model AnalysisTask {
   @@index([resourceId])
   @@index([repoId])
   @@map("analysis_tasks")
+}
+
+/// One per `type` (PlatformType). `apiToken` is encrypted with `SECRET_KEY`.
+/// `settings` holds the platform options, e.g. Jira `projectKey`, `issueType`, `labels`.
+model Platform {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  type      String   @unique @db.VarChar(20)
+  url       String   @db.VarChar(1024)
+  email     String   @db.VarChar(255)
+  apiToken  String   @map("api_token")
+  isActive  Boolean  @default(true) @map("is_active")
+  features  String[] @default([])
+  settings  Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("platforms")
+}
+
+/// The ticket created on a platform for an issue subject, so it is exported once
+model IssueSubjectLink {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  issueSubjectId String       @map("issue_subject_id") @db.Uuid
+  platformType   String       @map("platform_type") @db.VarChar(20)
+  key            String       @db.VarChar(255)
+  url            String       @db.VarChar(1024)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  issueSubject   IssueSubject @relation(fields: [issueSubjectId], references: [id], onDelete: Cascade)
+
+  @@unique([issueSubjectId, platformType])
+  @@map("issue_subject_links")
 }

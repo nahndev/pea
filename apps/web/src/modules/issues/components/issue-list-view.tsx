@@ -4,6 +4,7 @@ import { IssueSortField } from '@tomato/constants';
 import { Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { PlatformLinks } from '@/modules/platforms';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { LinkTableRow } from '@/shared/components/link-table-row';
@@ -129,6 +130,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
                     </TableCell>
                     <TableCell>
                       <StatusBadge style={ISSUE_SUBJECT_STATUS_STYLE[issue.issueSubject.status]} />
+                      <PlatformLinks links={issue.issueSubject.links} className="mt-1" />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{issue.issueCount}</TableCell>
                     <TableCell className="truncate text-muted-foreground">{formatDateTime(issue.createdAt)}</TableCell>

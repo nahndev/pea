@@ -11,7 +11,7 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
     title: 'Repositories',
     permissions: [
       { value: Permission.REPO_VIEW, description: 'See repositories, analyses, issues and metric results.' },
-      { value: Permission.REPO_ANALYSIS, description: 'Create repositories, run analyses and change the status of issues.' },
+      { value: Permission.REPO_ANALYSIS, description: 'Create repositories, run analyses, change the status of issues and export them to Jira.' },
       { value: Permission.REPO_DELETE, description: 'Delete repositories with all their analyses.' },
     ],
   },
@@ -29,6 +29,10 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
       { value: Permission.MANAGER_RESOURCE, description: 'Manage resources, where jobs load their log files from.' },
       { value: Permission.MANAGER_JOB, description: 'Manage scheduled jobs. Picking a resource in a job needs only this permission.' },
     ],
+  },
+  {
+    title: 'Integrations',
+    permissions: [{ value: Permission.MANAGER_PLATFORM, description: 'Set up Jira: connection, API token, project, issue type, labels and features.' }],
   },
   {
     title: 'Administration',

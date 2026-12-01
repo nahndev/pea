@@ -6,6 +6,8 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   UPLOAD_DIR: z.string().min(1),
   SHARE_STORAGE_DIR: z.string().refine(isAbsolute, 'must be an absolute path'),
+  /** Encrypts saved third-party platform tokens; needed only to use them */
+  SECRET_KEY: z.preprocess((value) => value || undefined, z.string().min(32).optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;

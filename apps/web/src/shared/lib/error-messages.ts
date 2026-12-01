@@ -45,6 +45,13 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.JOB_CRON_TRIGGER_DUPLICATED]: 'Each schedule must be different.',
   [ErrorCode.JOB_INTERRUPTED]: 'The run was interrupted by a server restart.',
   [ErrorCode.JOB_HISTORY_NOT_FOUND]: 'This job run does not exist.',
+  [ErrorCode.PLATFORM_NOT_CONFIGURED]: 'Jira is not set up or is turned off.',
+  [ErrorCode.PLATFORM_FEATURE_DISABLED]: 'This Jira feature is turned off.',
+  [ErrorCode.PLATFORM_API_TOKEN_REQUIRED]: 'Enter the API token: it is needed the first time, after changing the URL or email, or when the saved one can no longer be read.',
+  [ErrorCode.PLATFORM_AUTH_FAILED]: 'Jira rejected the email and API token, or the account lacks permission.',
+  [ErrorCode.PLATFORM_REQUEST_FAILED]: 'Jira refused the request. Check the project, issue type and labels.',
+  [ErrorCode.PLATFORM_UNREACHABLE]: 'Jira could not be reached. Check the URL.',
+  [ErrorCode.SECRET_KEY_MISSING]: 'Set SECRET_KEY on the API server to save or use an API token.',
   [ErrorCode.LOG_FILE_NOT_FOUND]: 'The log file does not exist.',
   [ErrorCode.LOG_FILE_OUTSIDE_ROOT]: 'The log file is outside the shared storage folder.',
 };

@@ -1,5 +1,6 @@
 'use client';
 
+import { PlatformFeature } from '@tomato/constants';
 import type { IssueView } from '@tomato/types';
 import {
   Button,
@@ -13,8 +14,9 @@ import {
   DialogTrigger,
   Label,
 } from '@tomato/ui';
-import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon, DownloadIcon, TicketIcon } from 'lucide-react';
 import { useState } from 'react';
+import { JiraExportResults, useExportToJira, useHasJiraFeature } from '@/modules/platforms';
 import { ErrorState } from '@/shared/components/error-state';
 import { downloadFile } from '@/shared/lib/download';
 import {
@@ -23,7 +25,7 @@ import {
   ISSUE_EXPORT_FIELDS,
   type IssueExportField,
 } from '../issues.constants';
-import { issuesToCsv, issuesToMarkdown, toIssueExportRow } from '../issue-export';
+import { issuesToCsv, issuesToMarkdown, toIssueExportRow, toJiraIssueInput } from '../issue-export';
 
 /** Makes Excel read the CSV as UTF-8 */
 const UTF8_BOM = '﻿';
@@ -39,22 +41,27 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
   const [isCopying, setIsCopying] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const hasJira = useHasJiraFeature(PlatformFeature.ISSUE_CREATE);
+  const jiraExport = useExportToJira();
 
   const changeOpen = (isNextOpen: boolean) => {
     if (isNextOpen) {
       setIsCopied(false);
       setError(null);
+      jiraExport.reset();
     }
     setIsOpen(isNextOpen);
   };
 
   const toggleField = (field: IssueExportField, isChecked: boolean) => {
     setIsCopied(false);
+    jiraExport.reset();
     setFields((current) => (isChecked ? [...current, field] : current.filter((item) => item !== field)));
   };
 
   const toggleAll = (isChecked: boolean) => {
     setIsCopied(false);
+    jiraExport.reset();
     setFields(isChecked ? ISSUE_EXPORT_FIELDS : []);
   };
 
@@ -76,8 +83,14 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
     setIsOpen(false);
   };
 
+  const handleJiraExport = () => {
+    setIsCopied(false);
+    setError(null);
+    jiraExport.mutate(selected.map((issue) => toJiraIssueInput(issue, fields)));
+  };
+
   const isAllChecked = fields.length === ISSUE_EXPORT_FIELDS.length;
-  const canExport = selected.length > 0 && fields.length > 0 && !isCopying;
+  const canExport = selected.length > 0 && fields.length > 0 && !isCopying && !jiraExport.isPending;
 
   return (
     <Dialog open={isOpen} onOpenChange={changeOpen}>
@@ -91,7 +104,7 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
         <DialogHeader>
           <DialogTitle>Export issues</DialogTitle>
           <DialogDescription>
-            Export the <span className="tabular-nums">{selected.length}</span> selected issues with the fields below, as Markdown or as a CSV file.
+            Export the <span className="tabular-nums">{selected.length}</span> selected issues with the fields below, as Markdown{hasJira && jiraExport.canExport ? ', to Jira' : ''} or as a CSV file.
           </DialogDescription>
         </DialogHeader>
         <fieldset className="flex flex-col gap-3">
@@ -120,11 +133,32 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
           </div>
         </fieldset>
         {error ? <ErrorState error={error} title="Unable to export issues" /> : null}
+        {jiraExport.error ? <ErrorState error={jiraExport.error} title="Unable to export to Jira" /> : null}
+        {jiraExport.data ? <JiraExportResults results={jiraExport.data} /> : null}
         <DialogFooter>
           <Button type="button" variant="outlined" intent="neutral" onClick={handleCopy} disabled={!canExport}>
             {isCopied ? <CheckIcon /> : <CopyIcon />}
             {isCopying ? 'Copying…' : isCopied ? 'Copied' : 'Export to clipboard'}
           </Button>
+          {hasJira && jiraExport.canExport ? (
+            <Button
+              type="button"
+              variant="outlined"
+              intent="neutral"
+              onClick={handleJiraExport}
+              disabled={!canExport}
+              title="Creates one Jira issue per selected issue, with the title as summary; issues already exported keep their Jira issue"
+            >
+              <TicketIcon />
+              {jiraExport.isPending ? (
+                <span className="tabular-nums">
+                  Exporting… {jiraExport.doneCount}/{selected.length}
+                </span>
+              ) : (
+                'Export to Jira'
+              )}
+            </Button>
+          ) : null}
           <Button type="button" onClick={handleDownload} disabled={!canExport}>
             <DownloadIcon />
             Export to CSV
