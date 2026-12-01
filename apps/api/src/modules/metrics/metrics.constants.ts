@@ -1,4 +1,4 @@
-import { MetricType, Severity, SubjectType } from '@tomato/constants';
+import { MIN_BREAKDOWN_LINES, MetricType, Severity, SubjectType } from '@tomato/constants';
 import { BUG_LOG_GROUP_COLUMN, BUG_LOG_IS_CRITICAL_COLUMN } from '../files/bug-log-events';
 import {
   FRONTEND_DURATION_COLUMN,
@@ -15,6 +15,8 @@ export const MAX_METRIC_SUBJECT_FILTERS = 200;
 export const MAX_ERROR_SUBJECTS = 50;
 /** Statements or endpoints measured per N+1 analysis, most detected first */
 export const MAX_N_PLUS_ONE_SUBJECTS = 50;
+/** Pages × tenants measured per frontend metric, highest value first */
+export const MAX_TENANT_PAGE_SUBJECTS = 50;
 
 export const PERCENTILE_BY_METRIC_TYPE: ReadonlyMap<string, number> = new Map([
   [MetricType.P50, 0.5],
@@ -76,4 +78,23 @@ export const N_PLUS_ONE_AGGREGATE_BY_METRIC_TYPE: ReadonlyMap<string, string> = 
 export const N_PLUS_ONE_SUBJECT_BY_METRIC_TYPE: ReadonlyMap<string, { column: string; type: SubjectType }> = new Map([
   [MetricType.QUERY_N_PLUS_ONE_COUNT, { column: N_PLUS_ONE_STATEMENT_COLUMN, type: SubjectType.QUERY }],
   [MetricType.ENDPOINT_N_PLUS_ONE_COUNT, { column: N_PLUS_ONE_ENDPOINT_COLUMN, type: SubjectType.API }],
+]);
+
+/** Aggregate of a page on a tenant, the loads it reads, and the loads a page × tenant needs to be measured */
+export interface TenantPageMetric {
+  aggregate: string;
+  where?: string;
+  minLoads: number;
+}
+
+const tenantPageP95 = (column: string, where?: string): TenantPageMetric => ({ aggregate: `quantile_cont(${column}, 0.95)`, where, minLoads: MIN_BREAKDOWN_LINES });
+
+export const TENANT_PAGE_METRIC_BY_TYPE: ReadonlyMap<string, TenantPageMetric> = new Map([
+  [MetricType.TENANT_PAGE_FROM_ROUTE_P95, tenantPageP95(FRONTEND_DURATION_COLUMN, FRONTEND_IS_FROM_ROUTE_COLUMN)],
+  [MetricType.TENANT_PAGE_RELOAD_P95, tenantPageP95(FRONTEND_DURATION_COLUMN, `NOT ${FRONTEND_IS_FROM_ROUTE_COLUMN}`)],
+  [MetricType.TENANT_PAGE_VISIBLE_P95, tenantPageP95(FRONTEND_VISIBLE_COLUMN)],
+  [MetricType.TENANT_PAGE_LONG_FRAME_P95, tenantPageP95(FRONTEND_LONG_FRAME_COLUMN)],
+  [MetricType.TENANT_PAGE_REQUEST_COUNT_P95, tenantPageP95(FRONTEND_REQUEST_COUNT_COLUMN)],
+  [MetricType.TENANT_PAGE_LOAD_COUNT, { aggregate: 'count(*)', minLoads: 1 }],
+  [MetricType.TENANT_PAGE_ABORTED_RATE, { aggregate: `100 * avg(${FRONTEND_IS_ABORTED_COLUMN}::int)`, minLoads: MIN_BREAKDOWN_LINES }],
 ]);

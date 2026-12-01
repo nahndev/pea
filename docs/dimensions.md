@@ -14,6 +14,7 @@
 | **Dimension token** | `[dimension:<type>:<value>]`, a dimension value written in text (copies, exports) |
 | **Composite subject** | Subject of type `COMPOSITE` made of ordered parts (other subjects), e.g. a query × an endpoint |
 | **Subject token** | `[subject:<uuid>]`, how a composite subject refers to a part in its description; never shown |
+| **Dimension subject** | Subject of type `DIMENSION`: one dimension value (description `[dimension:<type>:<value>]`), only as a part of a composite subject |
 
 Titles (Copy as title, Jira summary, trend labels) only use the subject: dimensions change between analyses and hold
 many values. A breakdown value is titled `<metric> · <subject> · [dimension:<type>:<value>]`, e.g. `P95 duration · Acme`.
@@ -69,3 +70,25 @@ A fact measured on several subjects at once still has one subject: a `COMPOSITE`
 - Its description is the subject token of each part, in order, so its uuid only depends on its parts; its name and
   qualifier join the parts' ones with ` · `. `expandSubject` (web) replaces the tokens by the parts' descriptions.
 - Metric `include` / `exclude` and the results subject filter match a composite subject by any of its parts.
+
+## Page on tenant
+
+A dimension is for analysis; when a page must be measured **and acted on** per tenant (conditions, gate, trend,
+history), the metric gets one result per page × tenant, its subject a composite of the page and the tenant
+(dimension subject): `[page-load][route] /agenda · [dimension:tid:33c1…]`, shown `[page-load][route] /agenda · Acme`.
+
+| Metric | Unit | Loads read |
+| --- | --- | --- |
+| `TENANT_PAGE_FROM_ROUTE_P95` | ms | from another route |
+| `TENANT_PAGE_RELOAD_P95` | ms | reloads and first loads |
+| `TENANT_PAGE_VISIBLE_P95` | ms | all |
+| `TENANT_PAGE_LONG_FRAME_P95` | ms | all |
+| `TENANT_PAGE_REQUEST_COUNT_P95` | count | all |
+| `TENANT_PAGE_LOAD_COUNT` | count | all |
+| `TENANT_PAGE_ABORTED_RATE` | % | all |
+
+- Only loads with a valid `tid` and a page; a page × tenant needs `MIN_BREAKDOWN_LINES` (20) loads, except for
+  `TENANT_PAGE_LOAD_COUNT`.
+- The 50 highest values are kept per metric (`MAX_TENANT_PAGE_SUBJECTS`).
+- Titles are `<metric> · <page> · <tenant>`; filtering the results by the tenant (or the page) part keeps all its
+  pages (or tenants).

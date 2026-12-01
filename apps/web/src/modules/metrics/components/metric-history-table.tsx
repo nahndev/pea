@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { MetricHistoryItemView, MetricView } from '@tomato/types';
 import Link from 'next/link';
 import { GateStatusBadge } from '@/modules/analyses';
-import { DimensionChips } from '@/modules/lookups';
+import { DimensionChips, LookupText } from '@/modules/lookups';
 import { expandSubject } from '@/shared/lib/subject';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
@@ -66,7 +66,7 @@ export function MetricHistoryTable({ metric, items, ordering, sortHref }: Metric
               </TableCell>
               <TableCell className="font-mono text-xs">
                 <p className="truncate" title={subject ? expandSubject(subject) : undefined}>
-                  {subject ? expandSubject(subject) : <span className="font-sans text-muted-foreground">All</span>}
+                  {subject ? <LookupText text={expandSubject(subject)} /> : <span className="font-sans text-muted-foreground">All</span>}
                 </p>
                 <DimensionChips dimensions={dimensions} limit={3} formatMeasure={(measure) => formatMetricValue(metric.unit, measure)} />
               </TableCell>

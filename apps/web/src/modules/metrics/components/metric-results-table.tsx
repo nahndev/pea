@@ -6,7 +6,7 @@ import type { DimensionValue, MetricResultView } from '@tomato/types';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
 import { GateStatusBadge } from '@/modules/analyses';
-import { DimensionChips, useLookupText } from '@/modules/lookups';
+import { DimensionChips, LookupText, useLookupText } from '@/modules/lookups';
 import { expandSubject } from '@/shared/lib/subject';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
@@ -66,7 +66,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     checked={isPicked}
                     disabled={!isPicked && isOtherUnit}
                     onChange={() => onToggle(result)}
-                    aria-label={`Show ${metricSeriesLabel(metric.type, subject)} in the trend chart`}
+                    aria-label={`Show ${lookupText(metricSeriesLabel(metric.type, subject))} in the trend chart`}
                     title={!isPicked && isOtherUnit ? 'Metrics with a different unit cannot share a chart' : undefined}
                   />
                 </TableCell>
@@ -86,7 +86,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                 </TableCell>
                 <TableCell className="font-mono text-xs">
                   <p className="truncate" title={subject ? expandSubject(subject) : undefined}>
-                    {subject ? expandSubject(subject) : <span className="font-sans text-muted-foreground">All requests</span>}
+                    {subject ? <LookupText text={expandSubject(subject)} /> : <span className="font-sans text-muted-foreground">All requests</span>}
                   </p>
                   <DimensionChips
                     dimensions={dimensions}

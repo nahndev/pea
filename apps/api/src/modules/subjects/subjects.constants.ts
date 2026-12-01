@@ -4,6 +4,9 @@ export const DEFAULT_SUBJECT_DESCRIPTION = 'All requests';
 
 export const MAX_SUBJECT_SUMMARY_LENGTH = 120;
 
+/** Between the parts of a composite subject, in its description, name and qualifier */
+export const SUBJECT_PART_SEPARATOR = ' · ';
+
 /** `[name][source] route`, as built by frontendPageLoads */
 export const PAGE_DESCRIPTION_PATTERN = /^((?:\[[^\]]*\])+) (.+)$/;
 

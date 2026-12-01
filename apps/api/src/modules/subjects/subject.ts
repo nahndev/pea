@@ -2,8 +2,10 @@ import { createHash } from 'node:crypto';
 import { SubjectType } from '@tomato/constants';
 import type { SubjectView } from '@tomato/types';
 import type { Prisma, Subject } from '../../generated/client';
+import { type DimensionFilter, dimensionToken } from '../../common/dimensions/dimensions';
 import {
   DEFAULT_SUBJECT_DESCRIPTION,
+  SUBJECT_PART_SEPARATOR,
   MAX_SUBJECT_SUMMARY_LENGTH,
   PAGE_DESCRIPTION_PATTERN,
   QUERY_TABLE_KEYWORD,
@@ -89,15 +91,19 @@ export const subjectToken = (uuid: string): string => `[subject:${uuid}]`;
 
 /** `[subject:<uuid>] [subject:<uuid>]…`, named after its parts */
 export const createCompositeSubject = (parts: SubjectSource[]): SubjectSource => ({
-  ...createSubject(SubjectType.COMPOSITE, parts.map(({ uuid }) => subjectToken(uuid)).join(' '), {
-    name: parts.map(({ name }) => name).join(' · '),
+  ...createSubject(SubjectType.COMPOSITE, parts.map(({ uuid }) => subjectToken(uuid)).join(SUBJECT_PART_SEPARATOR), {
+    name: parts.map(({ name }) => name).join(SUBJECT_PART_SEPARATOR),
     qualifier: parts
       .map(({ qualifier }) => qualifier)
       .filter(Boolean)
-      .join(' · '),
+      .join(SUBJECT_PART_SEPARATOR),
   }),
   parts,
 });
+
+/** One dimension value as a subject, to be a part of a composite one: named after its value, qualified by its type */
+export const createDimensionSubject = (dimension: DimensionFilter): SubjectSource =>
+  createSubject(SubjectType.DIMENSION, dimensionToken(dimension), { name: dimension.value, qualifier: dimension.type });
 
 /** Uuids a subject filter matches: the subject and its parts */
 export const subjectUuids = ({ uuid, parts = [] }: Pick<SubjectSource, 'uuid' | 'parts'>): string[] => [uuid, ...parts.map((part) => part.uuid)];

@@ -18,6 +18,9 @@ export const toDimensionsJson = (dimensions: DimensionValue[] = []): Prisma.Inpu
 
 export type DimensionFilter = Pick<DimensionValue, 'type' | 'value'>;
 
+/** `[dimension:<type>:<value>]`, a dimension value in text; the web shows its lookup display */
+export const dimensionToken = ({ type, value }: DimensionFilter): string => `[dimension:${type}:${value}]`;
+
 /** Prisma `where` of the facts having every filtered value (`dimensions @> [{ type, value }]`) */
 export const dimensionsWhere = (filters: DimensionFilter[] = []): { AND?: { dimensions: { array_contains: Prisma.InputJsonArray } }[] } =>
   filters.length ? { AND: filters.map(({ type, value }) => ({ dimensions: { array_contains: [{ type, value }] } })) } : {};

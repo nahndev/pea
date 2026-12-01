@@ -60,6 +60,13 @@ const METRICS = [
   { schema: AnalysisSchema.FRONTEND, type: MetricType.FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 page load duration from another route' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.PAGE_FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per page from another route' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.PAGE_RELOAD_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per page on reload' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration of a page on a tenant from another route' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_RELOAD_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration of a page on a tenant on reload' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_VISIBLE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 time to visible of a page on a tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_LONG_FRAME_P95, unit: MetricUnit.MILLISECOND, description: 'P95 long frame time of a page on a tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_REQUEST_COUNT_P95, unit: MetricUnit.COUNT, description: 'P95 requests per load of a page on a tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_LOAD_COUNT, unit: MetricUnit.COUNT, description: 'Loads of a page on a tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_ABORTED_RATE, unit: MetricUnit.PERCENT, description: 'Aborted loads of a page on a tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.VISIBLE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 time to visible' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.LONG_FRAME_P95, unit: MetricUnit.MILLISECOND, description: 'P95 long frame time' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.REQUEST_COUNT_P95, unit: MetricUnit.COUNT, description: 'P95 requests per page load' },
@@ -124,7 +131,7 @@ const DEFAULT_TREND_METRIC_TYPES: string[] = [
 ];
 
 /** Replaced metric types, deleted with their results and conditions */
-const OBSOLETE_METRICS = ['PAGE_P95', 'TENANT_P50', 'TENANT_P90', 'TENANT_P95', 'TENANT_PAGE_FROM_ROUTE_P95', 'TENANT_PAGE_RELOAD_P95'].map((type) => ({
+const OBSOLETE_METRICS = ['PAGE_P95', 'TENANT_P50', 'TENANT_P90', 'TENANT_P95'].map((type) => ({
   schema: AnalysisSchema.FRONTEND,
   type,
 }));

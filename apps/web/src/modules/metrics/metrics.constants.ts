@@ -34,6 +34,13 @@ export const METRIC_LABEL: Record<MetricType, string> = {
   [MetricType.MAX_QUERY_REPEATS]: 'Max runs of a statement in one request',
   [MetricType.QUERY_N_PLUS_ONE_COUNT]: 'N+1 detections per statement',
   [MetricType.ENDPOINT_N_PLUS_ONE_COUNT]: 'N+1 detections per endpoint',
+  [MetricType.TENANT_PAGE_FROM_ROUTE_P95]: 'P95 load duration per page and tenant from another route',
+  [MetricType.TENANT_PAGE_RELOAD_P95]: 'P95 load duration per page and tenant on reload',
+  [MetricType.TENANT_PAGE_VISIBLE_P95]: 'P95 time to visible per page and tenant',
+  [MetricType.TENANT_PAGE_LONG_FRAME_P95]: 'P95 long frame time per page and tenant',
+  [MetricType.TENANT_PAGE_REQUEST_COUNT_P95]: 'P95 requests per load per page and tenant',
+  [MetricType.TENANT_PAGE_LOAD_COUNT]: 'Page loads per page and tenant',
+  [MetricType.TENANT_PAGE_ABORTED_RATE]: 'Aborted page loads per page and tenant',
 };
 
 export const METRIC_UNIT_LABEL: Record<MetricUnit, string> = {

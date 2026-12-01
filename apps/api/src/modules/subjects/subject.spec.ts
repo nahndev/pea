@@ -1,5 +1,5 @@
 import { SubjectType } from '@tomato/constants';
-import { createCompositeSubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
+import { createCompositeSubject, createDimensionSubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
 
 describe('createSubject', () => {
   it('derives a stable uuid-v5 from the type and description', () => {
@@ -90,7 +90,7 @@ describe('createCompositeSubject', () => {
 
     expect(composite).toMatchObject({
       type: SubjectType.COMPOSITE,
-      description: `[subject:${query.uuid}] [subject:${endpoint.uuid}]`,
+      description: `[subject:${query.uuid}] · [subject:${endpoint.uuid}]`,
       name: 'SELECT users · GET /api/users',
       qualifier: 'SELECT * FROM users WHERE id = ?',
       parts: [query, endpoint],
@@ -103,5 +103,11 @@ describe('createCompositeSubject', () => {
     const composite = createCompositeSubject([query, endpoint]);
     expect(subjectUuids(composite)).toEqual([composite.uuid, query.uuid, endpoint.uuid]);
     expect(subjectUuids(endpoint)).toEqual([endpoint.uuid]);
+  });
+});
+
+describe('createDimensionSubject', () => {
+  it('names a dimension value after its value, qualified by its type', () => {
+    expect(createDimensionSubject({ type: 'tid', value: '42' })).toMatchObject({ type: SubjectType.DIMENSION, description: '[dimension:tid:42]', name: '42', qualifier: 'tid' });
   });
 });

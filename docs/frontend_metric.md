@@ -43,7 +43,8 @@ It is NDJSON: one JSON object per line, one line per page load measured in the b
 | `VISIBLE_P95`, `LONG_FRAME_P95`, `REQUEST_COUNT_P95`, `PAGE_LOAD_COUNT`, `ABORTED_PAGE_LOAD_RATE` metrics | one column each |
 | `SLOW_PAGE`, `SLOW_VISIBLE_PAGE`, `LONG_FRAME_PAGE`, `CHATTY_PAGE`, `ABORTED_PAGE` rules | `page` and one column each |
 
-Every rule and metric also reads `dimensions`: P95 per tenant is the breakdown of `P95`, page × tenant the breakdown
+`TENANT_PAGE_*` metrics (one result per page × tenant, see [dimensions.md](dimensions.md#page-on-tenant)) read `page`,
+`dimensions.tid` and one column each. Every rule and metric also reads `dimensions`: P95 per tenant is the breakdown of `P95`, page × tenant the breakdown
 of `PAGE_RELOAD_P95` / `PAGE_FROM_ROUTE_P95`.
 
 ## Producing the file

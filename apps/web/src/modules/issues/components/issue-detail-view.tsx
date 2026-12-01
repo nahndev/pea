@@ -4,7 +4,7 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
-import { DimensionChips } from '@/modules/lookups';
+import { DimensionChips, LookupText } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
@@ -69,7 +69,9 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
             </RequirePermission>
           </dd>
           <dt className="text-muted-foreground">Subject</dt>
-          <dd className="break-all font-mono text-xs">{expandSubject(subject)}</dd>
+          <dd className="break-all font-mono text-xs" title={expandSubject(subject)}>
+            <LookupText text={expandSubject(subject)} />
+          </dd>
           {data.dimensions.length > 0 ? (
             <>
               <dt className="text-muted-foreground">Dimensions</dt>

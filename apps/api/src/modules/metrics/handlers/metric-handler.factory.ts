@@ -2,12 +2,14 @@ import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { ErrorCode, MetricType } from '@tomato/constants';
 import { EndpointPercentileHandler } from './api/endpoint-percentile.handler';
 import { IssueCountHandler } from './common/issue-count.handler';
+import { TENANT_PAGE_METRIC_BY_TYPE } from '../metrics.constants';
 import type { MetricHandler } from './metric-handler.types';
 import { PercentileHandler } from './api/percentile.handler';
 import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './frontend/page-percentile.handler';
+import { TenantPageHandler } from './frontend/tenant-page.handler';
 import { NPlusOneOccurrencesHandler } from './n-plus-one/n-plus-one-occurrences.handler';
 import { NPlusOneStatHandler } from './n-plus-one/n-plus-one-stat.handler';
 
@@ -25,6 +27,7 @@ export class MetricHandlerFactory {
     pagePercentileHandler: PagePercentileHandler,
     nPlusOneStatHandler: NPlusOneStatHandler,
     nPlusOneOccurrencesHandler: NPlusOneOccurrencesHandler,
+    tenantPageHandler: TenantPageHandler,
   ) {
     this.handlers = new Map<string, MetricHandler>([
       [MetricType.P50, percentileHandler],
@@ -58,6 +61,7 @@ export class MetricHandlerFactory {
       [MetricType.MAX_QUERY_REPEATS, nPlusOneStatHandler],
       [MetricType.QUERY_N_PLUS_ONE_COUNT, nPlusOneOccurrencesHandler],
       [MetricType.ENDPOINT_N_PLUS_ONE_COUNT, nPlusOneOccurrencesHandler],
+      ...[...TENANT_PAGE_METRIC_BY_TYPE.keys()].map((type): [string, MetricHandler] => [type, tenantPageHandler]),
     ]);
   }
 
