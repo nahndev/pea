@@ -11,6 +11,7 @@ import { formatDateTime } from '@/shared/lib/format';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { useIssue } from '../hooks/use-issues';
 import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
+import { issueDetails } from '../issue-details';
 import { issueTitle } from '../issue-title';
 import { IssueCopyButton } from './issue-copy-button';
 import { IssueSubjectStatusSelect } from './issue-subject-status-select';
@@ -36,7 +37,18 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
         <Breadcrumbs entries={[{ label: 'Issues', href: `/analyses/${analysisId}/issues` }, { label: ruleLabel }]} />
         <div className="flex items-center gap-2">
           <IssueCopyButton label="Copy as title" text={issueTitle(ruleLabel, subject)} />
-          <IssueCopyButton label="Copy details" text={subject.description} />
+          <IssueCopyButton
+            label="Copy details"
+            text={issueDetails({
+              detail,
+              rule: ruleLabel,
+              severity: SEVERITY_STYLE[data.severity].label,
+              status: ISSUE_SUBJECT_STATUS_STYLE[issueSubject.status].label,
+              count: data.issueCount,
+              raised: formatDateTime(data.createdAt),
+              subject: subject.description,
+            })}
+          />
         </div>
       </div>
       <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 shadow-card">

@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { issueDetails } from './issue-details';
+
+describe('issueDetails', () => {
+  it('lists the detail, the card fields and the subject', () => {
+    expect(
+      issueDetails({
+        detail: 'The same query runs 12 times in one request',
+        rule: 'Frequent N+1 query',
+        severity: 'High',
+        status: 'To review',
+        count: 3,
+        raised: '1 Dec 2026, 10:00',
+        subject: 'SELECT * FROM users WHERE id = ?',
+      }),
+    ).toBe(
+      [
+        'The same query runs 12 times in one request',
+        '',
+        '- **Rule:** Frequent N+1 query',
+        '- **Severity:** High',
+        '- **Status:** To review',
+        '- **Count:** 3',
+        '- **Raised:** 1 Dec 2026, 10:00',
+        '',
+        '**Subject**',
+        '',
+        '```',
+        'SELECT * FROM users WHERE id = ?',
+        '```',
+      ].join('\n'),
+    );
+  });
+});
