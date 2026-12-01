@@ -1,5 +1,5 @@
 import { SubjectType } from '@tomato/constants';
-import { createErrorSubject, createSubject, DEFAULT_SUBJECT, summarizeSubject, toSubjectView } from './subject';
+import { createCompositeSubject, createContextSubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
 
 describe('createSubject', () => {
   it('derives a stable uuid-v5 from the type and description', () => {
@@ -82,5 +82,30 @@ describe('DEFAULT_SUBJECT', () => {
       name: 'All requests',
       context: '',
     });
+  });
+});
+
+describe('createCompositeSubject', () => {
+  const tenant = createContextSubject('tid', '12121212121');
+  const page = createSubject(SubjectType.PAGE, '[page-load][route] /agenda');
+
+  it('refers to its parts by [subject:<uuid>] and names them in order', () => {
+    const composite = createCompositeSubject([tenant, page]);
+
+    expect(composite).toMatchObject({
+      type: SubjectType.COMPOSITE,
+      description: `[subject:${tenant.uuid}] [subject:${page.uuid}]`,
+      name: '12121212121 · /agenda',
+      context: 'tid · [page-load][route]',
+      parts: [tenant, page],
+    });
+    expect(createCompositeSubject([tenant, page]).uuid).toBe(composite.uuid);
+    expect(createCompositeSubject([page, tenant]).uuid).not.toBe(composite.uuid);
+  });
+
+  it('matches its own uuid and the ones of its parts', () => {
+    const composite = createCompositeSubject([tenant, page]);
+    expect(subjectUuids(composite)).toEqual([composite.uuid, tenant.uuid, page.uuid]);
+    expect(subjectUuids(page)).toEqual([page.uuid]);
   });
 });

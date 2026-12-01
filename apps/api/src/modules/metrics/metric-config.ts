@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/client';
+import { subjectUuids } from '../subjects/subject';
 import type { MetricMeasurement } from './handlers/metric-handler.types';
 
 export interface MetricConfig {
@@ -25,10 +26,11 @@ export const mergeMetricConfig = (
   return { ...asRecord(config), include: include ?? current.include, exclude: exclude ?? current.exclude };
 };
 
-/** Measurements without a subject are never filtered. */
+/** Measurements without a subject are never filtered; a composite subject matches its parts too. */
 export const filterBySubject = (measurements: MetricMeasurement[], { include, exclude }: MetricConfig): MetricMeasurement[] =>
   measurements.filter(({ subject }) => {
     if (!subject) return true;
-    if (include.length && !include.includes(subject.uuid)) return false;
-    return !exclude.includes(subject.uuid);
+    const uuids = subjectUuids(subject);
+    if (include.length && !uuids.some((uuid) => include.includes(uuid))) return false;
+    return !uuids.some((uuid) => exclude.includes(uuid));
   });

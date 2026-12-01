@@ -4,6 +4,7 @@ import { Prisma, type Analysis } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
 import type { StoredFile } from '../files/upload-storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SUBJECT_SELECT } from '../subjects/subject';
 import {
   ANALYSIS_DATA_INCLUDE,
   LATEST_RESULT_INCLUDE,
@@ -112,7 +113,7 @@ export class AnalysesRepository {
               where,
               select: {
                 value: true,
-                subject: { select: { uuid: true, type: true, description: true, name: true, context: true } },
+                subject: { select: SUBJECT_SELECT },
                 metric: { select: { id: true, type: true, unit: true, description: true } },
               },
             },

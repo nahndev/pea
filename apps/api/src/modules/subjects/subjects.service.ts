@@ -8,7 +8,8 @@ export class SubjectsService {
   constructor(private readonly subjectsRepository: SubjectsRepository) {}
 
   async createMany(subjects: SubjectSource[]): Promise<number> {
-    const unique = [...new Map(subjects.map((subject) => [subject.uuid, subject])).values()];
+    const all = subjects.flatMap((subject) => [...(subject.parts ?? []), subject]);
+    const unique = [...new Map(all.map((subject) => [subject.uuid, subject])).values()];
     if (!unique.length) return 0;
     return this.subjectsRepository.createMany(unique);
   }

@@ -33,6 +33,8 @@ export const MetricType = {
   TENANT_P50: 'TENANT_P50',
   TENANT_P90: 'TENANT_P90',
   TENANT_P95: 'TENANT_P95',
+  TENANT_PAGE_FROM_ROUTE_P95: 'TENANT_PAGE_FROM_ROUTE_P95',
+  TENANT_PAGE_RELOAD_P95: 'TENANT_PAGE_RELOAD_P95',
 } as const;
 
 export type MetricType = (typeof MetricType)[keyof typeof MetricType];
@@ -48,4 +50,6 @@ export const SUBJECT_METRIC_TYPES: readonly MetricType[] = [
   MetricType.TENANT_P50,
   MetricType.TENANT_P90,
   MetricType.TENANT_P95,
+  MetricType.TENANT_PAGE_FROM_ROUTE_P95,
+  MetricType.TENANT_PAGE_RELOAD_P95,
 ];

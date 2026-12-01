@@ -63,6 +63,8 @@ const METRICS = [
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_P50, unit: MetricUnit.MILLISECOND, description: 'P50 page load duration per tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_P90, unit: MetricUnit.MILLISECOND, description: 'P90 page load duration per tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_P95, unit: MetricUnit.MILLISECOND, description: 'P95 page load duration per tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per tenant and page from another route' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_RELOAD_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per tenant and page on reload' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.VISIBLE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 time to visible' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.LONG_FRAME_P95, unit: MetricUnit.MILLISECOND, description: 'P95 long frame time' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.REQUEST_COUNT_P95, unit: MetricUnit.COUNT, description: 'P95 requests per page load' },

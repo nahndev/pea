@@ -4,7 +4,7 @@ import { IssueSortField } from '@tomato/constants';
 import { Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { LookupText } from '@/modules/lookups';
+import { expandSubject, SubjectText } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
@@ -116,8 +116,8 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
                       <p className="truncate font-medium" title={RULE_TYPE_LABEL[issue.rule.type]}>
                         {RULE_TYPE_LABEL[issue.rule.type]}
                       </p>
-                      <p className="truncate font-mono text-xs text-muted-foreground" title={issue.subject.description}>
-                        <LookupText text={issue.subject.description} />
+                      <p className="truncate font-mono text-xs text-muted-foreground" title={expandSubject(issue.subject)}>
+                        <SubjectText subject={issue.subject} />
                       </p>
                     </TableCell>
                     <TableCell className="text-muted-foreground">

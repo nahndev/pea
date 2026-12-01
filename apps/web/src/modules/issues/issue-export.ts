@@ -1,4 +1,5 @@
 import type { IssueView, JiraIssueInput } from '@tomato/types';
+import { expandSubject } from '@/modules/lookups';
 import { formatDateTime } from '@/shared/lib/format';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import {
@@ -26,7 +27,7 @@ export const toIssueExportRow = (issue: IssueView): IssueExportRow => {
     status: ISSUE_SUBJECT_STATUS_STYLE[issue.issueSubject.status].label,
     count: issue.issueCount,
     raised: formatDateTime(issue.createdAt),
-    subject: issue.subject.description,
+    subject: expandSubject(issue.subject),
   };
 };
 

@@ -1,6 +1,6 @@
 import { SubjectType } from '@tomato/constants';
 import { filterBySubject, mergeMetricConfig, parseMetricConfig } from './metric-config';
-import { createSubject } from '../subjects/subject';
+import { createCompositeSubject, createContextSubject, createSubject } from '../subjects/subject';
 
 describe('parseMetricConfig', () => {
   it('reads include and exclude, defaulting to empty lists', () => {
@@ -49,6 +49,15 @@ describe('filterBySubject', () => {
   it('applies exclude on top of include', () => {
     const result = filterBySubject(measurements, { include: [cart.uuid, health.uuid], exclude: [health.uuid] });
     expect(uuids(result as typeof measurements)).toEqual(['GET /api/cart']);
+  });
+
+  it('matches a composite subject by any of its parts', () => {
+    const acme = createContextSubject('tid', 'acme');
+    const other = createContextSubject('tid', 'other');
+    const composites = [createCompositeSubject([acme, cart]), createCompositeSubject([other, cart])].map((subject, value) => ({ subject, value }));
+
+    expect(filterBySubject(composites, { include: [acme.uuid], exclude: [] })).toEqual([composites[0]]);
+    expect(filterBySubject(composites, { include: [cart.uuid], exclude: [other.uuid] })).toEqual([composites[0]]);
   });
 
   it('never filters a measurement without a subject', () => {

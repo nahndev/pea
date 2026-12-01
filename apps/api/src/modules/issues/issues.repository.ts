@@ -3,9 +3,10 @@ import { type IssueSortField, IssueSubjectStatus, Severity } from '@tomato/const
 import { type IssueSubjectLink, Prisma } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SUBJECT_SELECT } from '../subjects/subject';
 import type { IssueSubjectKey } from './issue-subjects.repository';
 
-const ISSUE_INCLUDE = { rule: true, subject: true, issueSubject: { include: { links: true } } } as const satisfies Prisma.IssueInclude;
+const ISSUE_INCLUDE = { rule: true, subject: { select: SUBJECT_SELECT }, issueSubject: { include: { links: true } } } as const satisfies Prisma.IssueInclude;
 
 const ORDER_BY: Record<IssueSortField, Prisma.Sql> = {
   severity: Prisma.sql`array_position(${Object.values(Severity)}::text[], i.severity::text)`,

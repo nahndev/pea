@@ -138,6 +138,8 @@ model Subject {
   results       MetricResult[]
   issues        Issue[]
   issueSubjects IssueSubject[]
+  parts         SubjectPart[]  @relation("CompositeParts")
+  composites    SubjectPart[]  @relation("PartComposites")
 
   @@unique([type], map: "subjects_default_type_key", where: raw("((type)::text = 'DEFAULT'::text)"))
   @@index([type])
@@ -374,4 +376,17 @@ model Lookup {
 
   @@unique([key, value])
   @@map("lookups")
+}
+
+/// Ordered parts of a `COMPOSITE` subject, e.g. a tenant and a page
+model SubjectPart {
+  subjectUuid String  @map("subject_uuid") @db.Uuid
+  position    Int     @db.SmallInt
+  partUuid    String  @map("part_uuid") @db.Uuid
+  subject     Subject @relation("CompositeParts", fields: [subjectUuid], references: [uuid], onDelete: Cascade)
+  part        Subject @relation("PartComposites", fields: [partUuid], references: [uuid], onDelete: Restrict)
+
+  @@id([subjectUuid, position])
+  @@index([partUuid])
+  @@map("subject_parts")
 }

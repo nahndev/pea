@@ -15,6 +15,10 @@ export const MAX_METRIC_SUBJECT_FILTERS = 200;
 export const MAX_ERROR_SUBJECTS = 50;
 /** Statements or endpoints measured per N+1 analysis, most detected first */
 export const MAX_N_PLUS_ONE_SUBJECTS = 50;
+/** Pages × tenants measured per frontend analysis, slowest first */
+export const MAX_TENANT_PAGE_SUBJECTS = 50;
+/** Settled loads a page × tenant needs to be measured: a percentile of a few loads is noise */
+export const MIN_TENANT_PAGE_LOADS = 20;
 
 export const PERCENTILE_BY_METRIC_TYPE: ReadonlyMap<string, number> = new Map([
   [MetricType.P50, 0.5],
@@ -26,12 +30,16 @@ export const PERCENTILE_BY_METRIC_TYPE: ReadonlyMap<string, number> = new Map([
   [MetricType.TENANT_P50, 0.5],
   [MetricType.TENANT_P90, 0.9],
   [MetricType.TENANT_P95, 0.95],
+  [MetricType.TENANT_PAGE_FROM_ROUTE_P95, 0.95],
+  [MetricType.TENANT_PAGE_RELOAD_P95, 0.95],
 ]);
 
 /** Page loads measured by the per-page percentiles: from another route, or reloads and first loads */
 export const PAGE_LOAD_FILTER_BY_METRIC_TYPE: ReadonlyMap<string, string> = new Map([
   [MetricType.PAGE_FROM_ROUTE_P95, FRONTEND_IS_FROM_ROUTE_COLUMN],
   [MetricType.PAGE_RELOAD_P95, `NOT ${FRONTEND_IS_FROM_ROUTE_COLUMN}`],
+  [MetricType.TENANT_PAGE_FROM_ROUTE_P95, FRONTEND_IS_FROM_ROUTE_COLUMN],
+  [MetricType.TENANT_PAGE_RELOAD_P95, `NOT ${FRONTEND_IS_FROM_ROUTE_COLUMN}`],
 ]);
 
 export const SEVERITY_BY_METRIC_TYPE: ReadonlyMap<string, Severity> = new Map([

@@ -1,5 +1,6 @@
 import type { AnalysisSchema } from '@tomato/constants';
 import type { Prisma } from '../../generated/client';
+import type { SUBJECT_SELECT } from '../subjects/subject';
 import type { LogFileField } from './analyses.constants';
 
 const LATEST_RESULT_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.AnalysisResultOrderByWithRelationInput[];
@@ -36,7 +37,7 @@ export type AnalysisTrendRecord = Prisma.AnalysisGetPayload<{
         metricResults: {
           select: {
             value: true;
-            subject: { select: { uuid: true; type: true; description: true; name: true; context: true } };
+            subject: { select: typeof SUBJECT_SELECT };
             metric: { select: { id: true; type: true; unit: true; description: true } };
           };
         };

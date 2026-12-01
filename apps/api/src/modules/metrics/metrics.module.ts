@@ -9,6 +9,7 @@ import { ErrorCountHandler } from './handlers/bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './handlers/bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './handlers/frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './handlers/frontend/page-percentile.handler';
+import { TenantPagePercentileHandler } from './handlers/frontend/tenant-page-percentile.handler';
 import { TenantPercentileHandler } from './handlers/frontend/tenant-percentile.handler';
 import { NPlusOneOccurrencesHandler } from './handlers/n-plus-one/n-plus-one-occurrences.handler';
 import { NPlusOneStatHandler } from './handlers/n-plus-one/n-plus-one-stat.handler';
@@ -34,6 +35,7 @@ import { MetricsService } from './metrics.service';
     NPlusOneStatHandler,
     NPlusOneOccurrencesHandler,
     TenantPercentileHandler,
+    TenantPagePercentileHandler,
     MetricHandlerFactory,
   ],
   exports: [MetricsService],

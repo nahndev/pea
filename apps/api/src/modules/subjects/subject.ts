@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { SubjectType } from '@tomato/constants';
 import type { SubjectView } from '@tomato/types';
-import type { Subject } from '../../generated/client';
+import type { Prisma, Subject } from '../../generated/client';
 import {
   CONTEXT_DESCRIPTION_PATTERN,
   DEFAULT_SUBJECT_DESCRIPTION,
@@ -21,7 +21,21 @@ export interface SubjectSource extends SubjectSummary {
   type: SubjectType;
   uuid: string;
   description: string;
+  /** Parts of a `COMPOSITE` subject, in order */
+  parts?: SubjectSource[];
 }
+
+type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'context'>;
+
+export type SubjectRecord = SubjectFields & { parts?: { part: SubjectFields }[] };
+
+const SUBJECT_FIELDS = { uuid: true, type: true, description: true, name: true, context: true } satisfies Prisma.SubjectSelect;
+
+/** Subject with its parts, for `toSubjectView` */
+export const SUBJECT_SELECT = {
+  ...SUBJECT_FIELDS,
+  parts: { orderBy: { position: 'asc' }, select: { part: { select: SUBJECT_FIELDS } } },
+} satisfies Prisma.SubjectSelect;
 
 const uuidV5 = (name: string, namespace: string): string => {
   const bytes = createHash('sha1')
@@ -81,6 +95,24 @@ export const createSubject = (
 /** `[context:<key>:<value>]` */
 export const createContextSubject = (key: string, value: string): SubjectSource => createSubject(SubjectType.CONTEXT, `[context:${key}:${value}]`);
 
+/** Refers to a subject inside another one's description */
+export const subjectToken = (uuid: string): string => `[subject:${uuid}]`;
+
+/** `[subject:<uuid>] [subject:<uuid>]…`, named after its parts */
+export const createCompositeSubject = (parts: SubjectSource[]): SubjectSource => ({
+  ...createSubject(SubjectType.COMPOSITE, parts.map(({ uuid }) => subjectToken(uuid)).join(' '), {
+    name: parts.map(({ name }) => name).join(' · '),
+    context: parts
+      .map(({ context }) => context)
+      .filter(Boolean)
+      .join(' · '),
+  }),
+  parts,
+});
+
+/** Uuids a subject filter matches: the subject and its parts */
+export const subjectUuids = ({ uuid, parts = [] }: Pick<SubjectSource, 'uuid' | 'parts'>): string[] => [uuid, ...parts.map((part) => part.uuid)];
+
 /** Error type and location come from the log: they can't be split back from the group */
 export const createErrorSubject = (group: string, type: unknown, location: unknown): SubjectSource =>
   createSubject(SubjectType.ERROR, group, {
@@ -92,10 +124,11 @@ export const createErrorSubject = (group: string, type: unknown, location: unkno
 export const DEFAULT_SUBJECT = createSubject(SubjectType.DEFAULT, DEFAULT_SUBJECT_DESCRIPTION);
 
 /** Falls back to the description for subjects saved before they had a summary */
-export const toSubjectView = ({ uuid, type, description, name, context }: Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'context'>): SubjectView => ({
+export const toSubjectView = ({ uuid, type, description, name, context, parts }: SubjectRecord): SubjectView => ({
   uuid,
   type: type as SubjectType,
   description,
   name: name || description,
   context,
+  ...(parts?.length ? { parts: parts.map(({ part }) => toSubjectView(part)) } : {}),
 });

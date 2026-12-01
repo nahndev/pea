@@ -1,14 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { Subject } from '../../generated/client';
-import type { SubjectSource } from './subject';
+import type { Prisma } from '../../generated/client';
+import { SUBJECT_SELECT, type SubjectRecord, type SubjectSource } from './subject';
 
 @Injectable()
 export class SubjectsRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
+  /** Parts must be in `subjects` too */
   async createMany(subjects: SubjectSource[]): Promise<number> {
-    const { count } = await this.prismaService.subject.createMany({ data: subjects, skipDuplicates: true });
+    const { count } = await this.prismaService.subject.createMany({
+      data: subjects.map(({ uuid, type, description, name, context }) => ({ uuid, type, description, name, context })),
+      skipDuplicates: true,
+    });
+    const parts = subjects.flatMap(({ uuid, parts = [] }) => parts.map((part, position) => ({ subjectUuid: uuid, position, partUuid: part.uuid })));
+    if (parts.length) await this.prismaService.subjectPart.createMany({ data: parts, skipDuplicates: true });
     await this.fillMissingSummaries(subjects);
     return count;
   }
@@ -30,17 +36,20 @@ export class SubjectsRepository {
     );
   }
 
-  findByMetric(metricId: string): Promise<Subject[]> {
-    return this.prismaService.subject.findMany({
-      where: { results: { some: { metricId } } },
-      orderBy: [{ description: 'asc' }, { uuid: 'asc' }],
-    });
+  findByMetric(metricId: string): Promise<SubjectRecord[]> {
+    return this.findMeasured({ metricId });
   }
 
-  findByAnalysisResult(analysisResultId: string): Promise<Subject[]> {
+  findByAnalysisResult(analysisResultId: string): Promise<SubjectRecord[]> {
+    return this.findMeasured({ analysisResultId });
+  }
+
+  /** Subjects of the matching results, and the parts of those that are composite */
+  private findMeasured(results: Prisma.MetricResultWhereInput): Promise<SubjectRecord[]> {
     return this.prismaService.subject.findMany({
-      where: { results: { some: { analysisResultId } } },
-      orderBy: [{ description: 'asc' }, { uuid: 'asc' }],
+      where: { OR: [{ results: { some: results } }, { composites: { some: { subject: { results: { some: results } } } } }] },
+      orderBy: [{ type: 'asc' }, { description: 'asc' }, { uuid: 'asc' }],
+      select: SUBJECT_SELECT,
     });
   }
 }

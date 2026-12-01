@@ -8,6 +8,7 @@ import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './frontend/page-percentile.handler';
+import { TenantPagePercentileHandler } from './frontend/tenant-page-percentile.handler';
 import { TenantPercentileHandler } from './frontend/tenant-percentile.handler';
 import { NPlusOneOccurrencesHandler } from './n-plus-one/n-plus-one-occurrences.handler';
 import { NPlusOneStatHandler } from './n-plus-one/n-plus-one-stat.handler';
@@ -27,6 +28,7 @@ export class MetricHandlerFactory {
     nPlusOneStatHandler: NPlusOneStatHandler,
     nPlusOneOccurrencesHandler: NPlusOneOccurrencesHandler,
     tenantPercentileHandler: TenantPercentileHandler,
+    tenantPagePercentileHandler: TenantPagePercentileHandler,
   ) {
     this.handlers = new Map<string, MetricHandler>([
       [MetricType.P50, percentileHandler],
@@ -63,6 +65,8 @@ export class MetricHandlerFactory {
       [MetricType.TENANT_P50, tenantPercentileHandler],
       [MetricType.TENANT_P90, tenantPercentileHandler],
       [MetricType.TENANT_P95, tenantPercentileHandler],
+      [MetricType.TENANT_PAGE_FROM_ROUTE_P95, tenantPagePercentileHandler],
+      [MetricType.TENANT_PAGE_RELOAD_P95, tenantPagePercentileHandler],
     ]);
   }
 

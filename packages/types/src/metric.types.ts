@@ -16,6 +16,8 @@ export interface SubjectView {
   name: string;
   /** Short context of `name`, may be empty */
   context: string;
+  /** Parts of a `COMPOSITE` subject, in order; its description has one `[subject:<uuid>]` per part */
+  parts?: SubjectView[];
 }
 
 export interface MetricView {

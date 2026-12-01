@@ -4,7 +4,7 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
-import { LookupText } from '@/modules/lookups';
+import { expandSubject, SubjectText } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
@@ -48,7 +48,7 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
               status: ISSUE_SUBJECT_STATUS_STYLE[issueSubject.status].label,
               count: data.issueCount,
               raised: formatDateTime(data.createdAt),
-              subject: subject.description,
+              subject: expandSubject(subject),
             })}
           />
         </div>
@@ -65,8 +65,8 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
             </RequirePermission>
           </dd>
           <dt className="text-muted-foreground">Subject</dt>
-          <dd className="break-all font-mono text-xs" title={subject.description}>
-            <LookupText text={subject.description} />
+          <dd className="break-all font-mono text-xs" title={expandSubject(subject)}>
+            <SubjectText subject={subject} />
           </dd>
           <dt className="text-muted-foreground">Severity</dt>
           <dd>

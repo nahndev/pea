@@ -9,13 +9,18 @@ import {
 import type { MetricResult, Prisma } from '../../generated/client';
 import { type Ordering, toPrismaOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SUBJECT_SELECT } from '../subjects/subject';
 
-export type MetricResultWithDetails = Prisma.MetricResultGetPayload<{
-  include: { metric: true; subject: true; evaluations: true };
-}>;
+const DETAILS_INCLUDE = {
+  metric: true,
+  subject: { select: SUBJECT_SELECT },
+  evaluations: { orderBy: { id: 'asc' } },
+} satisfies Prisma.MetricResultInclude;
+
+export type MetricResultWithDetails = Prisma.MetricResultGetPayload<{ include: typeof DETAILS_INCLUDE }>;
 
 const HISTORY_INCLUDE = {
-  subject: true,
+  subject: { select: SUBJECT_SELECT },
   evaluations: { orderBy: { id: 'asc' } },
   analysisResult: { include: { analysis: { include: { repo: true } } } },
 } satisfies Prisma.MetricResultInclude;
@@ -121,14 +126,14 @@ export class MetricResultsRepository {
     const where: Prisma.MetricResultWhereInput = {
       analysisResultId,
       metric: filters.metricType ? { type: filters.metricType } : undefined,
-      subjectUuid: filters.subjectUuid,
+      ...(filters.subjectUuid ? { OR: [{ subjectUuid: filters.subjectUuid }, { subject: { parts: { some: { partUuid: filters.subjectUuid } } } }] } : {}),
     };
     const defaultOrderBy: MetricResultOrderBy[] = [{ metric: { type: 'asc' } }, { subject: { description: 'asc' } }, { id: 'asc' }];
     const [items, total] = await this.prismaService.$transaction([
       this.prismaService.metricResult.findMany({
         where,
         orderBy: [...toPrismaOrderBy(ordering, RESULT_ORDER_BY), ...defaultOrderBy],
-        include: { metric: true, subject: true, evaluations: { orderBy: { id: 'asc' } } },
+        include: DETAILS_INCLUDE,
         take: limit,
         skip: offset,
       }),

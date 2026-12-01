@@ -2,7 +2,7 @@
 
 import type { SubjectView } from '@tomato/types';
 import { Label } from '@tomato/ui';
-import { LookupText } from '@/modules/lookups';
+import { SubjectText } from '@/modules/lookups';
 
 interface MetricSubjectFilterProps {
   id: string;
@@ -22,11 +22,11 @@ export function MetricSubjectFilter({ id, label, hint, subjects, selected, onCha
       <legend className="text-sm font-medium">{label}</legend>
       <p className="text-xs text-muted-foreground">{hint}</p>
       <ul className="flex max-h-48 flex-col gap-1 overflow-auto rounded-md border p-2">
-        {subjects.map(({ uuid, description }) => (
-          <li key={uuid} className="flex items-center gap-2">
-            <input id={`${id}-${uuid}`} type="checkbox" checked={selected.includes(uuid)} onChange={() => toggle(uuid)} />
-            <Label htmlFor={`${id}-${uuid}`} className="break-all font-mono text-xs font-normal">
-              <LookupText text={description} />
+        {subjects.map((subject) => (
+          <li key={subject.uuid} className="flex items-center gap-2">
+            <input id={`${id}-${subject.uuid}`} type="checkbox" checked={selected.includes(subject.uuid)} onChange={() => toggle(subject.uuid)} />
+            <Label htmlFor={`${id}-${subject.uuid}`} className="break-all font-mono text-xs font-normal">
+              <SubjectText subject={subject} />
             </Label>
           </li>
         ))}

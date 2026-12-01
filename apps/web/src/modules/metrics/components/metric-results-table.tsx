@@ -6,7 +6,7 @@ import type { MetricResultView } from '@tomato/types';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
 import { GateStatusBadge } from '@/modules/analyses';
-import { LookupText, useLookupText } from '@/modules/lookups';
+import { expandSubject, SubjectText, useSubjectText } from '@/modules/lookups';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { SortTable } from '@/shared/lib/sort.constants';
@@ -24,7 +24,7 @@ interface MetricResultsTableProps {
 }
 
 export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, ordering, sortHref }: MetricResultsTableProps) {
-  const lookupText = useLookupText();
+  const subjectText = useSubjectText();
 
   return (
     <div className="rounded-lg border bg-card shadow-card">
@@ -63,7 +63,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     checked={isPicked}
                     disabled={!isPicked && isOtherUnit}
                     onChange={() => onToggle(result)}
-                    aria-label={`Show ${metricSeriesLabel(metric.type, subject, lookupText)} in the trend chart`}
+                    aria-label={`Show ${metricSeriesLabel(metric.type, subject, subjectText)} in the trend chart`}
                     title={!isPicked && isOtherUnit ? 'Metrics with a different unit cannot share a chart' : undefined}
                   />
                 </TableCell>
@@ -81,8 +81,8 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     </Link>
                   </RequirePermission>
                 </TableCell>
-                <TableCell className="truncate font-mono text-xs" title={subject?.description}>
-                  {subject ? <LookupText text={subject.description} /> : <span className="font-sans text-muted-foreground">All requests</span>}
+                <TableCell className="truncate font-mono text-xs" title={subject ? expandSubject(subject) : undefined}>
+                  {subject ? <SubjectText subject={subject} /> : <span className="font-sans text-muted-foreground">All requests</span>}
                 </TableCell>
                 <TableCell className="truncate text-right tabular-nums">{formatMetricValue(metric.unit, value)}</TableCell>
                 <TableCell className="truncate text-muted-foreground">{METRIC_UNIT_LABEL[metric.unit]}</TableCell>

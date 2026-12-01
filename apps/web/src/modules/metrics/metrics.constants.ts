@@ -37,6 +37,8 @@ export const METRIC_LABEL: Record<MetricType, string> = {
   [MetricType.TENANT_P50]: 'P50 duration per tenant',
   [MetricType.TENANT_P90]: 'P90 duration per tenant',
   [MetricType.TENANT_P95]: 'P95 duration per tenant',
+  [MetricType.TENANT_PAGE_FROM_ROUTE_P95]: 'P95 load duration per tenant and page from another route',
+  [MetricType.TENANT_PAGE_RELOAD_P95]: 'P95 load duration per tenant and page on reload',
 };
 
 /** Title of one subject of a per-context metric: `<label> of <subject>` */
@@ -44,6 +46,8 @@ export const METRIC_CONTEXT_LABEL: Partial<Record<MetricType, string>> = {
   [MetricType.TENANT_P50]: 'P50 duration',
   [MetricType.TENANT_P90]: 'P90 duration',
   [MetricType.TENANT_P95]: 'P95 duration',
+  [MetricType.TENANT_PAGE_FROM_ROUTE_P95]: 'P95 load duration from another route',
+  [MetricType.TENANT_PAGE_RELOAD_P95]: 'P95 load duration on reload',
 };
 
 export const METRIC_UNIT_LABEL: Record<MetricUnit, string> = {
