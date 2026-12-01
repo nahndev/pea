@@ -1,10 +1,9 @@
 'use client';
 
 import { IssueSortField } from '@tomato/constants';
-import type { IssueView } from '@tomato/types';
 import { Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { LinkTableRow } from '@/shared/components/link-table-row';
@@ -16,6 +15,7 @@ import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { SortTable } from '@/shared/lib/sort.constants';
+import { useIssueSelection } from '../hooks/use-issue-selection';
 import { useIssues } from '../hooks/use-issues';
 import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
 import type { IssueListParams } from '../issues.schemas';
@@ -34,21 +34,15 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
   const filters = { status: params.status, severity: params.severity, ruleType: params.ruleType };
   const { ordering } = params;
   const sortHref = (next: string | undefined) => buildHref(pathname, { ...filters, ordering: next });
-  const [selected, setSelected] = useState<ReadonlyMap<string, IssueView>>(new Map());
+  const { selected, toggle, clear, refresh } = useIssueSelection(analysisId);
 
   const pageItems = data?.items ?? [];
   const selectedOnPage = pageItems.filter((issue) => selected.has(issue.id)).length;
   const isPageSelected = pageItems.length > 0 && selectedOnPage === pageItems.length;
 
-  const toggle = (issues: IssueView[], isChecked: boolean) =>
-    setSelected((current) => {
-      const next = new Map(current);
-      for (const issue of issues) {
-        if (isChecked) next.set(issue.id, issue);
-        else next.delete(issue.id);
-      }
-      return next;
-    });
+  useEffect(() => {
+    if (data) refresh(data.items);
+  }, [data, refresh]);
 
   return (
     <section className="flex flex-col gap-4">
@@ -56,7 +50,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
         <IssueFilters analysisId={analysisId} params={params} />
         <div className="flex items-center gap-2">
           {selected.size > 0 ? (
-            <Button variant="ghost" intent="neutral" size="sm" onClick={() => setSelected(new Map())}>
+            <Button variant="ghost" intent="neutral" size="sm" onClick={clear}>
               Clear selection ({selected.size})
             </Button>
           ) : null}

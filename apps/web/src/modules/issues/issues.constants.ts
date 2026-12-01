@@ -46,3 +46,6 @@ export type IssueExportScope = (typeof IssueExportScope)[keyof typeof IssueExpor
 
 /** Max `limit` the API accepts */
 export const EXPORT_PAGE_SIZE = 100;
+
+/** Followed by the analysis id */
+export const ISSUE_SELECTION_STORAGE_PREFIX = 'pea-issue-selection:';
