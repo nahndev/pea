@@ -12,6 +12,10 @@ export interface SubjectView {
   uuid: string;
   type: SubjectType;
   description: string;
+  /** Short name, e.g. `SELECT users` */
+  name: string;
+  /** Short context of `name`, may be empty */
+  context: string;
 }
 
 export interface MetricView {

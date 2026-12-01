@@ -36,7 +36,7 @@ export type AnalysisTrendRecord = Prisma.AnalysisGetPayload<{
         metricResults: {
           select: {
             value: true;
-            subject: { select: { uuid: true; type: true; description: true } };
+            subject: { select: { uuid: true; type: true; description: true; name: true; context: true } };
             metric: { select: { id: true; type: true; unit: true; description: true } };
           };
         };

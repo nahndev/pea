@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type BugEventFixture, bugEventLine } from '../../../files/bug-log.fixtures';
-import { createSubject } from '../../../subjects/subject';
+import { createErrorSubject, createSubject } from '../../../subjects/subject';
 import { ErrorGroupHandler } from './error-group.handler';
 
 describe('ErrorGroupHandler', () => {
@@ -41,7 +41,7 @@ describe('ErrorGroupHandler', () => {
       {
         ruleId: 'r-1',
         description: 'Raised 3 times: Not Found',
-        subject: createSubject(SubjectType.ERROR, 'NotFoundHttpException at src/A.php:1'),
+        subject: createErrorSubject('NotFoundHttpException at src/A.php:1', 'NotFoundHttpException', 'src/A.php:1'),
       },
       { ruleId: 'r-1', description: 'Raised 2 times: API exception', subject: createSubject(SubjectType.ERROR, 'API exception') },
     ]);

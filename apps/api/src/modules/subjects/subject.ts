@@ -2,9 +2,21 @@ import { createHash } from 'node:crypto';
 import { SubjectType } from '@tomato/constants';
 import type { SubjectView } from '@tomato/types';
 import type { Subject } from '../../generated/client';
-import { DEFAULT_SUBJECT_DESCRIPTION, SUBJECT_UUID_NAMESPACE } from './subjects.constants';
+import {
+  DEFAULT_SUBJECT_DESCRIPTION,
+  MAX_SUBJECT_SUMMARY_LENGTH,
+  PAGE_DESCRIPTION_PATTERN,
+  QUERY_TABLE_KEYWORD,
+  SUBJECT_UUID_NAMESPACE,
+} from './subjects.constants';
 
-export interface SubjectSource {
+/** Short name and context of a subject, for titles */
+export interface SubjectSummary {
+  name: string;
+  context: string;
+}
+
+export interface SubjectSource extends SubjectSummary {
   type: SubjectType;
   uuid: string;
   description: string;
@@ -22,17 +34,57 @@ const uuidV5 = (name: string, namespace: string): string => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 };
 
-export const createSubject = (type: SubjectType, description: string): SubjectSource => ({
+const truncate = (text: string): string =>
+  text.length > MAX_SUBJECT_SUMMARY_LENGTH ? `${text.slice(0, MAX_SUBJECT_SUMMARY_LENGTH - 1).trimEnd()}…` : text;
+
+const summarizePage = (description: string): SubjectSummary => {
+  const match = PAGE_DESCRIPTION_PATTERN.exec(description);
+  return match ? { name: match[2], context: match[1] } : { name: description, context: '' };
+};
+
+/** `<VERB> <table>` and the statement itself */
+const summarizeQuery = (description: string): SubjectSummary => {
+  const words = description.split(' ');
+  const verb = words[0]?.toUpperCase() ?? '';
+  const keyword = QUERY_TABLE_KEYWORD[verb];
+  const index = keyword ? words.findIndex((word) => word.toUpperCase() === keyword) : -1;
+  const table = index >= 0 ? words[index + 1]?.replace(/[`"[\]();,]/g, '') : undefined;
+  return { name: table ? `${verb} ${table}` : verb, context: description };
+};
+
+export const summarizeSubject = (type: SubjectType, description: string): SubjectSummary => {
+  if (type === SubjectType.PAGE) return summarizePage(description);
+  if (type === SubjectType.QUERY) return summarizeQuery(description);
+  return { name: description, context: '' };
+};
+
+export const createSubject = (
+  type: SubjectType,
+  description: string,
+  summary: SubjectSummary = summarizeSubject(type, description),
+): SubjectSource => ({
   type,
   uuid: uuidV5(`${type}:${description}`, SUBJECT_UUID_NAMESPACE),
   description,
+  name: truncate(summary.name || description),
+  context: truncate(summary.context),
 });
+
+/** Error type and location come from the log: they can't be split back from the group */
+export const createErrorSubject = (group: string, type: unknown, location: unknown): SubjectSource =>
+  createSubject(SubjectType.ERROR, group, {
+    name: typeof type === 'string' ? type : '',
+    context: typeof location === 'string' ? location : '',
+  });
 
 /** Subject of issues that do not target a specific one. */
 export const DEFAULT_SUBJECT = createSubject(SubjectType.DEFAULT, DEFAULT_SUBJECT_DESCRIPTION);
 
-export const toSubjectView = ({ uuid, type, description }: Subject): SubjectView => ({
+/** Falls back to the description for subjects saved before they had a summary */
+export const toSubjectView = ({ uuid, type, description, name, context }: Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'context'>): SubjectView => ({
   uuid,
   type: type as SubjectType,
   description,
+  name: name || description,
+  context,
 });

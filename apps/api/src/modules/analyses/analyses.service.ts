@@ -12,7 +12,6 @@ import {
   MetricEvaluationStatus,
   type MetricType,
   type MetricUnit,
-  type SubjectType,
 } from "@tomato/constants";
 import type {
   AnalysisCountBySchema,
@@ -28,6 +27,7 @@ import type { Analysis } from "../../generated/client";
 import { EmitEvent } from "../../common/decorators/emit-event.decorator";
 import { AddOnsService } from "../add-ons/add-ons.service";
 import { ReposService } from "../repos/repos.service";
+import { toSubjectView } from "../subjects/subject";
 import { UploadStorageService, type SourceFile, type StoredFile } from "../files/upload-storage.service";
 import { LOG_FILE_FIELD_BY_SCHEMA } from "./analyses.constants";
 import { AnalysesRepository, type CreateAnalysisData } from "./analyses.repository";
@@ -141,7 +141,7 @@ export class AnalysesService {
           seriesByKey.set(key, {
             key,
             metric: { ...metric, type: metric.type as MetricType, unit: metric.unit as MetricUnit },
-            subject: subject && { ...subject, type: subject.type as SubjectType },
+            subject: subject && toSubjectView(subject),
           });
         }
         values[key] = value;

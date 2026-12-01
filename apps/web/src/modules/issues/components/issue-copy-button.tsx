@@ -7,10 +7,11 @@ import { useEffect, useState } from 'react';
 const COPIED_RESET_MS = 2000;
 
 interface IssueCopyButtonProps {
+  label: string;
   text: string;
 }
 
-export function IssueCopyButton({ text }: IssueCopyButtonProps) {
+export function IssueCopyButton({ label, text }: IssueCopyButtonProps) {
   const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export function IssueCopyButton({ text }: IssueCopyButtonProps) {
   return (
     <Button variant="outlined" intent="neutral" size="sm" onClick={handleCopy}>
       {isCopied ? <CheckIcon /> : <CopyIcon />}
-      {isCopied ? 'Copied' : 'Copy as title'}
+      {isCopied ? 'Copied' : label}
     </Button>
   );
 }

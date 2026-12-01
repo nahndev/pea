@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SubjectView } from '@tomato/types';
 import { metricSeriesKey, metricSeriesLabel } from './metric-series';
 
-const cart: SubjectView = { uuid: 'su-1', type: 'API', description: 'GET /api/cart' };
+const cart: SubjectView = { uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: 'GET /api/cart', context: '' };
 
 describe('metricSeriesKey', () => {
   it('joins the metric id and the subject uuid', () => {

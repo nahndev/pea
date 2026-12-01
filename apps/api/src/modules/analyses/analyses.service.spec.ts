@@ -442,6 +442,8 @@ describe("AnalysesService reads", () => {
       uuid,
       type: "API",
       description,
+      name: description,
+      context: "",
     });
     const result = (
       rows: [string, string, ReturnType<typeof subject> | null, number][],

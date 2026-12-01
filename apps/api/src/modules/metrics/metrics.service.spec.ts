@@ -195,6 +195,8 @@ describe("MetricsService", () => {
             uuid: "su-1",
             type: "API",
             description: "GET /api/cart",
+            name: "GET /api/cart",
+            context: "",
             createdAt: new Date(),
           },
           metric: {
@@ -228,7 +230,7 @@ describe("MetricsService", () => {
         {
           id: "mr-1",
           value: 3,
-          subject: { uuid: "su-1", type: "API", description: "GET /api/cart" },
+          subject: { uuid: "su-1", type: "API", description: "GET /api/cart", name: "GET /api/cart", context: "" },
           metric: {
             id: "m-9",
             type: "HIGH_ISSUE_COUNT",
@@ -279,7 +281,7 @@ describe("MetricsService", () => {
   });
 
   it("lists the metric types and subjects measured in an analysis result", async () => {
-    const subject = { uuid: "su-1", type: "API", description: "GET /api/cart" };
+    const subject = { uuid: "su-1", type: "API", description: "GET /api/cart", name: "GET /api/cart", context: "" };
     metricsRepository.findTypesByAnalysisResult.mockResolvedValue([
       "ENDPOINT_P95",
       "P50",
@@ -391,11 +393,11 @@ describe("MetricsService", () => {
         type: "ENDPOINT_P95",
       } as never);
       subjectsService.findByMetric.mockResolvedValue([
-        { uuid: "su-1", type: SubjectType.API, description: "GET /api/cart" },
+        { uuid: "su-1", type: SubjectType.API, description: "GET /api/cart", name: "GET /api/cart", context: "" },
       ]);
 
       await expect(metricsService.findSubjects("m-1")).resolves.toEqual([
-        { uuid: "su-1", type: "API", description: "GET /api/cart" },
+        { uuid: "su-1", type: "API", description: "GET /api/cart", name: "GET /api/cart", context: "" },
       ]);
       expect(subjectsService.findByMetric).toHaveBeenCalledWith("m-1");
     });

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { Metric } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import { type BugEventFixture, bugEventLine } from '../../../files/bug-log.fixtures';
-import { createSubject } from '../../../subjects/subject';
+import { createErrorSubject, createSubject } from '../../../subjects/subject';
 import { ErrorOccurrencesHandler } from './error-occurrences.handler';
 
 describe('ErrorOccurrencesHandler', () => {
@@ -28,7 +28,7 @@ describe('ErrorOccurrencesHandler', () => {
     await writeLog([{ type: 'B' }, { type: 'A', location: 'src/A.php:1' }, { type: 'A', location: 'src/A.php:1' }]);
 
     await expect(errorOccurrencesHandler.handle(metric, context())).resolves.toEqual([
-      { subject: createSubject(SubjectType.ERROR, 'A at src/A.php:1'), value: 2 },
+      { subject: createErrorSubject('A at src/A.php:1', 'A', 'src/A.php:1'), value: 2 },
       { subject: createSubject(SubjectType.ERROR, 'B'), value: 1 },
     ]);
   });

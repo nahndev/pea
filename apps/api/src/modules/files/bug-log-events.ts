@@ -3,6 +3,8 @@ export const BUG_LOG_IS_CRITICAL_COLUMN = 'is_critical';
 export const BUG_LOG_ENDPOINT_COLUMN = 'endpoint';
 export const BUG_LOG_MESSAGE_COLUMN = 'message';
 export const BUG_LOG_TS_COLUMN = 'ts';
+export const BUG_LOG_TYPE_COLUMN = 'error_type';
+export const BUG_LOG_LOCATION_COLUMN = 'error_location';
 
 /** `log.level` values counted as critical, lower-case */
 const CRITICAL_LEVELS = "('critical', 'alert', 'emergency', 'fatal')";
@@ -30,7 +32,9 @@ export const bugLogEvents = (path: string): string => `(
     nullif(concat_ws(' ', method, route), '') AS ${BUG_LOG_ENDPOINT_COLUMN},
     coalesce(error_message, log_message) AS ${BUG_LOG_MESSAGE_COLUMN},
     status,
-    ts AS ${BUG_LOG_TS_COLUMN}
+    ts AS ${BUG_LOG_TS_COLUMN},
+    type AS ${BUG_LOG_TYPE_COLUMN},
+    location AS ${BUG_LOG_LOCATION_COLUMN}
   FROM (
     SELECT
       coalesce(nullif(trim("error.type"), ''), nullif(trim(message), '')) AS type,

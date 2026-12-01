@@ -131,6 +131,8 @@ model Subject {
   uuid          String         @id @db.Uuid
   type          String         @db.VarChar(20)
   description   String
+  name          String         @default("")
+  context       String         @default("")
   createdAt     DateTime       @default(now()) @map("created_at")
   results       MetricResult[]
   issues        Issue[]

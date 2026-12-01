@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { AnalysisSchema, SubjectType } from '@tomato/constants';
+import { AnalysisSchema } from '@tomato/constants';
 import type { Rule } from '../../../../generated/client';
 import type { AnalysisContext } from '../../../analyses/analyses.types';
 import {
   BUG_LOG_GROUP_COLUMN,
+  BUG_LOG_LOCATION_COLUMN,
   BUG_LOG_MESSAGE_COLUMN,
   BUG_LOG_TS_COLUMN,
+  BUG_LOG_TYPE_COLUMN,
   bugLogEvents,
 } from '../../../files/bug-log-events';
 import { queryRows } from '../../../files/duckdb-query';
-import { createSubject } from '../../../subjects/subject';
+import { createErrorSubject } from '../../../subjects/subject';
 import { ERROR_GROUP_RULE_BY_TYPE, MAX_BUG_ISSUES, MAX_ISSUE_MESSAGE_LENGTH } from '../../rules.constants';
 import type { RuleConfig } from '../../rules.types';
 import type { RuleHandler, RuleIssue } from '../rule-handler.types';
@@ -26,6 +28,8 @@ export class ErrorGroupHandler implements RuleHandler {
       SELECT * FROM (
         SELECT
           ${BUG_LOG_GROUP_COLUMN} AS error_group,
+          any_value(${BUG_LOG_TYPE_COLUMN}) AS error_type,
+          any_value(${BUG_LOG_LOCATION_COLUMN}) AS error_location,
           count(*) FILTER (WHERE ${definition.condition}) AS total,
           arg_max(${BUG_LOG_MESSAGE_COLUMN}, coalesce(${BUG_LOG_TS_COLUMN}, 0)) FILTER (WHERE ${definition.condition} AND ${BUG_LOG_MESSAGE_COLUMN} IS NOT NULL) AS message
         FROM ${bugLogEvents(context.logPath)}
@@ -41,7 +45,7 @@ export class ErrorGroupHandler implements RuleHandler {
       return {
         ruleId: rule.id,
         description: `${definition.describe(Number(row.total))}${message}`,
-        subject: createSubject(SubjectType.ERROR, String(row.error_group)),
+        subject: createErrorSubject(String(row.error_group), row.error_type, row.error_location),
       };
     });
   }
