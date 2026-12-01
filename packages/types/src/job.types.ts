@@ -1,4 +1,4 @@
-import type { AnalysisSchema, ErrorCode, JobHistoryStatus, JobLogLevel, JobTaskStatus, JobTaskType, JobTrigger, JobTriggerType } from '@tomato/constants';
+import type { AnalysisSchema, ErrorCode, JobHistoryStatus, JobLogLevel, JobTaskStatus, JobTaskType, JobTrigger } from '@tomato/constants';
 import type { ResourceSummary } from './resource.types';
 import type { Repo } from './repo.types';
 import type { UserSummary } from './user.types';
@@ -15,15 +15,16 @@ export interface AnalysisTaskView {
   title: string;
 }
 
-export type JobTriggerView =
-  | { type: typeof JobTriggerType.CRON; cronExpression: string; isActive: boolean }
-  | { type: typeof JobTriggerType.MANUAL; isActive: boolean };
+/** A schedule of a job, run while active; every job can also be run with Run */
+export interface JobCronTriggerView {
+  cronExpression: string;
+  isActive: boolean;
+}
 
 export interface JobSummary {
   id: string;
   name: string;
-  /** The manual trigger first, then the cron triggers */
-  triggers: JobTriggerView[];
+  cronTriggers: JobCronTriggerView[];
   /** Days added to the run time for `{date}` / `{time}`, e.g. `-1` reads yesterday's log */
   offsetDay: number;
   /** Hours added to the run time for `{date}` / `{time}` */

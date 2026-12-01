@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
-import { AnalysisSchema, ErrorCode, JobEvent, JobTaskType, JobTriggerType, ResourceType } from '@tomato/constants';
+import { AnalysisSchema, ErrorCode, JobEvent, JobTaskType, ResourceType } from '@tomato/constants';
 import { Prisma } from '../../generated/client';
 import { AddOnsService } from '../add-ons/add-ons.service';
 import { ResourcesService } from '../resources/resources.service';
@@ -32,7 +32,6 @@ describe('JobsService', () => {
       { id: 'cron-1', jobId: 'job-1', cronExpression: '0 1 * * *', isActive: true },
       { id: 'cron-2', jobId: 'job-1', cronExpression: '0 13 * * *', isActive: false },
     ],
-    manualTrigger: { jobId: 'job-1', isActive: true },
     createdAt,
     updatedAt: createdAt,
     tasks: [
@@ -56,8 +55,7 @@ describe('JobsService', () => {
     ],
     ...overrides,
   });
-  const CRON = { type: JobTriggerType.CRON, cronExpression: '0 1 * * *' };
-  const MANUAL = { type: JobTriggerType.MANUAL };
+  const CRON = { cronExpression: '0 1 * * *' };
   const responseOf = async (promise: Promise<unknown>) => ((await promise.catch((e: Error) => e)) as NotFoundException).getResponse();
 
   let jobsRepository: jest.Mocked<Pick<JobsRepository, 'findAll' | 'findById' | 'findToRun' | 'create' | 'update' | 'delete'>>;
@@ -90,12 +88,12 @@ describe('JobsService', () => {
   });
 
   it('verifies the resource, repo and add-on of each task', async () => {
-    const job = await jobsService.create({ name: 'Leaneo daily', triggers: [CRON], tasks: [task] });
+    const job = await jobsService.create({ name: 'Leaneo daily', cronTriggers: [CRON], tasks: [task] });
 
     expect(resourcesService.verify).toHaveBeenCalledWith(resource.id);
     expect(reposService.findOne).toHaveBeenCalledWith(repo.id);
     expect(addOnsService.verify).toHaveBeenCalledWith('leaneo', AnalysisSchema.API);
-    expect(jobsRepository.create).toHaveBeenCalledWith({ name: 'Leaneo daily' }, { crons: [{ cronExpression: '0 1 * * *', isActive: true }], manual: null }, [
+    expect(jobsRepository.create).toHaveBeenCalledWith({ name: 'Leaneo daily' }, [{ cronExpression: '0 1 * * *', isActive: true }], [
       { type: JobTaskType.ANALYSIS, name: 'Slow API', resourceId: resource.id, repoId: repo.id, schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' },
     ]);
     expect(job.tasks).toEqual([
@@ -103,50 +101,51 @@ describe('JobsService', () => {
     ]);
   });
 
-  it('saves several cron triggers and one manual trigger with the offsets', async () => {
+  it('saves several cron triggers with the offsets', async () => {
     await jobsService.create({
       name: 'Leaneo daily',
       offsetDay: -1,
       offsetTime: 0,
-      triggers: [CRON, { ...CRON, cronExpression: '0 13 * * *', isActive: false }, { ...MANUAL, isActive: false }],
+      cronTriggers: [CRON, { cronExpression: '0 13 * * *', isActive: false }],
       tasks: [task],
     });
 
     expect(jobsRepository.create).toHaveBeenCalledWith(
       { name: 'Leaneo daily', offsetDay: -1, offsetTime: 0 },
-      {
-        crons: [
-          { cronExpression: '0 1 * * *', isActive: true },
-          { cronExpression: '0 13 * * *', isActive: false },
-        ],
-        manual: { isActive: false },
-      },
+      [
+        { cronExpression: '0 1 * * *', isActive: true },
+        { cronExpression: '0 13 * * *', isActive: false },
+      ],
       expect.any(Array),
     );
   });
 
-  it.each([
-    ['two manual triggers', [MANUAL, MANUAL]],
-    ['the same cron twice', [CRON, CRON]],
-  ])('rejects %s with JOB_TRIGGER_DUPLICATED', async (_, triggers) => {
-    await expect(responseOf(jobsService.create({ name: 'Leaneo daily', triggers, tasks: [task] }))).resolves.toEqual({ code: ErrorCode.JOB_TRIGGER_DUPLICATED });
+  it('saves a job without schedule, only run with Run', async () => {
+    await jobsService.create({ name: 'Leaneo manual', cronTriggers: [], tasks: [task] });
+
+    expect(jobsRepository.create).toHaveBeenCalledWith({ name: 'Leaneo manual' }, [], expect.any(Array));
+  });
+
+  it('rejects the same cron twice with JOB_CRON_TRIGGER_DUPLICATED', async () => {
+    await expect(responseOf(jobsService.create({ name: 'Leaneo daily', cronTriggers: [CRON, CRON], tasks: [task] }))).resolves.toEqual({
+      code: ErrorCode.JOB_CRON_TRIGGER_DUPLICATED,
+    });
     expect(jobsRepository.create).not.toHaveBeenCalled();
   });
 
-  it('lists the manual trigger first, then the cron triggers', async () => {
+  it('returns the cron triggers and offsets', async () => {
     await expect(jobsService.findOne('job-1')).resolves.toMatchObject({
       offsetDay: -1,
       offsetTime: 0,
-      triggers: [
-        { type: JobTriggerType.MANUAL, isActive: true },
-        { type: JobTriggerType.CRON, cronExpression: '0 1 * * *', isActive: true },
-        { type: JobTriggerType.CRON, cronExpression: '0 13 * * *', isActive: false },
+      cronTriggers: [
+        { cronExpression: '0 1 * * *', isActive: true },
+        { cronExpression: '0 13 * * *', isActive: false },
       ],
     });
   });
 
   it('emits the saved job so the scheduler picks it up', async () => {
-    const job = await jobsService.update('job-1', { triggers: [{ ...CRON, cronExpression: '0 2 * * *' }] });
+    const job = await jobsService.update('job-1', { cronTriggers: [{ cronExpression: '0 2 * * *' }] });
 
     expect(eventEmitter.emit).toHaveBeenCalledWith(JobEvent.SAVED, job);
   });
@@ -160,7 +159,7 @@ describe('JobsService', () => {
   it('saves nothing when a repo is missing', async () => {
     reposService.findOne.mockRejectedValue(new NotFoundException({ code: ErrorCode.REPO_NOT_FOUND }));
 
-    await expect(responseOf(jobsService.create({ name: 'Leaneo daily', triggers: [CRON], tasks: [task] }))).resolves.toEqual({
+    await expect(responseOf(jobsService.create({ name: 'Leaneo daily', cronTriggers: [CRON], tasks: [task] }))).resolves.toEqual({
       code: ErrorCode.REPO_NOT_FOUND,
     });
     expect(jobsRepository.create).not.toHaveBeenCalled();
@@ -175,7 +174,7 @@ describe('JobsService', () => {
   it('maps a duplicated name to JOB_ALREADY_EXISTS', async () => {
     jobsRepository.create.mockRejectedValue(new Prisma.PrismaClientKnownRequestError('failed', { code: 'P2002', clientVersion: 'test' }));
 
-    await expect(responseOf(jobsService.create({ name: 'Leaneo daily', triggers: [CRON], tasks: [task] }))).resolves.toEqual({
+    await expect(responseOf(jobsService.create({ name: 'Leaneo daily', cronTriggers: [CRON], tasks: [task] }))).resolves.toEqual({
       code: ErrorCode.JOB_ALREADY_EXISTS,
     });
   });

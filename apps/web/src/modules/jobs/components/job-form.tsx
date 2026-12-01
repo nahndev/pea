@@ -1,6 +1,6 @@
 'use client';
 
-import { AnalysisSchema, JobTaskType, JobTriggerType, MAX_JOB_OFFSET_DAYS, MAX_JOB_OFFSET_HOURS, MAX_JOB_TASKS } from '@tomato/constants';
+import { AnalysisSchema, JobTaskType, MAX_JOB_OFFSET_DAYS, MAX_JOB_OFFSET_HOURS, MAX_JOB_TASKS } from '@tomato/constants';
 import type { JobView } from '@tomato/types';
 import { Button, Input, Label } from '@tomato/ui';
 import { Plus } from 'lucide-react';
@@ -9,7 +9,6 @@ import { useState, type FormEvent } from 'react';
 import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
 import { useCreateJob, useUpdateJob } from '../hooks/use-jobs';
-import { canRunManually, cronTriggersOf } from '../job-triggers';
 import { DEFAULT_CRON_EXPRESSION, DEFAULT_TASK_TITLE, JOB_FIELD_ERRORS } from '../jobs.constants';
 import { jobSchema } from '../jobs.schemas';
 import { JobTaskFields, type TaskDraft } from './job-task-fields';
@@ -24,7 +23,7 @@ const newTask = (position: number): TaskDraft => ({ key: crypto.randomUUID(), na
 const newCron = (): CronDraft => ({ key: crypto.randomUUID(), cronExpression: DEFAULT_CRON_EXPRESSION, isActive: true });
 
 const toCronDrafts = (job?: JobView): CronDraft[] =>
-  job ? cronTriggersOf(job).map(({ cronExpression, isActive }) => ({ key: crypto.randomUUID(), cronExpression, isActive })) : [newCron()];
+  job ? job.cronTriggers.map(({ cronExpression, isActive }) => ({ key: crypto.randomUUID(), cronExpression, isActive })) : [newCron()];
 
 /** Empty counts as 0; anything else not a number fails validation */
 const toOffset = (value: FormDataEntryValue | null) => (value === null || String(value).trim() === '' ? 0 : Number(value));
@@ -48,7 +47,6 @@ export function JobForm({ job }: JobFormProps) {
   const update = useUpdateJob(job?.id ?? '');
   const { isPending, error: requestError } = job ? update : create;
   const [crons, setCrons] = useState<CronDraft[]>(() => toCronDrafts(job));
-  const [isManualActive, setIsManualActive] = useState(job ? canRunManually(job) : true);
   const [tasks, setTasks] = useState<TaskDraft[]>(() => toDrafts(job));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaved, setIsSaved] = useState(false);
@@ -76,10 +74,7 @@ export function JobForm({ job }: JobFormProps) {
     const form = new FormData(event.currentTarget);
     const parsed = jobSchema.safeParse({
       name: form.get('name'),
-      triggers: [
-        ...crons.map(({ cronExpression, isActive }) => ({ type: JobTriggerType.CRON, cronExpression, isActive })),
-        { type: JobTriggerType.MANUAL, isActive: isManualActive },
-      ],
+      cronTriggers: crons.map(({ cronExpression, isActive }) => ({ cronExpression, isActive })),
       offsetDay: toOffset(form.get('offsetDay')),
       offsetTime: toOffset(form.get('offsetTime')),
       tasks: tasks.map(({ key: _, ...task }) => ({ ...task, type: JobTaskType.ANALYSIS })),
@@ -102,14 +97,9 @@ export function JobForm({ job }: JobFormProps) {
       </div>
       <JobTriggerFields
         crons={crons}
-        isManualActive={isManualActive}
         errors={fieldErrors}
         disabled={isPending}
         onCronsChange={changeCrons}
-        onManualChange={(isActive) => {
-          setIsSaved(false);
-          setIsManualActive(isActive);
-        }}
         onAddCron={() => changeCrons((current) => [...current, newCron()])}
       />
       <fieldset className="flex flex-col gap-2" disabled={isPending}>

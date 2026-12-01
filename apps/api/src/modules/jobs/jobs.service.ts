@@ -1,32 +1,29 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { type AnalysisSchema, ErrorCode, JobEvent, type JobSortField, JobTaskType, JobTriggerType } from '@tomato/constants';
-import type { AnalysisTaskView, JobSummary, JobTriggerView, JobView } from '@tomato/types';
+import { type AnalysisSchema, ErrorCode, JobEvent, type JobSortField, JobTaskType } from '@tomato/constants';
+import type { AnalysisTaskView, JobSummary, JobView } from '@tomato/types';
 import { Prisma } from '../../generated/client';
 import { type Ordering, sortItems } from '../../common/sort/sort';
 import { AddOnsService } from '../add-ons/add-ons.service';
 import { ResourcesService } from '../resources/resources.service';
 import { ReposService } from '../repos/repos.service';
 import type { AnalysisTaskDto } from './dto/analysis-task.dto';
-import type { JobTriggerDto } from './dto/job-trigger.dto';
+import type { JobCronTriggerDto } from './dto/job-cron-trigger.dto';
 import { CreateJobDto } from './dto/create-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
 import { JobsRepository } from './jobs.repository';
-import type { AnalysisTaskData, JobToRun, JobTriggersData, JobWithTasks } from './jobs.types';
+import type { AnalysisTaskData, CronTriggerData, JobToRun, JobWithTasks } from './jobs.types';
 
 const UNIQUE_VIOLATION_CODE = 'P2002';
 const FOREIGN_KEY_VIOLATION_CODE = 'P2003';
 
 const SORT_VALUE: Record<JobSortField, (job: JobSummary) => string | number> = {
   name: ({ name }) => name,
-  cronExpression: ({ triggers }) => cronExpressionsOf(triggers).join(', '),
+  cronExpression: ({ cronTriggers }) => cronTriggers.map(({ cronExpression }) => cronExpression).join(', '),
   taskCount: ({ taskCount }) => taskCount,
-  isActive: ({ triggers }) => Number(triggers.some(({ isActive }) => isActive)),
+  isActive: ({ cronTriggers }) => Number(cronTriggers.some(({ isActive }) => isActive)),
   updatedAt: ({ updatedAt }) => Date.parse(updatedAt),
 };
-
-const cronExpressionsOf = (triggers: JobTriggerView[]) =>
-  triggers.flatMap((trigger) => (trigger.type === JobTriggerType.CRON ? [trigger.cronExpression] : []));
 
 const hasPrismaCode = (error: unknown, code: string) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 
@@ -55,15 +52,15 @@ export class JobsService {
     return job;
   }
 
-  async create({ tasks, triggers, ...data }: CreateJobDto): Promise<JobView> {
-    const triggerData = this.toTriggersData(triggers);
+  async create({ tasks, cronTriggers, ...data }: CreateJobDto): Promise<JobView> {
+    const triggerData = this.toCronTriggerData(cronTriggers);
     const taskData = await this.toTaskData(tasks);
     return this.emitSaved(this.toView(await this.save(() => this.jobsRepository.create(data, triggerData, taskData))));
   }
 
-  async update(id: string, { tasks, triggers, ...data }: UpdateJobDto): Promise<JobView> {
+  async update(id: string, { tasks, cronTriggers, ...data }: UpdateJobDto): Promise<JobView> {
     await this.findRecord(id);
-    const triggerData = triggers && this.toTriggersData(triggers);
+    const triggerData = cronTriggers && this.toCronTriggerData(cronTriggers);
     const taskData = tasks && (await this.toTaskData(tasks));
     return this.emitSaved(this.toView(await this.save(() => this.jobsRepository.update(id, data, triggerData, taskData))));
   }
@@ -85,15 +82,12 @@ export class JobsService {
     return job;
   }
 
-  /** At most one manual trigger and one trigger per cron expression */
-  private toTriggersData(triggers: JobTriggerDto[]): JobTriggersData {
-    const manuals = triggers.filter(({ type }) => type === JobTriggerType.MANUAL);
-    const crons = triggers.flatMap(({ type, cronExpression, isActive = true }) =>
-      type === JobTriggerType.CRON && cronExpression ? [{ cronExpression, isActive }] : [],
-    );
-    if (manuals.length > 1 || new Set(crons.map(({ cronExpression }) => cronExpression)).size < crons.length)
-      throw new BadRequestException({ code: ErrorCode.JOB_TRIGGER_DUPLICATED });
-    return { crons, manual: manuals[0] ? { isActive: manuals[0].isActive ?? true } : null };
+  /** One trigger per cron expression */
+  private toCronTriggerData(cronTriggers: JobCronTriggerDto[]): CronTriggerData[] {
+    const data = cronTriggers.map(({ cronExpression, isActive = true }) => ({ cronExpression, isActive }));
+    if (new Set(data.map(({ cronExpression }) => cronExpression)).size < data.length)
+      throw new BadRequestException({ code: ErrorCode.JOB_CRON_TRIGGER_DUPLICATED });
+    return data;
   }
 
   private async toTaskData(tasks: AnalysisTaskDto[]): Promise<AnalysisTaskData[]> {
@@ -115,15 +109,11 @@ export class JobsService {
     }
   }
 
-  private toSummary({ id, name, cronTriggers, manualTrigger, offsetDay, offsetTime, tasks, updatedAt }: JobWithTasks): JobSummary {
-    const triggers: JobTriggerView[] = [
-      ...(manualTrigger ? [{ type: JobTriggerType.MANUAL, isActive: manualTrigger.isActive }] : []),
-      ...cronTriggers.map(({ cronExpression, isActive }) => ({ type: JobTriggerType.CRON, cronExpression, isActive })),
-    ];
+  private toSummary({ id, name, cronTriggers, offsetDay, offsetTime, tasks, updatedAt }: JobWithTasks): JobSummary {
     return {
       id,
       name,
-      triggers,
+      cronTriggers: cronTriggers.map(({ cronExpression, isActive }) => ({ cronExpression, isActive })),
       offsetDay,
       offsetTime,
       taskCount: tasks.length,

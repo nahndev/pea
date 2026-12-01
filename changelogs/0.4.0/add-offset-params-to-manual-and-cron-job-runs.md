@@ -36,13 +36,13 @@
 ## Solutions
 
 - [x] Create `JobCronTrigger` and `JobManualTrigger`
-  - No trigger type on the job: a job has any number of `JobCronTrigger` (`job_cron_triggers`: `cron_expression`, `is_active`, unique per job) and at most one `JobManualTrigger` (`job_manual_triggers`: `is_active`).
-  - `is_active` moved from `jobs` to each trigger: the scheduler adds one cron per active cron trigger (`job:<jobId>:<index>`); Run (`POST /rest/job-histories`) needs an active manual trigger, else `422 JOB_MANUAL_RUN_DISABLED`.
+  - No trigger type on the job: a job has any number of `JobCronTrigger` (`job_cron_triggers`: `cron_expression`, `is_active`, unique per job). `is_active` moved from `jobs` to each cron trigger; the scheduler adds one cron per active one (`job:<jobId>:<index>`).
+  - `JobManualTrigger` was dropped (migration `remove_job_manual_trigger`): every job can always be run with Run, so a job without schedule is a manual job.
   - A scheduled run stores the cron expression that fired it in `params.cronExpression` (`null` for Run).
 - [x] Add `offsetDay` and `offsetTime` for `Job`
   - `offset_day` (days, ±`MAX_JOB_OFFSET_DAYS` 365) and `offset_time` (hours, ±`MAX_JOB_OFFSET_HOURS` 23), default 0.
   - A run fills `{date}` / `{time}` with `runAt` + offsets (`toLogTime`: days on the calendar of `TZ`, then hours). The history keeps `runAt`, `logAt`, `offsetDay`, `offsetTime`; the run page shows the log date with its offset.
-- [x] API: jobs take `triggers: [{ type: CRON | MANUAL, cronExpression?, isActive? }]` (1 to `MAX_JOB_TRIGGERS` 10, a duplicated cron or a second manual trigger: `400 JOB_TRIGGER_DUPLICATED`), `offsetDay`, `offsetTime`; `cronExpression` / `isActive` are gone from the job.
-- [x] Migration `add_job_triggers_and_offsets`: each existing job keeps its cron and active state as a cron trigger and gets an active manual trigger, so it runs and can be Run as before.
-- [x] Web: the job form edits the triggers (an **Allow Run** switch, schedules with their own Active switch, add/remove) and the log date offset in days and hours. The jobs list shows every schedule (paused ones struck through) and a status `Scheduled` / `Run only` / `Paused`. Run shows only when the manual trigger is active; the menu badge counts jobs with an active schedule.
+- [x] API: jobs take `cronTriggers: [{ cronExpression, isActive? }]` (0 to `MAX_JOB_CRON_TRIGGERS` 10, a duplicated cron: `400 JOB_CRON_TRIGGER_DUPLICATED`), `offsetDay`, `offsetTime`; `cronExpression` / `isActive` are gone from the job.
+- [x] Migration `add_job_triggers_and_offsets`: each existing job keeps its cron and active state as a cron trigger.
+- [x] Web: the job form edits the schedules (each with its own Active switch, add/remove) and the log date offset in days and hours. The jobs list shows every schedule (paused ones struck through) and a status `Scheduled` / `Manual`; Run is on every job; the menu badge counts jobs with an active schedule.
 - [ ] Out of scope: picking an offset or a date when clicking Run (the job offsets apply).

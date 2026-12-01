@@ -7,7 +7,6 @@ import { ErrorState } from '@/shared/components/error-state';
 import { PageHeader } from '@/shared/components/page-header';
 import { buildHref } from '@/shared/lib/pagination';
 import { useJob } from '../hooks/use-jobs';
-import { canRunManually } from '../job-triggers';
 import { JobDeleteSection } from './job-delete-section';
 import { JobForm } from './job-form';
 
@@ -28,7 +27,7 @@ export function JobDetailView({ jobId, historyParams }: JobDetailViewProps) {
         <PageHeader title={data.name} description="Changes apply from the next run.">
           <Breadcrumbs entries={[{ label: 'Jobs', href: '/jobs' }, { label: data.name }]} />
         </PageHeader>
-        {canRunManually(data) ? <RunJobButton jobId={jobId} /> : null}
+        <RunJobButton jobId={jobId} />
       </div>
       <JobForm key={data.updatedAt} job={data} />
       <section className="flex flex-col gap-3">

@@ -9,7 +9,7 @@ import type { JobRunnerService } from './job-runner.service';
 
 describe('JobHistoriesService', () => {
   const at = new Date('2026-11-30T01:00:00.000Z');
-  const job = { id: 'job-1', name: 'Leaneo daily', offsetDay: -2, offsetTime: -1, manualTrigger: { isActive: true }, tasks: [{}, {}] } as unknown as JobToRun;
+  const job = { id: 'job-1', name: 'Leaneo daily', offsetDay: -2, offsetTime: -1, tasks: [{}, {}] } as unknown as JobToRun;
   const logAt = new Date('2026-11-28T00:00:00.000Z');
   const user = { id: 'user-1', name: 'Admin', username: 'admin' };
   const record = (overrides: Partial<JobHistoryRecord> = {}): JobHistoryRecord => ({
@@ -68,16 +68,6 @@ describe('JobHistoriesService', () => {
     await jobHistoriesService.start(job.id, JobTrigger.SCHEDULE, null, at, '0 1 * * *');
 
     expect(jobHistoriesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ cronExpression: '0 1 * * *' }) }));
-  });
-
-  it.each([
-    ['no manual trigger', null],
-    ['a paused manual trigger', { isActive: false }],
-  ])('refuses Run on a job with %s', async (_, manualTrigger) => {
-    jobsService.findToRun.mockResolvedValue({ ...job, manualTrigger } as unknown as JobToRun);
-
-    await expect(responseOf(jobHistoriesService.start(job.id, JobTrigger.MANUAL, user))).resolves.toEqual({ code: ErrorCode.JOB_MANUAL_RUN_DISABLED });
-    await expect(jobHistoriesService.start(job.id, JobTrigger.SCHEDULE, null, at, '0 1 * * *')).resolves.toBeDefined();
   });
 
   it('refuses a second run of the same job until the first ends', async () => {

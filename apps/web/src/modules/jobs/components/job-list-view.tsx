@@ -16,14 +16,10 @@ import { buildHref } from '@/shared/lib/pagination';
 import { SortTable } from '@/shared/lib/sort.constants';
 import { describeCron } from '../cron-description';
 import { useJobs } from '../hooks/use-jobs';
-import { canRunManually, cronTriggersOf, isScheduled } from '../job-triggers';
+import { isScheduled } from '../job-triggers';
 import type { JobListParams } from '../jobs.schemas';
 
-const statusOf = (job: JobSummary): StatusStyle => {
-  if (isScheduled(job)) return { label: 'Scheduled', intent: 'success' };
-  if (canRunManually(job)) return { label: 'Run only', intent: 'info' };
-  return { label: 'Paused', intent: 'neutral' };
-};
+const statusOf = (job: JobSummary): StatusStyle => (isScheduled(job) ? { label: 'Scheduled', intent: 'success' } : { label: 'Manual', intent: 'neutral' });
 
 interface JobListViewProps {
   params: JobListParams;
@@ -75,13 +71,13 @@ export function JobListView({ params, extraParams }: JobListViewProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-1">
-                      {cronTriggersOf(job).map(({ cronExpression, isActive }) => (
+                      {job.cronTriggers.map(({ cronExpression, isActive }) => (
                         <div key={cronExpression} className={isActive ? undefined : 'text-muted-foreground line-through'}>
                           <div className="font-mono text-sm">{cronExpression}</div>
                           <div className="text-xs text-muted-foreground">{describeCron(cronExpression)}</div>
                         </div>
                       ))}
-                      {cronTriggersOf(job).length ? null : <span className="text-sm text-muted-foreground">No schedule</span>}
+                      {job.cronTriggers.length ? null : <span className="text-sm text-muted-foreground">No schedule</span>}
                     </div>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{job.taskCount}</TableCell>
@@ -89,7 +85,9 @@ export function JobListView({ params, extraParams }: JobListViewProps) {
                     <StatusBadge style={statusOf(job)} hasDot />
                   </TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(job.updatedAt)}</TableCell>
-                  <TableCell className="text-right">{canRunManually(job) ? <RunJobButton jobId={job.id} isCompact /> : null}</TableCell>
+                  <TableCell className="text-right">
+                    <RunJobButton jobId={job.id} isCompact />
+                  </TableCell>
                 </LinkTableRow>
               ))}
             </TableBody>

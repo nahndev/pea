@@ -1,14 +1,14 @@
 import { HttpException, Injectable, Logger, type OnApplicationBootstrap } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import { SchedulerRegistry } from "@nestjs/schedule";
-import { JobEvent, JobTrigger, JobTriggerType } from "@tomato/constants";
+import { JobEvent, JobTrigger } from "@tomato/constants";
 import type { JobSummary } from "@tomato/types";
 import { CronJob } from "cron";
 import { JobsService } from "../jobs/jobs.service";
 import { JOB_CRON_PREFIX } from "./job-histories.constants";
 import { JobHistoriesService } from "./job-histories.service";
 
-type ScheduledJob = Pick<JobSummary, "id" | "triggers">;
+type ScheduledJob = Pick<JobSummary, "id" | "cronTriggers">;
 
 const cronPrefix = (jobId: string) => `${JOB_CRON_PREFIX}${jobId}:`;
 
@@ -30,10 +30,10 @@ export class JobSchedulerService implements OnApplicationBootstrap {
   }
 
   @OnEvent(JobEvent.SAVED)
-  schedule({ id, triggers }: ScheduledJob): void {
+  schedule({ id, cronTriggers }: ScheduledJob): void {
     this.unschedule({ id });
-    triggers.forEach((trigger, index) => {
-      if (trigger.type !== JobTriggerType.CRON || !trigger.isActive) return;
+    cronTriggers.forEach((trigger, index) => {
+      if (!trigger.isActive) return;
       try {
         const cronJob = CronJob.from({
           cronTime: trigger.cronExpression,

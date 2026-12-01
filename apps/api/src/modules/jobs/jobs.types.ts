@@ -2,7 +2,6 @@ import type { Prisma } from '../../generated/client';
 
 const TRIGGER_INCLUDE = {
   cronTriggers: { orderBy: { id: 'asc' } },
-  manualTrigger: true,
 } satisfies Prisma.JobInclude;
 
 export const JOB_INCLUDE = {
@@ -29,9 +28,9 @@ export interface JobData {
   offsetTime?: number;
 }
 
-export interface JobTriggersData {
-  crons: { cronExpression: string; isActive: boolean }[];
-  manual: { isActive: boolean } | null;
+export interface CronTriggerData {
+  cronExpression: string;
+  isActive: boolean;
 }
 
 export interface AnalysisTaskData {

@@ -37,7 +37,6 @@ describe('JobRunnerService', () => {
     offsetDay: 0,
     offsetTime: 0,
     cronTriggers: [],
-    manualTrigger: null,
     createdAt: at,
     updatedAt: at,
     tasks: ids.map(task),

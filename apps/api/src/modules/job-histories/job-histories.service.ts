@@ -1,5 +1,5 @@
-import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
-import { ErrorCode, JobHistoryStatus, JobTrigger, JobTaskStatus } from '@tomato/constants';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ErrorCode, JobHistoryStatus, type JobTrigger, JobTaskStatus } from '@tomato/constants';
 import type { JobHistoryError, JobHistoryLog, JobHistoryParams, JobHistorySummary, JobHistoryTaskDetail, JobHistoryView, Paginated, UserSummary } from '@tomato/types';
 import { JobsService } from '../jobs/jobs.service';
 import { ListJobHistoriesQueryDto } from './dto/list-job-histories-query.dto';
@@ -34,7 +34,6 @@ export class JobHistoriesService {
   /** Saves a running history and runs the job in the background; `cronExpression` is the schedule that started it */
   async start(jobId: string, trigger: JobTrigger, user: UserSummary | null, runAt = new Date(), cronExpression: string | null = null): Promise<JobHistorySummary> {
     const job = await this.jobsService.findToRun(jobId);
-    if (trigger === JobTrigger.MANUAL && !job.manualTrigger?.isActive) throw new UnprocessableEntityException({ code: ErrorCode.JOB_MANUAL_RUN_DISABLED });
     if (this.runningJobIds.has(jobId)) throw new ConflictException({ code: ErrorCode.JOB_ALREADY_RUNNING });
     this.runningJobIds.add(jobId);
     try {

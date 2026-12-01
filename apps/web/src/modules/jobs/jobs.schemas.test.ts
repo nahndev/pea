@@ -1,4 +1,4 @@
-import { AnalysisSchema, JobTaskType, JobTriggerType } from '@tomato/constants';
+import { AnalysisSchema, JobTaskType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import { jobSchema } from './jobs.schemas';
 
@@ -8,9 +8,8 @@ const messages = (input: unknown) => {
 };
 
 const task = { type: JobTaskType.ANALYSIS, name: 'Slow API', resourceId: 'source-1', repoId: 'repo-1', schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' };
-const cron = { type: JobTriggerType.CRON, cronExpression: '0 1 * * *', isActive: true };
-const manual = { type: JobTriggerType.MANUAL, isActive: true };
-const valid = { name: 'Leaneo daily', triggers: [cron, manual], offsetDay: -1, offsetTime: 0, tasks: [task] };
+const cron = { cronExpression: '0 1 * * *', isActive: true };
+const valid = { name: 'Leaneo daily', cronTriggers: [cron], offsetDay: -1, offsetTime: 0, tasks: [task] };
 
 describe('jobSchema', () => {
   it('accepts a daily job', () => {
@@ -22,17 +21,16 @@ describe('jobSchema', () => {
   });
 
   it('rejects a cron with a missing field and points to its trigger', () => {
-    expect(messages({ ...valid, triggers: [cron, { ...cron, cronExpression: '0 1 * *' }] })).toEqual(['triggers.1.cronExpression:invalid_cron']);
+    expect(messages({ ...valid, cronTriggers: [cron, { ...cron, cronExpression: '0 1 * *' }] })).toEqual(['cronTriggers.1.cronExpression:invalid_cron']);
   });
 
-  it('accepts a job that only runs from the web, or several schedules', () => {
-    expect(messages({ ...valid, triggers: [manual] })).toEqual([]);
-    expect(messages({ ...valid, triggers: [cron, { ...cron, cronExpression: '0 13 * * *', isActive: false }] })).toEqual([]);
+  it('accepts a job without schedule, or several schedules', () => {
+    expect(messages({ ...valid, cronTriggers: [] })).toEqual([]);
+    expect(messages({ ...valid, cronTriggers: [cron, { ...cron, cronExpression: '0 13 * * *', isActive: false }] })).toEqual([]);
   });
 
-  it('rejects the same schedule twice and a job without trigger', () => {
-    expect(messages({ ...valid, triggers: [cron, cron] })).toEqual(['triggers:duplicated_cron']);
-    expect(messages({ ...valid, triggers: [] })).toEqual(['triggers:triggers_required']);
+  it('rejects the same schedule twice', () => {
+    expect(messages({ ...valid, cronTriggers: [cron, cron] })).toEqual(['cronTriggers:duplicated_cron']);
   });
 
   it.each([
