@@ -19,6 +19,9 @@ export const RuleType = {
   LONG_FRAME_PAGE: 'LONG_FRAME_PAGE',
   CHATTY_PAGE: 'CHATTY_PAGE',
   ABORTED_PAGE: 'ABORTED_PAGE',
+  N_PLUS_ONE_QUERY: 'N_PLUS_ONE_QUERY',
+  HEAVY_N_PLUS_ONE: 'HEAVY_N_PLUS_ONE',
+  N_PLUS_ONE_ENDPOINT: 'N_PLUS_ONE_ENDPOINT',
 } as const;
 
 export type RuleType = (typeof RuleType)[keyof typeof RuleType];

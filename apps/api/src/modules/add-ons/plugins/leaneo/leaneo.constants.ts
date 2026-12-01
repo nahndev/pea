@@ -60,3 +60,15 @@ export const ID_SEGMENT = /^(-?\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export const ID_PLACEHOLDER = '{id}';
 
 export const MS_PER_SECOND = 1000;
+
+/** Monolog `LineFormatter` line: `[datetime] channel.LEVEL: message {context} [extra]` */
+export const MONOLOG_LINE = /^\[(?<datetime>[^\]]+)\]\s+[\w.-]+\.[A-Z]+:\s.*?\s(?<context>\{.*\})\s+(?:\[.*\]|\{.*\})\s*$/;
+
+/** Literal values and variable `IN` lists of a statement replaced by `?`, in order, so one query keeps one text and no value is copied */
+export const SQL_REPLACEMENTS: readonly [RegExp, string][] = [
+  [/'(?:[^']|'')*'/g, '?'],
+  [/(?<![\w$."])-?\d+(?:\.\d+)?(?![\w"])/g, '?'],
+  [/\bIN\s*\(\s*\?(?:\s*,\s*\?)*\s*\)/gi, 'IN (?)'],
+  [/\s+/g, ' '],
+];
+export const MAX_QUERY_LENGTH = 4000;

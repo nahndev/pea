@@ -13,6 +13,9 @@ import { FrequentErrorRuleConfig } from './frequent-error-rule-config';
 import { ErrorEndpointRuleConfig } from './error-endpoint-rule-config';
 import { PAGE_RULE_CONFIG } from '../../rules.constants';
 import { PageRuleConfig } from './page-rule-config';
+import { NPlusOneQueryRuleConfig } from './n-plus-one-query-rule-config';
+import { HeavyNPlusOneRuleConfig } from './heavy-n-plus-one-rule-config';
+import { NPlusOneEndpointRuleConfig } from './n-plus-one-endpoint-rule-config';
 
 const RULE_CONFIG_BY_TYPE: Partial<Record<RuleType, ComponentType<RuleConfigProps>>> = {
   [RuleType.P50_FAILURE]: LatencyRuleConfig,
@@ -30,6 +33,9 @@ const RULE_CONFIG_BY_TYPE: Partial<Record<RuleType, ComponentType<RuleConfigProp
   [RuleType.CRITICAL_ERROR]: CriticalErrorRuleConfig,
   [RuleType.FREQUENT_ERROR]: FrequentErrorRuleConfig,
   [RuleType.ERROR_ENDPOINT]: ErrorEndpointRuleConfig,
+  [RuleType.N_PLUS_ONE_QUERY]: NPlusOneQueryRuleConfig,
+  [RuleType.HEAVY_N_PLUS_ONE]: HeavyNPlusOneRuleConfig,
+  [RuleType.N_PLUS_ONE_ENDPOINT]: NPlusOneEndpointRuleConfig,
   ...Object.fromEntries(Object.keys(PAGE_RULE_CONFIG).map((type) => [type, PageRuleConfig])),
 };
 

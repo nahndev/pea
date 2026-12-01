@@ -8,7 +8,7 @@ import {
   FRONTEND_REQUEST_COUNT_COLUMN,
   FRONTEND_VISIBLE_COLUMN,
 } from '../files/frontend-page-loads';
-import type { ErrorGroupRule, LatencyStat, PageRule, RateDefinition, RuleConfig } from './rules.types';
+import type { ErrorGroupRule, LatencyStat, PageRule, RateDefinition, RepeatedQueryRow, RepeatedQueryRule, RuleConfig } from './rules.types';
 
 export const DEFAULT_MIN_REQUESTS = 10;
 export const ROUTE_PERCENTILE = 0.95;
@@ -16,6 +16,8 @@ export const ROUTE_PERCENTILE = 0.95;
 export const MAX_BUG_ISSUES = 100;
 /** Issues created per frontend rule, worst first */
 export const MAX_FRONTEND_ISSUES = 100;
+/** Issues created per N+1 rule, worst first */
+export const MAX_N_PLUS_ONE_ISSUES = 100;
 export const MAX_ISSUE_MESSAGE_LENGTH = 200;
 
 export const SERVER_ERROR_CONDITION = `${API_METRIC_STATUS_CODE_COLUMN} BETWEEN 500 AND 599`;
@@ -73,6 +75,32 @@ export const PAGE_RULE_BY_TYPE: ReadonlyMap<string, PageRule> = new Map([
   ],
 ]);
 
+const onEndpoints = (count: number) => `${count} endpoint${count === 1 ? '' : 's'}`;
+
+/** Aggregates per statement: `detections` (requests), `max_repeats`, `endpoints` */
+export const REPEATED_QUERY_RULE_BY_TYPE: ReadonlyMap<string, RepeatedQueryRule> = new Map([
+  [
+    RuleType.N_PLUS_ONE_QUERY,
+    {
+      value: 'detections',
+      limit: 'minCount',
+      isStrict: false,
+      describe: ({ detections, maxRepeats, endpoints }: RepeatedQueryRow) =>
+        `Repeated in ${detections} requests on ${onEndpoints(endpoints)}, up to ${maxRepeats} times per request`,
+    },
+  ],
+  [
+    RuleType.HEAVY_N_PLUS_ONE,
+    {
+      value: 'max_repeats',
+      limit: 'maxRepeats',
+      isStrict: true,
+      describe: ({ maxRepeats, worstEndpoint }: RepeatedQueryRow, limit: number) =>
+        `Ran ${maxRepeats} times in one request${worstEndpoint ? ` of ${worstEndpoint}` : ''}, above ${limit}`,
+    },
+  ],
+]);
+
 export const CONFIG_FIELDS_BY_RULE_TYPE: Readonly<Record<RuleType, readonly (keyof RuleConfig)[]>> = {
   [RuleType.P50_FAILURE]: ['thresholdMs'],
   [RuleType.P90_FAILURE]: ['thresholdMs'],
@@ -94,4 +122,7 @@ export const CONFIG_FIELDS_BY_RULE_TYPE: Readonly<Record<RuleType, readonly (key
   [RuleType.LONG_FRAME_PAGE]: ['thresholdMs', 'minLoads'],
   [RuleType.CHATTY_PAGE]: ['maxRequests', 'minLoads'],
   [RuleType.ABORTED_PAGE]: ['maxPercent', 'minLoads'],
+  [RuleType.N_PLUS_ONE_QUERY]: ['minCount'],
+  [RuleType.HEAVY_N_PLUS_ONE]: ['maxRepeats'],
+  [RuleType.N_PLUS_ONE_ENDPOINT]: ['minCount'],
 };

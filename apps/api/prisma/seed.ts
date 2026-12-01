@@ -28,6 +28,9 @@ const RULES = [
   { schema: AnalysisSchema.FRONTEND, type: RuleType.LONG_FRAME_PAGE, description: 'Janky page', severity: Severity.LOW, config: { thresholdMs: 1000, minLoads: 5 } },
   { schema: AnalysisSchema.FRONTEND, type: RuleType.CHATTY_PAGE, description: 'Page with many requests', severity: Severity.LOW, config: { maxRequests: 50, minLoads: 5 } },
   { schema: AnalysisSchema.FRONTEND, type: RuleType.ABORTED_PAGE, description: 'Often aborted page', severity: Severity.LOW, config: { maxPercent: 30, minLoads: 5 } },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: RuleType.HEAVY_N_PLUS_ONE, description: 'Heavy N+1 query', severity: Severity.HIGH, config: { maxRepeats: 100 } },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: RuleType.N_PLUS_ONE_QUERY, description: 'Frequent N+1 query', severity: Severity.MEDIUM, config: { minCount: 10 } },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: RuleType.N_PLUS_ONE_ENDPOINT, description: 'Endpoint with N+1 queries', severity: Severity.LOW, config: { minCount: 20 } },
 ];
 
 const METRICS = [
@@ -67,6 +70,19 @@ const METRICS = [
   { schema: AnalysisSchema.FRONTEND, type: MetricType.MEDIUM_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Medium issues' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.LOW_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Low issues' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.INFO_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Info issues' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.N_PLUS_ONE_COUNT, unit: MetricUnit.COUNT, description: 'N+1 queries detected' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.N_PLUS_ONE_QUERY_COUNT, unit: MetricUnit.COUNT, description: 'Distinct N+1 statements' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.N_PLUS_ONE_ENDPOINT_COUNT, unit: MetricUnit.COUNT, description: 'Endpoints with N+1 queries' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.REPEATED_QUERY_COUNT, unit: MetricUnit.COUNT, description: 'Repeated query runs' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.QUERY_REPEATS_P95, unit: MetricUnit.COUNT, description: 'P95 runs per N+1 query' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.MAX_QUERY_REPEATS, unit: MetricUnit.COUNT, description: 'Max runs of a statement in one request' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.QUERY_N_PLUS_ONE_COUNT, unit: MetricUnit.COUNT, description: 'N+1 detections per statement' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.ENDPOINT_N_PLUS_ONE_COUNT, unit: MetricUnit.COUNT, description: 'N+1 detections per endpoint' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.BLOCKER_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Blocker issues' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.HIGH_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'High issues' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.MEDIUM_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Medium issues' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.LOW_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Low issues' },
+  { schema: AnalysisSchema.N_PLUS_ONE, type: MetricType.INFO_ISSUE_COUNT, unit: MetricUnit.COUNT, description: 'Info issues' },
 ];
 
 const CONDITIONS = [
@@ -83,20 +99,28 @@ const CONDITIONS = [
   { schema: AnalysisSchema.FRONTEND, metricType: MetricType.PAGE_RELOAD_P95, operator: MetricConditionOperator.GT, threshold: 10000 },
   { schema: AnalysisSchema.FRONTEND, metricType: MetricType.BLOCKER_ISSUE_COUNT, operator: MetricConditionOperator.GT, threshold: 0 },
   { schema: AnalysisSchema.FRONTEND, metricType: MetricType.HIGH_ISSUE_COUNT, operator: MetricConditionOperator.GT, threshold: 0 },
+  { schema: AnalysisSchema.N_PLUS_ONE, metricType: MetricType.BLOCKER_ISSUE_COUNT, operator: MetricConditionOperator.GT, threshold: 0 },
+  { schema: AnalysisSchema.N_PLUS_ONE, metricType: MetricType.HIGH_ISSUE_COUNT, operator: MetricConditionOperator.GT, threshold: 0 },
 ];
 
 /** Default Chart settings, applied to metrics never configured */
-const DEFAULT_CARD_METRIC_TYPES: string[] = [MetricType.P50, MetricType.P90, MetricType.P95];
+const DEFAULT_CARD_METRIC_TYPES: string[] = [
+  MetricType.P50,
+  MetricType.P90,
+  MetricType.P95,
+  MetricType.N_PLUS_ONE_COUNT,
+  MetricType.N_PLUS_ONE_QUERY_COUNT,
+  MetricType.MAX_QUERY_REPEATS,
+];
 const DEFAULT_TREND_METRIC_TYPES: string[] = [
   MetricType.P50,
   MetricType.P90,
   MetricType.P95,
-  MetricType.CONNECTIONS,
-  MetricType.WAITING_LOCKS,
-  MetricType.DEADLOCKS,
   MetricType.ERROR_COUNT,
   MetricType.CRITICAL_ERROR_COUNT,
   MetricType.ERROR_GROUP_COUNT,
+  MetricType.N_PLUS_ONE_QUERY_COUNT,
+  MetricType.N_PLUS_ONE_ENDPOINT_COUNT,
 ];
 
 /** Replaced metric types, deleted with their results and conditions */

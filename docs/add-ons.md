@@ -40,6 +40,7 @@ storage, so a 50 MB log is never held in memory; the temporary files are removed
 | `slow-api`   | `API`, `QUERY` | `slow_api.log`   | [api_metric](api_metric.md) |
 | `exceptions` | `BUG`          | `exceptions.log` | [bug_log](bug_log.md)       |
 | `frontend-performance` | `FRONTEND` | `frontend_performance.log` | [frontend_metric](frontend_metric.md) |
+| `queries`    | `N_PLUS_ONE`   | `queries.log`    | [n_plus_one_log](n_plus_one_log.md) |
 
 ### `slow-api`
 
@@ -132,6 +133,45 @@ One line in, one `frontend_metric` line out.
 
 `context.batch` (session, tenant and account ids) and `detail.slowRequests` (urls) are dropped.
 Lines that are blank, not valid JSON, or have no non-negative `context.metric.duration` are skipped and counted.
+
+### `queries`
+
+Converts a Monolog `queries.log` file (channel `query`, e.g. `storage/logs/queries/<env>-<date>.log`) to the NDJSON
+format of the N+1 query log ([n_plus_one_log.md](n_plus_one_log.md)), for the `N_PLUS_ONE` schema.
+
+#### Input
+
+One Monolog line per statement repeated in one request, written by the `LineFormatter`:
+
+```
+[2026-11-27T02:43:49.519419+00:00] query.WARNING: Potential N+1 query detected {"method":"POST","path":"/api/prestataire/create_prestataire","count":51,"sql":"SELECT t0.id AS id_1, t0.name AS name_2 FROM menu_item t0 WHERE t0.id = ?"} []
+```
+
+Lines of the `JsonFormatter` (`{"message":…,"context":{…},"datetime":…}`) are read too.
+
+#### Mapping
+
+One line in, one `n_plus_one_log` line out.
+
+| n_plus_one_log        | Source                                                                           |
+| --------------------- | -------------------------------------------------------------------------------- |
+| `@timestamp`          | `datetime`, ISO 8601 in UTC (milliseconds)                                       |
+| `http.request.method` | `context.method`, upper-cased                                                    |
+| `url.path`            | `context.path` without query string, numeric and UUID segments replaced by `{id}` |
+| `db.query.text`       | `context.sql`, normalised (see below), 4000 characters                           |
+| `db.query.count`      | `context.count`                                                                  |
+
+Normalising replaces string literals (`'…'`) and numbers by `?`, a list of placeholders `IN (?, ?, ?)` by `IN (?)`,
+and collapses whitespace. Identifiers (`t0`, `id_1`, `"col1"`) and placeholders (`?`, `$1`) are kept. So one query
+keeps one text whatever its parameters and no value is copied; a JSON key in raw SQL (`->>'type'`) becomes `?` too.
+
+Lines that are blank, not a Monolog line, or have no `context.sql` or no positive integer `context.count` are
+skipped and counted.
+
+#### Example
+
+The 2026-11-27 test log: 43063 lines converted, 0 skipped; 67 statements on 33 endpoints (1584 paths before ids are
+replaced); 1.29 million repeated runs, up to 1000 in one request.
 
 ## Adding an add-on
 

@@ -8,6 +8,6 @@ export const schemaParamsSchema = z.object({
 export const schemaSlugParamsSchema = z.object({
   type: z
     .string()
-    .transform((value) => value.toUpperCase())
+    .transform((value) => value.toUpperCase().replaceAll('-', '_'))
     .pipe(z.enum(analysisSchemaValues)),
 });

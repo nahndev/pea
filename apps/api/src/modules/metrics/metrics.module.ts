@@ -9,6 +9,8 @@ import { ErrorCountHandler } from './handlers/bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './handlers/bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './handlers/frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './handlers/frontend/page-percentile.handler';
+import { NPlusOneOccurrencesHandler } from './handlers/n-plus-one/n-plus-one-occurrences.handler';
+import { NPlusOneStatHandler } from './handlers/n-plus-one/n-plus-one-stat.handler';
 import { MetricResultsRepository } from './metric-results.repository';
 import { MetricsController } from './metrics.controller';
 import { MetricsRepository } from './metrics.repository';
@@ -28,6 +30,8 @@ import { MetricsService } from './metrics.service';
     ErrorOccurrencesHandler,
     PageLoadStatHandler,
     PagePercentileHandler,
+    NPlusOneStatHandler,
+    NPlusOneOccurrencesHandler,
     MetricHandlerFactory,
   ],
   exports: [MetricsService],

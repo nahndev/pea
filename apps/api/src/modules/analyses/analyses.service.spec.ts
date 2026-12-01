@@ -414,6 +414,7 @@ describe("AnalysesService reads", () => {
         QUERY: 0,
         BUG: 1,
         FRONTEND: 0,
+        N_PLUS_ONE: 0,
       });
       expect(analysesRepository.countBySchema).toHaveBeenCalledWith("br-1");
     });

@@ -9,6 +9,8 @@ import { SlowRouteHandler } from './api/slow-route.handler';
 import { ErrorGroupHandler } from './bug/error-group.handler';
 import { ErrorEndpointHandler } from './bug/error-endpoint.handler';
 import { PageRuleHandler } from './frontend/page-rule.handler';
+import { NPlusOneEndpointHandler } from './n-plus-one/n-plus-one-endpoint.handler';
+import { RepeatedQueryHandler } from './n-plus-one/repeated-query.handler';
 
 @Injectable()
 export class RuleHandlerFactory {
@@ -23,6 +25,8 @@ export class RuleHandlerFactory {
     errorGroupHandler: ErrorGroupHandler,
     errorEndpointHandler: ErrorEndpointHandler,
     pageRuleHandler: PageRuleHandler,
+    repeatedQueryHandler: RepeatedQueryHandler,
+    nPlusOneEndpointHandler: NPlusOneEndpointHandler,
   ) {
     this.handlers = new Map<string, RuleHandler>([
       [RuleType.P50_FAILURE, latencyHandler],
@@ -45,6 +49,9 @@ export class RuleHandlerFactory {
       [RuleType.LONG_FRAME_PAGE, pageRuleHandler],
       [RuleType.CHATTY_PAGE, pageRuleHandler],
       [RuleType.ABORTED_PAGE, pageRuleHandler],
+      [RuleType.N_PLUS_ONE_QUERY, repeatedQueryHandler],
+      [RuleType.HEAVY_N_PLUS_ONE, repeatedQueryHandler],
+      [RuleType.N_PLUS_ONE_ENDPOINT, nPlusOneEndpointHandler],
     ]);
   }
 

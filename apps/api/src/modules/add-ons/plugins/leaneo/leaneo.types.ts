@@ -34,3 +34,12 @@ export interface PageLoad {
   longFrameDuration?: number;
   addedNodes?: number;
 }
+
+/** One line of an n_plus_one_log file (docs/n_plus_one_log.md) */
+export interface RepeatedQuery {
+  '@timestamp'?: string;
+  'http.request.method'?: string;
+  'url.path'?: string;
+  'db.query.text': string;
+  'db.query.count': number;
+}

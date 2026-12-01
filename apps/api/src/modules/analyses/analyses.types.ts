@@ -56,7 +56,7 @@ export interface MetricTrendPick {
 /** What rule and metric handlers read from an analysis, built once per run */
 export interface AnalysisContext {
   schema: AnalysisSchema;
-  /** Absolute path of the uploaded log: api_metric, bug_log for `BUG` or frontend_metric for `FRONTEND` */
+  /** Absolute path of the uploaded log: api_metric, bug_log for `BUG`, frontend_metric for `FRONTEND` or n_plus_one_log for `N_PLUS_ONE` */
   logPath: string;
 }
 

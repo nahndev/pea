@@ -8,6 +8,8 @@ import { SlowRouteHandler } from './handlers/api/slow-route.handler';
 import { ErrorGroupHandler } from './handlers/bug/error-group.handler';
 import { ErrorEndpointHandler } from './handlers/bug/error-endpoint.handler';
 import { PageRuleHandler } from './handlers/frontend/page-rule.handler';
+import { NPlusOneEndpointHandler } from './handlers/n-plus-one/n-plus-one-endpoint.handler';
+import { RepeatedQueryHandler } from './handlers/n-plus-one/repeated-query.handler';
 import { RulesController } from './rules.controller';
 import { RulesRepository } from './rules.repository';
 import { RulesService } from './rules.service';
@@ -25,6 +27,8 @@ import { RulesService } from './rules.service';
     ErrorGroupHandler,
     ErrorEndpointHandler,
     PageRuleHandler,
+    RepeatedQueryHandler,
+    NPlusOneEndpointHandler,
     RuleHandlerFactory,
   ],
   exports: [RulesService, RuleHandlerFactory],

@@ -68,6 +68,16 @@ describe('createAnalysisSchema', () => {
     });
   });
 
+  describe('n+1 query', () => {
+    it('accepts an N+1 query log', () => {
+      expect(createAnalysisSchema.parse({ ...base, schema: 'N_PLUS_ONE', n_plus_one_log: file(), addOn: 'leaneo' })).toMatchObject({ schema: 'N_PLUS_ONE', addOn: 'leaneo' });
+    });
+
+    it('requires the N+1 query log, not the API metric log', () => {
+      expect(messages({ ...base, schema: 'N_PLUS_ONE', api_metric: file() })).toContain('n_plus_one_log:file_required');
+    });
+  });
+
   it('rejects an unknown schema', () => {
     expect(createAnalysisSchema.safeParse({ ...base, schema: 'DATABASE', databaseId: 'db-1' }).success).toBe(false);
   });

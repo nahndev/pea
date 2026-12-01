@@ -9,6 +9,8 @@ import { SlowRouteHandler } from './api/slow-route.handler';
 import { ErrorGroupHandler } from './bug/error-group.handler';
 import { ErrorEndpointHandler } from './bug/error-endpoint.handler';
 import { PageRuleHandler } from './frontend/page-rule.handler';
+import { NPlusOneEndpointHandler } from './n-plus-one/n-plus-one-endpoint.handler';
+import { RepeatedQueryHandler } from './n-plus-one/repeated-query.handler';
 
 describe('RuleHandlerFactory', () => {
   const latencyHandler = {} as LatencyHandler;
@@ -19,6 +21,8 @@ describe('RuleHandlerFactory', () => {
   const errorGroupHandler = {} as ErrorGroupHandler;
   const errorEndpointHandler = {} as ErrorEndpointHandler;
   const pageRuleHandler = {} as PageRuleHandler;
+  const repeatedQueryHandler = {} as RepeatedQueryHandler;
+  const nPlusOneEndpointHandler = {} as NPlusOneEndpointHandler;
   const ruleHandlerFactory = new RuleHandlerFactory(
     latencyHandler,
     rateHandler,
@@ -28,6 +32,8 @@ describe('RuleHandlerFactory', () => {
     errorGroupHandler,
     errorEndpointHandler,
     pageRuleHandler,
+    repeatedQueryHandler,
+    nPlusOneEndpointHandler,
   );
 
   it.each([
@@ -51,6 +57,9 @@ describe('RuleHandlerFactory', () => {
     [RuleType.LONG_FRAME_PAGE, pageRuleHandler],
     [RuleType.CHATTY_PAGE, pageRuleHandler],
     [RuleType.ABORTED_PAGE, pageRuleHandler],
+    [RuleType.N_PLUS_ONE_QUERY, repeatedQueryHandler],
+    [RuleType.HEAVY_N_PLUS_ONE, repeatedQueryHandler],
+    [RuleType.N_PLUS_ONE_ENDPOINT, nPlusOneEndpointHandler],
   ])('returns the handler of %s', (type, handler) => {
     expect(ruleHandlerFactory.create(type)).toBe(handler);
   });

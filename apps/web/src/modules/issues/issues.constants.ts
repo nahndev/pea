@@ -29,6 +29,9 @@ export const RULE_TYPE_LABEL: Record<RuleType, string> = {
   [RuleType.LONG_FRAME_PAGE]: 'Janky page',
   [RuleType.CHATTY_PAGE]: 'Page with many requests',
   [RuleType.ABORTED_PAGE]: 'Often aborted page',
+  [RuleType.N_PLUS_ONE_QUERY]: 'Frequent N+1 query',
+  [RuleType.HEAVY_N_PLUS_ONE]: 'Heavy N+1 query',
+  [RuleType.N_PLUS_ONE_ENDPOINT]: 'Endpoint with N+1 queries',
 };
 
 export const ALL_FILTER = 'all';

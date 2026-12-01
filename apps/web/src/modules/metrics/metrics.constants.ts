@@ -26,6 +26,14 @@ export const METRIC_LABEL: Record<MetricType, string> = {
   [MetricType.REQUEST_COUNT_P95]: 'P95 requests per page load',
   [MetricType.PAGE_LOAD_COUNT]: 'Page loads',
   [MetricType.ABORTED_PAGE_LOAD_RATE]: 'Aborted page loads',
+  [MetricType.N_PLUS_ONE_COUNT]: 'N+1 queries detected',
+  [MetricType.N_PLUS_ONE_QUERY_COUNT]: 'Distinct N+1 statements',
+  [MetricType.N_PLUS_ONE_ENDPOINT_COUNT]: 'Endpoints with N+1 queries',
+  [MetricType.REPEATED_QUERY_COUNT]: 'Repeated query runs',
+  [MetricType.QUERY_REPEATS_P95]: 'P95 runs per N+1 query',
+  [MetricType.MAX_QUERY_REPEATS]: 'Max runs of a statement in one request',
+  [MetricType.QUERY_N_PLUS_ONE_COUNT]: 'N+1 detections per statement',
+  [MetricType.ENDPOINT_N_PLUS_ONE_COUNT]: 'N+1 detections per endpoint',
 };
 
 export const METRIC_UNIT_LABEL: Record<MetricUnit, string> = {

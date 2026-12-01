@@ -47,6 +47,7 @@ export class AnalysesController {
         [LogFileField.API_METRIC]: { type: "string", format: "binary", description: "Required when schema is API or QUERY" },
         [LogFileField.BUG_LOG]: { type: "string", format: "binary", description: "Required when schema is BUG" },
         [LogFileField.FRONTEND_METRIC]: { type: "string", format: "binary", description: "Required when schema is FRONTEND" },
+        [LogFileField.N_PLUS_ONE_LOG]: { type: "string", format: "binary", description: "Required when schema is N_PLUS_ONE" },
         addOn: { type: "string", description: "Id of an add-on (GET /add-ons) converting the uploaded log from its format" },
       },
     },

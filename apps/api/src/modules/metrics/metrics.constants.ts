@@ -1,4 +1,4 @@
-import { MetricType, Severity } from '@tomato/constants';
+import { MetricType, Severity, SubjectType } from '@tomato/constants';
 import { BUG_LOG_GROUP_COLUMN, BUG_LOG_IS_CRITICAL_COLUMN } from '../files/bug-log-events';
 import {
   FRONTEND_DURATION_COLUMN,
@@ -8,10 +8,13 @@ import {
   FRONTEND_REQUEST_COUNT_COLUMN,
   FRONTEND_VISIBLE_COLUMN,
 } from '../files/frontend-page-loads';
+import { N_PLUS_ONE_ENDPOINT_COLUMN, N_PLUS_ONE_REPEATS_COLUMN, N_PLUS_ONE_STATEMENT_COLUMN } from '../files/n-plus-one-queries';
 
 export const MAX_METRIC_SUBJECT_FILTERS = 200;
 /** Error groups measured per analysis, most frequent first */
 export const MAX_ERROR_SUBJECTS = 50;
+/** Statements or endpoints measured per N+1 analysis, most detected first */
+export const MAX_N_PLUS_ONE_SUBJECTS = 50;
 
 export const PERCENTILE_BY_METRIC_TYPE: ReadonlyMap<string, number> = new Map([
   [MetricType.P50, 0.5],
@@ -57,4 +60,20 @@ export const FRONTEND_AGGREGATE_BY_METRIC_TYPE: ReadonlyMap<string, string> = ne
   [MetricType.FROM_ROUTE_P50, fromRoutePercentile(0.5)],
   [MetricType.FROM_ROUTE_P90, fromRoutePercentile(0.9)],
   [MetricType.FROM_ROUTE_P95, fromRoutePercentile(0.95)],
+]);
+
+/** Aggregate over the n_plus_one_log rows of an analysis; a null value is not measured */
+export const N_PLUS_ONE_AGGREGATE_BY_METRIC_TYPE: ReadonlyMap<string, string> = new Map([
+  [MetricType.N_PLUS_ONE_COUNT, 'count(*)'],
+  [MetricType.N_PLUS_ONE_QUERY_COUNT, `count(DISTINCT ${N_PLUS_ONE_STATEMENT_COLUMN})`],
+  [MetricType.N_PLUS_ONE_ENDPOINT_COUNT, `count(DISTINCT ${N_PLUS_ONE_ENDPOINT_COLUMN})`],
+  [MetricType.REPEATED_QUERY_COUNT, `coalesce(sum(${N_PLUS_ONE_REPEATS_COLUMN}), 0)`],
+  [MetricType.QUERY_REPEATS_P95, `quantile_cont(${N_PLUS_ONE_REPEATS_COLUMN}, 0.95)`],
+  [MetricType.MAX_QUERY_REPEATS, `max(${N_PLUS_ONE_REPEATS_COLUMN})`],
+]);
+
+/** Column and subject type of the N+1 detections counted per subject */
+export const N_PLUS_ONE_SUBJECT_BY_METRIC_TYPE: ReadonlyMap<string, { column: string; type: SubjectType }> = new Map([
+  [MetricType.QUERY_N_PLUS_ONE_COUNT, { column: N_PLUS_ONE_STATEMENT_COLUMN, type: SubjectType.QUERY }],
+  [MetricType.ENDPOINT_N_PLUS_ONE_COUNT, { column: N_PLUS_ONE_ENDPOINT_COLUMN, type: SubjectType.API }],
 ]);

@@ -30,11 +30,18 @@ export const FRONTEND_METRIC_FILE_FIELD = {
   hint: 'NDJSON, one page load per line: {"@timestamp","route","status","duration","visibleDuration","requestCount","longFrameDuration"…}. Used for metrics and issues.',
 } as const;
 
+export const N_PLUS_ONE_LOG_FILE_FIELD = {
+  name: 'n_plus_one_log',
+  label: 'N+1 query log',
+  hint: 'NDJSON, one statement repeated in one request per line: {"@timestamp","http.request.method","url.path","db.query.text","db.query.count"}. Used for metrics and issues.',
+} as const;
+
 export const LOG_FILE_FIELD_BY_SCHEMA = {
   [AnalysisSchema.API]: API_METRIC_FILE_FIELD,
   [AnalysisSchema.QUERY]: API_METRIC_FILE_FIELD,
   [AnalysisSchema.BUG]: BUG_LOG_FILE_FIELD,
   [AnalysisSchema.FRONTEND]: FRONTEND_METRIC_FILE_FIELD,
+  [AnalysisSchema.N_PLUS_ONE]: N_PLUS_ONE_LOG_FILE_FIELD,
 } as const;
 
 export const POLL_INTERVAL_MS = 2000;

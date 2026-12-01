@@ -31,4 +31,9 @@ export class RuleConfigDto {
   @IsInt()
   @Min(1)
   maxRequests?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxRepeats?: number;
 }

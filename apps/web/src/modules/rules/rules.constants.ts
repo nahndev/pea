@@ -7,6 +7,7 @@ export const RULE_CONFIG_FIELDS = {
   minCount: { label: 'Min occurrences', unit: '', step: 1 },
   minLoads: { label: 'Min page loads', unit: '', step: 1 },
   maxRequests: { label: 'Max requests', unit: '', step: 1 },
+  maxRepeats: { label: 'Max runs per request', unit: '', step: 1 },
 } as const;
 
 export type RuleConfigField = keyof typeof RULE_CONFIG_FIELDS;

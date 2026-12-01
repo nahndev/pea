@@ -5,6 +5,7 @@ export interface RuleConfig {
   minCount?: number;
   minLoads?: number;
   maxRequests?: number;
+  maxRepeats?: number;
 }
 
 export interface LatencyStat {
@@ -21,6 +22,22 @@ export interface RateDefinition {
 export interface ErrorGroupRule {
   condition: string;
   describe: (count: number) => string;
+}
+
+/** An n_plus_one_log rule evaluated per statement: an issue when the aggregate `value` reaches the config field `limit` */
+export interface RepeatedQueryRule {
+  value: string;
+  limit: keyof RuleConfig;
+  /** `value` must be strictly above the limit, else at least the limit */
+  isStrict: boolean;
+  describe: (row: RepeatedQueryRow, limit: number) => string;
+}
+
+export interface RepeatedQueryRow {
+  detections: number;
+  maxRepeats: number;
+  endpoints: number;
+  worstEndpoint: string | null;
 }
 
 /** A frontend_metric rule evaluated per page: an issue when `value` is above the config field `limit` */

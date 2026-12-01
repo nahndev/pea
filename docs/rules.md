@@ -7,7 +7,7 @@ An analysis has one log file, the NDJSON request log described in [api_metric.md
 
 ## Schemas
 
-Every analysis, rule and metric has a `schema` (`API`, `QUERY`, `BUG` or `FRONTEND`, constant `AnalysisSchema`). A condition has no column of its own: its schema is the schema of its metric.
+Every analysis, rule and metric has a `schema` (`API`, `QUERY`, `BUG`, `FRONTEND` or `N_PLUS_ONE`, constant `AnalysisSchema`). A condition has no column of its own: its schema is the schema of its metric.
 An analysis only runs the rules, measures the metrics and evaluates the conditions of its own schema, so an analysis of a schema with no rules or metrics completes with no issue.
 `POST /analyses` takes a `schema` field next to `repo` and the log file; the list and trend endpoints of a repo (`GET /repos/:id/analyses`, `GET /repos/:id/metrics/trend`) take a `schema` query (default `API`),
 and `GET /rules` and `GET /metrics` accept it as a filter. A repo has many analyses; its page shows one tab per schema, each with its own trend chart.
@@ -84,9 +84,10 @@ so rows of another unit are disabled; `Reset` goes back to P50/P90/P95.
 | `thresholdMs` | Duration limit in milliseconds                               |
 | `maxPercent`  | Maximum allowed share of requests, in percent                |
 | `minRequests` | Per-route rules only: skip routes with fewer requests (default `10`) |
-| `minCount`    | Bug rules only: minimum occurrences of an error or endpoint  |
+| `minCount`    | Bug and N+1 rules only: minimum occurrences of an error, statement or endpoint |
 | `minLoads`    | Frontend page rules only: skip pages with fewer loads        |
 | `maxRequests` | `CHATTY_PAGE` only: maximum requests per page load           |
+| `maxRepeats`  | `HEAVY_N_PLUS_ONE` only: maximum runs of a statement in one request |
 
 A rule with a missing or non-numeric required field produces no issue.
 
@@ -178,6 +179,32 @@ Issue examples:
 - `P95 load 11900.0ms exceeds threshold 5000ms`
 - `P95 57.5 requests per load exceeds 50`
 - `33.3% of loads aborted, above 30%`
+
+## N+1 queries
+
+`N_PLUS_ONE` analyses read an N+1 query log ([n_plus_one_log.md](n_plus_one_log.md)): one line per SQL statement
+repeated in one request. One issue per offending subject, worst first, at most 100 per rule (`MAX_N_PLUS_ONE_ISSUES`).
+A statement (subject `QUERY`) is the SQL text with values as placeholders.
+
+| Type                  | Violation when                                                      | Handler                   | Config       | Default        |
+| --------------------- | ------------------------------------------------------------------- | ------------------------- | ------------ | -------------- |
+| `N_PLUS_ONE_QUERY`    | a statement is repeated in at least `minCount` requests             | `RepeatedQueryHandler`    | `minCount`   | medium, `10`   |
+| `HEAVY_N_PLUS_ONE`    | a statement runs more than `maxRepeats` times in one request         | `RepeatedQueryHandler`    | `maxRepeats` | high, `100`    |
+| `N_PLUS_ONE_ENDPOINT` | an endpoint (subject `API`) has at least `minCount` N+1 detections   | `NPlusOneEndpointHandler` | `minCount`   | low, `20`      |
+
+Metrics (`NPlusOneStatHandler`, `NPlusOneOccurrencesHandler`): `N_PLUS_ONE_COUNT` (detections), `N_PLUS_ONE_QUERY_COUNT`
+(distinct statements), `N_PLUS_ONE_ENDPOINT_COUNT`, `REPEATED_QUERY_COUNT` (sum of runs), `QUERY_REPEATS_P95`,
+`MAX_QUERY_REPEATS`, and per subject `QUERY_N_PLUS_ONE_COUNT` and `ENDPOINT_N_PLUS_ONE_COUNT` (50 most detected), plus the
+issue counts. The trend defaults to distinct statements and endpoints. Seeded conditions: blocker issues > 0, high issues > 0.
+
+Issue examples:
+
+- `Repeated in 3560 requests on 4 endpoints, up to 13 times per request`
+- `Ran 1000 times in one request of GET /api/gamme/gamme_metriques, above 100`
+- `10882 N+1 queries detected over 8 distinct statements, up to 33 runs per request`
+
+On the 2026-11-27 Leaneo test log (see [add-ons.md](add-ons.md#queries)) the defaults raise 58 `N_PLUS_ONE_QUERY`, 12 `HEAVY_N_PLUS_ONE`
+and 26 `N_PLUS_ONE_ENDPOINT` issues.
 
 ## Seed data behaviour
 

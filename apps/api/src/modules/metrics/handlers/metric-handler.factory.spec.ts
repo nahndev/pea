@@ -8,6 +8,8 @@ import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './frontend/page-percentile.handler';
+import { NPlusOneOccurrencesHandler } from './n-plus-one/n-plus-one-occurrences.handler';
+import { NPlusOneStatHandler } from './n-plus-one/n-plus-one-stat.handler';
 
 describe('MetricHandlerFactory', () => {
   const percentileHandler = {} as PercentileHandler;
@@ -17,6 +19,8 @@ describe('MetricHandlerFactory', () => {
   const errorOccurrencesHandler = {} as ErrorOccurrencesHandler;
   const pageLoadStatHandler = {} as PageLoadStatHandler;
   const pagePercentileHandler = {} as PagePercentileHandler;
+  const nPlusOneStatHandler = {} as NPlusOneStatHandler;
+  const nPlusOneOccurrencesHandler = {} as NPlusOneOccurrencesHandler;
   const metricHandlerFactory = new MetricHandlerFactory(
     percentileHandler,
     issueCountHandler,
@@ -25,6 +29,8 @@ describe('MetricHandlerFactory', () => {
     errorOccurrencesHandler,
     pageLoadStatHandler,
     pagePercentileHandler,
+    nPlusOneStatHandler,
+    nPlusOneOccurrencesHandler,
   );
 
   it.each([MetricType.P50, MetricType.P90, MetricType.P95])('returns the percentile handler for %s', (type) => {
@@ -56,6 +62,19 @@ describe('MetricHandlerFactory', () => {
     [MetricType.FROM_ROUTE_P90, pageLoadStatHandler],
     [MetricType.FROM_ROUTE_P95, pageLoadStatHandler],
   ])('returns the frontend handler of %s', (type, handler) => {
+    expect(metricHandlerFactory.create(type)).toBe(handler);
+  });
+
+  it.each([
+    [MetricType.N_PLUS_ONE_COUNT, nPlusOneStatHandler],
+    [MetricType.N_PLUS_ONE_QUERY_COUNT, nPlusOneStatHandler],
+    [MetricType.N_PLUS_ONE_ENDPOINT_COUNT, nPlusOneStatHandler],
+    [MetricType.REPEATED_QUERY_COUNT, nPlusOneStatHandler],
+    [MetricType.QUERY_REPEATS_P95, nPlusOneStatHandler],
+    [MetricType.MAX_QUERY_REPEATS, nPlusOneStatHandler],
+    [MetricType.QUERY_N_PLUS_ONE_COUNT, nPlusOneOccurrencesHandler],
+    [MetricType.ENDPOINT_N_PLUS_ONE_COUNT, nPlusOneOccurrencesHandler],
+  ])('returns the N+1 handler of %s', (type, handler) => {
     expect(metricHandlerFactory.create(type)).toBe(handler);
   });
 

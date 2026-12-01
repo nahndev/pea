@@ -8,6 +8,8 @@ import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './frontend/page-percentile.handler';
+import { NPlusOneOccurrencesHandler } from './n-plus-one/n-plus-one-occurrences.handler';
+import { NPlusOneStatHandler } from './n-plus-one/n-plus-one-stat.handler';
 
 @Injectable()
 export class MetricHandlerFactory {
@@ -21,6 +23,8 @@ export class MetricHandlerFactory {
     errorOccurrencesHandler: ErrorOccurrencesHandler,
     pageLoadStatHandler: PageLoadStatHandler,
     pagePercentileHandler: PagePercentileHandler,
+    nPlusOneStatHandler: NPlusOneStatHandler,
+    nPlusOneOccurrencesHandler: NPlusOneOccurrencesHandler,
   ) {
     this.handlers = new Map<string, MetricHandler>([
       [MetricType.P50, percentileHandler],
@@ -46,6 +50,14 @@ export class MetricHandlerFactory {
       [MetricType.FROM_ROUTE_P50, pageLoadStatHandler],
       [MetricType.FROM_ROUTE_P90, pageLoadStatHandler],
       [MetricType.FROM_ROUTE_P95, pageLoadStatHandler],
+      [MetricType.N_PLUS_ONE_COUNT, nPlusOneStatHandler],
+      [MetricType.N_PLUS_ONE_QUERY_COUNT, nPlusOneStatHandler],
+      [MetricType.N_PLUS_ONE_ENDPOINT_COUNT, nPlusOneStatHandler],
+      [MetricType.REPEATED_QUERY_COUNT, nPlusOneStatHandler],
+      [MetricType.QUERY_REPEATS_P95, nPlusOneStatHandler],
+      [MetricType.MAX_QUERY_REPEATS, nPlusOneStatHandler],
+      [MetricType.QUERY_N_PLUS_ONE_COUNT, nPlusOneOccurrencesHandler],
+      [MetricType.ENDPOINT_N_PLUS_ONE_COUNT, nPlusOneOccurrencesHandler],
     ]);
   }
 

@@ -3,6 +3,7 @@ import { perLine } from '../../convert-lines';
 import { createExceptionConverter } from './exceptions.converter';
 import { convertFrontendPerformanceLine } from './frontend-performance.converter';
 import { LEANEO_MANIFEST, LeaneoConverter } from './leaneo.manifest';
+import { convertQueryLine } from './queries.converter';
 import { convertSlowApiLine } from './slow-api.converter';
 
 const plugin: AddOnPlugin = {
@@ -11,6 +12,7 @@ const plugin: AddOnPlugin = {
     [LeaneoConverter.SLOW_API]: perLine(convertSlowApiLine),
     [LeaneoConverter.EXCEPTIONS]: createExceptionConverter,
     [LeaneoConverter.FRONTEND_PERFORMANCE]: perLine(convertFrontendPerformanceLine),
+    [LeaneoConverter.QUERIES]: perLine(convertQueryLine),
   },
 };
 

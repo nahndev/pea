@@ -5,6 +5,7 @@ export const LeaneoConverter = {
   SLOW_API: "slow-api",
   EXCEPTIONS: "exceptions",
   FRONTEND_PERFORMANCE: "frontend-performance",
+  QUERIES: "queries",
 } as const;
 
 export type LeaneoConverter =
@@ -34,6 +35,12 @@ export const LEANEO_MANIFEST: AddOnManifest = {
       schemas: [AnalysisSchema.FRONTEND],
       input: "frontend_performance.log",
       hint: "Monolog JSON Lines with datetime and context.metric (route, status, duration, detail…). Session and user ids are dropped.",
+    },
+    {
+      id: LeaneoConverter.QUERIES,
+      schemas: [AnalysisSchema.N_PLUS_ONE],
+      input: "queries.log",
+      hint: "Monolog lines \"Potential N+1 query detected\" with context method, path, count and sql. Values in the SQL are replaced by ?.",
     },
   ],
 };
