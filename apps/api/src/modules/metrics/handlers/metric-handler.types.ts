@@ -1,4 +1,4 @@
-import type { DimensionValue } from '@tomato/types';
+import type { DimensionCount } from '../../dimensions/dimensions.types';
 import type { Metric } from '../../../generated/client';
 import type { AnalysisContext } from '../../analyses/analyses.types';
 import type { SubjectSource } from '../../subjects/subject';
@@ -6,7 +6,7 @@ import type { SubjectSource } from '../../subjects/subject';
 export interface MetricMeasurement {
   value: number;
   subject?: SubjectSource;
-  dimensions?: DimensionValue[];
+  dimensions?: DimensionCount[];
 }
 
 export interface MetricHandler {

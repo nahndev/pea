@@ -3,7 +3,7 @@
 import type { MetricType } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
-import { DimensionFilterSelects, LookupText } from '@/modules/lookups';
+import { DimensionFilterSelects } from '@/modules/dimensions';
 import { expandSubject } from '@/shared/lib/subject';
 import { buildHref } from '@/shared/lib/pagination';
 import { useMetricResultFilters } from '../hooks/use-metrics';
@@ -55,7 +55,7 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
           {data?.subjects.map((subject) => (
             <SelectItem key={subject.uuid} value={subject.uuid} title={expandSubject(subject)} className="font-mono text-xs">
               <span className="truncate">
-                <LookupText text={expandSubject(subject)} />
+                {expandSubject(subject)}
               </span>
             </SelectItem>
           ))}

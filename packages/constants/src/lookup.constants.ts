@@ -1,1 +1,0 @@
-export const MAX_LOOKUP_DISPLAY_LENGTH = 255;

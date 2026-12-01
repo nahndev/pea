@@ -8,7 +8,8 @@ import { UpdateMetricDto } from './dto/update-metric.dto';
 import { MetricHandlerFactory } from './handlers/metric-handler.factory';
 import { filterBySubject, mergeMetricConfig, parseMetricConfig } from './metric-config';
 import { MetricResultsRepository, type MetricResultSource } from './metric-results.repository';
-import { type DimensionFilter, parseDimensions } from '../../common/dimensions/dimensions';
+import { DimensionsService, toDimensionValues } from '../dimensions/dimensions.service';
+import type { DimensionCount } from '../dimensions/dimensions.types';
 import { type SubjectSource, toSubjectView } from '../subjects/subject';
 import { SubjectsService } from '../subjects/subjects.service';
 import { MetricsRepository } from './metrics.repository';
@@ -28,11 +29,12 @@ export class MetricsService {
     private readonly metricResultsRepository: MetricResultsRepository,
     private readonly subjectsService: SubjectsService,
     private readonly metricHandlerFactory: MetricHandlerFactory,
+    private readonly dimensionsService: DimensionsService,
   ) {}
 
   async measure(analysisResultId: string, context: AnalysisContext): Promise<number> {
     const metrics = await this.metricsRepository.findAll({ isActive: true, schema: context.schema });
-    const items: MetricResultSource[] = [];
+    const items: (Omit<MetricResultSource, 'dimensions'> & { dimensions?: DimensionCount[] })[] = [];
     const subjects: SubjectSource[] = [];
     for (const metric of metrics) {
       if (!this.metricHandlerFactory.supports(metric.type)) continue;
@@ -44,7 +46,11 @@ export class MetricsService {
       }
     }
     await this.subjectsService.createMany(subjects);
-    return this.metricResultsRepository.createMany(analysisResultId, items);
+    const links = await this.dimensionsService.link(items.map(({ dimensions }) => dimensions));
+    return this.metricResultsRepository.createMany(
+      analysisResultId,
+      items.map((item, index) => ({ ...item, dimensions: links[index] })),
+    );
   }
 
   async findAll(
@@ -95,7 +101,7 @@ export class MetricsService {
 
   async findResultPage(
     analysisResultId: string,
-    filters: { metricType?: MetricType; subjectUuid?: string; dimensions?: DimensionFilter[] },
+    filters: { metricType?: MetricType; subjectUuid?: string; dimensionIds?: string[] },
     limit: number,
     offset: number,
     ordering: Ordering<MetricResultSortField> = [],
@@ -107,7 +113,7 @@ export class MetricsService {
         id,
         value,
         subject: subject && toSubjectView(subject),
-        dimensions: parseDimensions(dimensions),
+        dimensions: toDimensionValues(dimensions),
         metric: { id: metric.id, type: metric.type as MetricType, unit: metric.unit as MetricUnit, description: metric.description },
         evaluations: evaluations.map((evaluation) => this.toEvaluationView(evaluation)),
       })),
@@ -118,7 +124,7 @@ export class MetricsService {
     const [metricTypes, subjects, dimensions] = await Promise.all([
       this.metricsRepository.findTypesByAnalysisResult(analysisResultId),
       this.subjectsService.findByAnalysisResult(analysisResultId),
-      this.metricResultsRepository.findDimensionOptions(analysisResultId),
+      this.metricResultsRepository.sumDimensions(analysisResultId).then((sums) => this.dimensionsService.toOptions(sums)),
     ]);
     return { metricTypes: metricTypes as MetricType[], subjects, dimensions };
   }
@@ -142,7 +148,7 @@ export class MetricsService {
         value,
         createdAt: createdAt.toISOString(),
         subject: subject && toSubjectView(subject),
-        dimensions: parseDimensions(dimensions),
+        dimensions: toDimensionValues(dimensions),
         analysis: { id: analysis.id, title: analysis.title, repo: { id: analysis.repo.id, name: analysis.repo.name, slug: analysis.repo.slug } },
         evaluations: evaluations.map((evaluation) => this.toEvaluationView(evaluation)),
       })),

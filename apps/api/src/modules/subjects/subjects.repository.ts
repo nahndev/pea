@@ -8,9 +8,9 @@ export class SubjectsRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   /** Parts must be in `subjects` too */
-  async createMany(subjects: SubjectSource[]): Promise<number> {
+  async createMany(subjects: (SubjectSource & { dimensionId?: string })[]): Promise<number> {
     const { count } = await this.prismaService.subject.createMany({
-      data: subjects.map(({ uuid, type, description, name, qualifier }) => ({ uuid, type, description, name, qualifier })),
+      data: subjects.map(({ uuid, type, description, name, qualifier, dimensionId }) => ({ uuid, type, description, name, qualifier, dimensionId })),
       skipDuplicates: true,
     });
     const parts = subjects.flatMap(({ uuid, parts = [] }) => parts.map((part, position) => ({ subjectUuid: uuid, position, partUuid: part.uuid })));

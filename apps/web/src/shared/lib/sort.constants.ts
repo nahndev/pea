@@ -11,7 +11,7 @@ export const SortTable = {
   GROUPS: 'groups',
   RESOURCES: 'resources',
   JOBS: 'jobs',
-  LOOKUPS: 'lookups',
+  DIMENSIONS: 'dimensions',
 } as const;
 export type SortTable = (typeof SortTable)[keyof typeof SortTable];
 

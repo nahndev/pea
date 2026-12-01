@@ -3,7 +3,7 @@
 import { IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
-import { DimensionFilterSelects } from '@/modules/lookups';
+import { DimensionFilterSelects } from '@/modules/dimensions';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { ALL_FILTER, ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';

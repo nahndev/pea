@@ -59,26 +59,24 @@ model Rule {
 }
 
 model Issue {
-  id               String          @id @default(uuid(7)) @db.Uuid
-  ruleId           String          @map("rule_id") @db.Uuid
-  analysisResultId String?         @map("analysis_result_id") @db.Uuid
-  subjectUuid      String          @map("subject_uuid") @db.Uuid
+  id               String           @id @default(uuid(7)) @db.Uuid
+  ruleId           String           @map("rule_id") @db.Uuid
+  analysisResultId String?          @map("analysis_result_id") @db.Uuid
+  subjectUuid      String           @map("subject_uuid") @db.Uuid
   description      String?
-  severity         String          @default("MEDIUM") @db.VarChar(20)
-  /// `DimensionValue[]`: the ids of the log lines of this issue
-  dimensions       Json            @default("[]")
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
-  rule             Rule            @relation(fields: [ruleId], references: [id], onDelete: Cascade)
-  analysisResult   AnalysisResult? @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
-  subject          Subject         @relation(fields: [subjectUuid], references: [uuid], onDelete: Restrict)
-  issueSubject     IssueSubject    @relation(fields: [ruleId, subjectUuid], references: [ruleId, subjectUuid], onDelete: Cascade)
+  severity         String           @default("MEDIUM") @db.VarChar(20)
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  rule             Rule             @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  analysisResult   AnalysisResult?  @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
+  subject          Subject          @relation(fields: [subjectUuid], references: [uuid], onDelete: Restrict)
+  issueSubject     IssueSubject     @relation(fields: [ruleId, subjectUuid], references: [ruleId, subjectUuid], onDelete: Cascade)
+  dimensions       IssueDimension[]
 
   @@index([ruleId])
   @@index([analysisResultId])
   @@index([subjectUuid])
   @@index([severity])
-  @@index([dimensions(ops: JsonbPathOps)], type: Gin)
   @@map("issues")
 }
 
@@ -137,7 +135,10 @@ model Subject {
   description   String
   name          String         @default("")
   qualifier     String         @default("") @map("context")
+  /// The dimension value of a `DIMENSION` subject
+  dimensionId   String?        @map("dimension_id") @db.Uuid
   createdAt     DateTime       @default(now()) @map("created_at")
+  dimension     Dimension?     @relation(fields: [dimensionId], references: [id], onDelete: Restrict)
   results       MetricResult[]
   issues        Issue[]
   issueSubjects IssueSubject[]
@@ -150,22 +151,20 @@ model Subject {
 }
 
 model MetricResult {
-  id               String             @id @default(uuid(7)) @db.Uuid
-  metricId         String             @map("metric_id") @db.Uuid
-  analysisResultId String             @map("analysis_result_id") @db.Uuid
-  subjectUuid      String?            @map("subject_uuid") @db.Uuid
+  id               String                  @id @default(uuid(7)) @db.Uuid
+  metricId         String                  @map("metric_id") @db.Uuid
+  analysisResultId String                  @map("analysis_result_id") @db.Uuid
+  subjectUuid      String?                 @map("subject_uuid") @db.Uuid
   value            Float
-  /// `DimensionValue[]`: the ids of the measured log lines, with their own measure
-  dimensions       Json               @default("[]")
-  createdAt        DateTime           @default(now()) @map("created_at")
-  metric           Metric             @relation(fields: [metricId], references: [id], onDelete: Cascade)
-  analysisResult   AnalysisResult     @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
-  subject          Subject?           @relation(fields: [subjectUuid], references: [uuid], onDelete: Restrict)
+  createdAt        DateTime                @default(now()) @map("created_at")
+  metric           Metric                  @relation(fields: [metricId], references: [id], onDelete: Cascade)
+  analysisResult   AnalysisResult          @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
+  subject          Subject?                @relation(fields: [subjectUuid], references: [uuid], onDelete: Restrict)
   evaluations      MetricEvaluation[]
+  dimensions       MetricResultDimension[]
 
   @@unique([analysisResultId, metricId, subjectUuid])
   @@index([metricId, createdAt(sort: Desc)])
-  @@index([dimensions(ops: JsonbPathOps)], type: Gin)
   @@map("metric_results")
 }
 
@@ -371,17 +370,50 @@ model IssueSubjectLink {
   @@map("issue_subject_links")
 }
 
-/// A display name for a dimension value, e.g. type `tid`, value `33c1…`, display `Acme`
-model Lookup {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  type      String   @map("key") @db.VarChar(100)
-  value     String   @db.VarChar(255)
-  display   String   @db.VarChar(255)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+/// One id seen in the logs, e.g. type `tid`, value `33c1…`; `alias` is shown instead of it
+model Dimension {
+  id          String                  @id @default(uuid(7)) @db.Uuid
+  type        String                  @db.VarChar(20)
+  value       String                  @db.VarChar(255)
+  alias       String?                 @db.VarChar(255)
+  firstSeenAt DateTime                @default(now()) @map("first_seen_at")
+  lastSeenAt  DateTime                @default(now()) @map("last_seen_at")
+  createdAt   DateTime                @default(now()) @map("created_at")
+  updatedAt   DateTime                @updatedAt @map("updated_at")
+  issues      IssueDimension[]
+  results     MetricResultDimension[]
+  subjects    Subject[]
 
   @@unique([type, value])
-  @@map("lookups")
+  @@index([lastSeenAt(sort: Desc)])
+  @@map("dimensions")
+}
+
+/// Log lines of an issue with one dimension value
+model IssueDimension {
+  issueId     String    @map("issue_id") @db.Uuid
+  dimensionId String    @map("dimension_id") @db.Uuid
+  count       Int
+  issue       Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  dimension   Dimension @relation(fields: [dimensionId], references: [id], onDelete: Restrict)
+
+  @@id([issueId, dimensionId])
+  @@index([dimensionId])
+  @@map("issue_dimensions")
+}
+
+/// Log lines of a metric result with one dimension value, and their own measure (with enough lines)
+model MetricResultDimension {
+  metricResultId String       @map("metric_result_id") @db.Uuid
+  dimensionId    String       @map("dimension_id") @db.Uuid
+  count          Int
+  measure        Float?
+  metricResult   MetricResult @relation(fields: [metricResultId], references: [id], onDelete: Cascade)
+  dimension      Dimension    @relation(fields: [dimensionId], references: [id], onDelete: Restrict)
+
+  @@id([metricResultId, dimensionId])
+  @@index([dimensionId])
+  @@map("metric_result_dimensions")
 }
 
 /// Ordered parts of a `COMPOSITE` subject, e.g. a tenant and a page

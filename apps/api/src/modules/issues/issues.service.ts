@@ -8,7 +8,7 @@ import {
 } from "@tomato/constants";
 import type { DimensionValue, IssueSubjectView, IssueView, Paginated, PlatformLinkView } from "@tomato/types";
 import type { IssueSubjectLink } from "../../generated/client";
-import { parseDimensions } from "../../common/dimensions/dimensions";
+import { DimensionsService, toDimensionValues } from "../dimensions/dimensions.service";
 import { DEFAULT_SUBJECT, toSubjectView } from "../subjects/subject";
 import { SubjectsService } from "../subjects/subjects.service";
 import { ListIssuesQueryDto } from "./dto/list-issues-query.dto";
@@ -30,6 +30,7 @@ export class IssuesService {
     private readonly issuesRepository: IssuesRepository,
     private readonly issueSubjectsRepository: IssueSubjectsRepository,
     private readonly subjectsService: SubjectsService,
+    private readonly dimensionsService: DimensionsService,
   ) {}
 
   async createMany(
@@ -48,17 +49,19 @@ export class IssuesService {
         subjectUuid: subject.uuid,
       })),
     );
+    const links = await this.dimensionsService.link(issues.map(({ dimensions }) => dimensions));
     return this.issuesRepository.createMany(
       analysisResultId,
-      issues.map(({ subject, ...issue }) => ({
+      issues.map(({ subject, dimensions: _, ...issue }, index) => ({
         ...issue,
         subjectUuid: subject.uuid,
+        dimensions: links[index],
       })),
     );
   }
 
-  findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
-    return this.issuesRepository.findDimensionOptions(analysisResultId);
+  async findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
+    return this.dimensionsService.toOptions(await this.issuesRepository.sumDimensions(analysisResultId));
   }
 
   countBySeverity(
@@ -74,7 +77,7 @@ export class IssuesService {
   ): Promise<Paginated<IssueView>> {
     const { items, total } = await this.issuesRepository.findPage(
       analysisResultId,
-      { status, severity, ruleType, dimensions: dimension },
+      { status, severity, ruleType, dimensionIds: dimension },
       limit,
       offset,
       ordering,
@@ -135,7 +138,7 @@ export class IssuesService {
       severity: issue.severity as Severity,
       description: issue.description,
       subject: toSubjectView(issue.subject),
-      dimensions: parseDimensions(issue.dimensions),
+      dimensions: toDimensionValues(issue.dimensions),
       issueSubject: this.toIssueSubjectView(issue.issueSubject),
       issueCount,
       createdAt: issue.createdAt.toISOString(),

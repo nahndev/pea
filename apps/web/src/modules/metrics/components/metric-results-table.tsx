@@ -6,7 +6,6 @@ import type { MetricResultView } from '@tomato/types';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
 import { GateStatusBadge } from '@/modules/analyses';
-import { LookupText, useLookupText } from '@/modules/lookups';
 import { expandSubject } from '@/shared/lib/subject';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
@@ -25,7 +24,6 @@ interface MetricResultsTableProps {
 }
 
 export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, ordering, sortHref }: MetricResultsTableProps) {
-  const lookupText = useLookupText();
 
   return (
     <div className="rounded-lg border bg-card shadow-card">
@@ -64,7 +62,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     checked={isPicked}
                     disabled={!isPicked && isOtherUnit}
                     onChange={() => onToggle(result)}
-                    aria-label={`Show ${lookupText(metricSeriesLabel(metric.type, subject))} in the trend chart`}
+                    aria-label={`Show ${metricSeriesLabel(metric.type, subject)} in the trend chart`}
                     title={!isPicked && isOtherUnit ? 'Metrics with a different unit cannot share a chart' : undefined}
                   />
                 </TableCell>
@@ -83,7 +81,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                   </RequirePermission>
                 </TableCell>
                 <TableCell className="truncate font-mono text-xs" title={subject ? expandSubject(subject) : undefined}>
-                  {subject ? <LookupText text={expandSubject(subject)} /> : <span className="font-sans text-muted-foreground">All requests</span>}
+                  {subject ? expandSubject(subject) : <span className="font-sans text-muted-foreground">All requests</span>}
                 </TableCell>
                 <TableCell className="truncate text-right tabular-nums">{formatMetricValue(metric.unit, value)}</TableCell>
                 <TableCell className="truncate text-muted-foreground">{METRIC_UNIT_LABEL[metric.unit]}</TableCell>

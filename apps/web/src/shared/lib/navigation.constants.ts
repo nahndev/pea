@@ -46,7 +46,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: '/conditions', label: 'Conditions', icon: GitBranchIcon, permission: Permission.MANAGER_CONDITION },
       { href: '/metrics', label: 'Metrics', icon: ActivityIcon, permission: Permission.MANAGER_METRIC },
       { href: '/charts', label: 'Chart', icon: ChartColumnIcon, permission: Permission.MANAGER_METRIC },
-      { href: '/lookups', label: 'Lookup data', icon: BookTextIcon, permission: Permission.MANAGER_LOOKUP },
+      { href: '/dimensions', label: 'Dimensions', icon: BookTextIcon, permission: Permission.MANAGER_DIMENSION },
     ],
   },
   {

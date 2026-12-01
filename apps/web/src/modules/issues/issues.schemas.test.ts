@@ -17,12 +17,12 @@ describe('issueListParamsSchema', () => {
   });
 
   it('drops invalid values instead of throwing', () => {
-    expect(issueListParamsSchema.parse({ page: '-2', status: 'NOPE', severity: 'NOPE', ruleType: ['a', 'b'], dimension: ['tid:x', 'aid:42'] })).toEqual({
+    expect(issueListParamsSchema.parse({ page: '-2', status: 'NOPE', severity: 'NOPE', ruleType: ['a', 'b'], dimension: ['tid:x', '0193f1e2-7a3b-7c4d-8e5f-0123456789ab'] })).toEqual({
       page: 1,
       status: undefined,
       severity: undefined,
       ruleType: undefined,
-      dimension: ['aid:42'],
+      dimension: ['0193f1e2-7a3b-7c4d-8e5f-0123456789ab'],
     });
   });
 });

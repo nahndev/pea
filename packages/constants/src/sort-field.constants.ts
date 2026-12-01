@@ -106,11 +106,11 @@ export const JobSortField = {
 
 export type JobSortField = (typeof JobSortField)[keyof typeof JobSortField];
 
-export const LookupSortField = {
+export const DimensionSortField = {
   TYPE: 'type',
   VALUE: 'value',
-  DISPLAY: 'display',
-  UPDATED_AT: 'updatedAt',
+  ALIAS: 'alias',
+  LAST_SEEN_AT: 'lastSeenAt',
 } as const;
 
-export type LookupSortField = (typeof LookupSortField)[keyof typeof LookupSortField];
+export type DimensionSortField = (typeof DimensionSortField)[keyof typeof DimensionSortField];

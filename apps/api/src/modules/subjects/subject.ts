@@ -24,13 +24,22 @@ export interface SubjectSource extends SubjectSummary {
   description: string;
   /** Parts of a `COMPOSITE` subject, in order */
   parts?: SubjectSource[];
+  /** Dimension value of a `DIMENSION` subject */
+  dimension?: DimensionFilter;
 }
 
-type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'qualifier'>;
+type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'qualifier'> & { dimension?: { alias: string | null } | null };
 
 export type SubjectRecord = SubjectFields & { parts?: { part: SubjectFields }[] };
 
-const SUBJECT_FIELDS = { uuid: true, type: true, description: true, name: true, qualifier: true } satisfies Prisma.SubjectSelect;
+const SUBJECT_FIELDS = {
+  uuid: true,
+  type: true,
+  description: true,
+  name: true,
+  qualifier: true,
+  dimension: { select: { alias: true } },
+} satisfies Prisma.SubjectSelect;
 
 /** Subject with its parts, for `toSubjectView` */
 export const SUBJECT_SELECT = {
@@ -102,8 +111,10 @@ export const createCompositeSubject = (parts: SubjectSource[]): SubjectSource =>
 });
 
 /** One dimension value as a subject, to be a part of a composite one: named after its value, qualified by its type */
-export const createDimensionSubject = (dimension: DimensionFilter): SubjectSource =>
-  createSubject(SubjectType.DIMENSION, dimensionToken(dimension), { name: dimension.value, qualifier: dimension.type });
+export const createDimensionSubject = (dimension: DimensionFilter): SubjectSource => ({
+  ...createSubject(SubjectType.DIMENSION, dimensionToken(dimension), { name: dimension.value, qualifier: dimension.type }),
+  dimension,
+});
 
 /** Uuids a subject filter matches: the subject and its parts */
 export const subjectUuids = ({ uuid, parts = [] }: Pick<SubjectSource, 'uuid' | 'parts'>): string[] => [uuid, ...parts.map((part) => part.uuid)];
@@ -119,11 +130,12 @@ export const createErrorSubject = (group: string, type: unknown, location: unkno
 export const DEFAULT_SUBJECT = createSubject(SubjectType.DEFAULT, DEFAULT_SUBJECT_DESCRIPTION);
 
 /** Falls back to the description for subjects saved before they had a summary */
-export const toSubjectView = ({ uuid, type, description, name, qualifier, parts }: SubjectRecord): SubjectView => ({
+export const toSubjectView = ({ uuid, type, description, name, qualifier, parts, dimension }: SubjectRecord): SubjectView => ({
   uuid,
   type: type as SubjectType,
   description,
   name: name || description,
   qualifier,
   ...(parts?.length ? { parts: parts.map(({ part }) => toSubjectView(part)) } : {}),
+  ...(dimension ? { alias: dimension.alias } : {}),
 });

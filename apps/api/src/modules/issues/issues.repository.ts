@@ -3,12 +3,17 @@ import { type IssueSortField, IssueSubjectStatus, Severity } from '@tomato/const
 import { type IssueSubjectLink, Prisma } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
-import { type DimensionFilter, dimensionOptionsSql, dimensionsSql, dimensionsWhere, toDimensionOptions, toDimensionsJson } from '../../common/dimensions/dimensions';
-import type { DimensionValue } from '@tomato/types';
+import { linkedToDimensions, linkedToDimensionsSql } from '../dimensions/dimension-filters';
+import type { DimensionLink } from '../dimensions/dimensions.types';
 import { SUBJECT_SELECT } from '../subjects/subject';
 import type { IssueSubjectKey } from './issue-subjects.repository';
 
-const ISSUE_INCLUDE = { rule: true, subject: { select: SUBJECT_SELECT }, issueSubject: { include: { links: true } } } as const satisfies Prisma.IssueInclude;
+const ISSUE_INCLUDE = {
+  rule: true,
+  subject: { select: SUBJECT_SELECT },
+  issueSubject: { include: { links: true } },
+  dimensions: { include: { dimension: true } },
+} as const satisfies Prisma.IssueInclude;
 
 const ORDER_BY: Record<IssueSortField, Prisma.Sql> = {
   severity: Prisma.sql`array_position(${Object.values(Severity)}::text[], i.severity::text)`,
@@ -31,7 +36,7 @@ export interface IssueSource {
   description?: string;
   severity: string;
   subjectUuid: string;
-  dimensions?: DimensionValue[];
+  dimensions: DimensionLink[];
 }
 
 @Injectable()
@@ -39,10 +44,15 @@ export class IssuesRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   async createMany(analysisResultId: string, items: IssueSource[]): Promise<number> {
-    const { count } = await this.prismaService.issue.createMany({
-      data: items.map(({ dimensions, ...item }) => ({ ...item, dimensions: toDimensionsJson(dimensions), analysisResultId })),
+    return this.prismaService.$transaction(async (transaction) => {
+      const issues = await transaction.issue.createManyAndReturn({
+        data: items.map(({ dimensions: _, ...item }) => ({ ...item, analysisResultId })),
+        select: { id: true },
+      });
+      const links = issues.flatMap(({ id }, index) => items[index].dimensions.map(({ dimensionId, count }) => ({ issueId: id, dimensionId, count })));
+      if (links.length) await transaction.issueDimension.createMany({ data: links });
+      return issues.length;
     });
-    return count;
   }
 
   findById(id: string): Promise<IssueWithRelations | null> {
@@ -74,7 +84,7 @@ export class IssuesRepository {
 
   async findPage(
     analysisResultId: string,
-    filters: { status?: string; severity?: string; ruleType?: string; dimensions?: DimensionFilter[] },
+    filters: { status?: string; severity?: string; ruleType?: string; dimensionIds?: string[] },
     limit: number,
     offset: number,
     ordering: Ordering<IssueSortField> = [],
@@ -84,7 +94,7 @@ export class IssuesRepository {
       issueSubject: filters.status ? { status: filters.status } : undefined,
       severity: filters.severity,
       rule: filters.ruleType ? { type: filters.ruleType } : undefined,
-      ...dimensionsWhere(filters.dimensions),
+      ...linkedToDimensions(filters.dimensionIds),
     };
     const orderBy = toSqlOrderBy(ordering, ORDER_BY);
     const [rows, total] = await this.prismaService.$transaction([
@@ -97,7 +107,7 @@ export class IssuesRepository {
           ${filters.status ? Prisma.sql`AND s.status = ${filters.status}` : Prisma.empty}
           ${filters.severity ? Prisma.sql`AND i.severity = ${filters.severity}` : Prisma.empty}
           ${filters.ruleType ? Prisma.sql`AND r.type = ${filters.ruleType}` : Prisma.empty}
-          ${dimensionsSql(Prisma.sql`i.dimensions`, filters.dimensions)}
+          ${linkedToDimensionsSql('issue_dimensions', Prisma.sql`i.id`, filters.dimensionIds)}
         ORDER BY ${orderBy} i.id DESC
         LIMIT ${limit} OFFSET ${offset}`,
       this.prismaService.issue.count({ where }),
@@ -107,7 +117,9 @@ export class IssuesRepository {
     return { items: orderByIds(ids, items), total };
   }
 
-  async findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
-    return toDimensionOptions(await this.prismaService.$queryRaw<unknown[]>(dimensionOptionsSql('issues', analysisResultId)));
+  /** Log lines per dimension over the issues of an analysis result */
+  async sumDimensions(analysisResultId: string): Promise<{ dimensionId: string; count: number }[]> {
+    const groups = await this.prismaService.issueDimension.groupBy({ by: ['dimensionId'], where: { issue: { analysisResultId } }, _sum: { count: true } });
+    return groups.map(({ dimensionId, _sum }) => ({ dimensionId, count: _sum.count ?? 0 }));
   }
 }

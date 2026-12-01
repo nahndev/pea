@@ -1,6 +1,6 @@
+import type { DimensionValue } from './dimension.types';
 import type {
   AnalysisSchema,
-  DimensionType,
   MetricConditionAggregate,
   MetricConditionOperator,
   MetricEvaluationStatus,
@@ -8,14 +8,6 @@ import type {
   MetricUnit,
   SubjectType,
 } from '@tomato/constants';
-
-/** One id of a dimension type in a fact: its log lines and, for a metric result, their own measure */
-export interface DimensionValue {
-  type: DimensionType;
-  value: string;
-  count: number;
-  measure?: number;
-}
 
 export interface SubjectView {
   uuid: string;
@@ -27,6 +19,8 @@ export interface SubjectView {
   qualifier: string;
   /** Parts of a `COMPOSITE` subject, in order; its description has one `[subject:<uuid>]` per part */
   parts?: SubjectView[];
+  /** Alias of the dimension value of a `DIMENSION` subject */
+  alias?: string | null;
 }
 
 export interface MetricView {

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DimensionsModule } from '../dimensions/dimensions.module';
 import { IssuesModule } from '../issues/issues.module';
 import { SubjectsModule } from '../subjects/subjects.module';
 import { EndpointPercentileHandler } from './handlers/api/endpoint-percentile.handler';
@@ -18,7 +19,7 @@ import { MetricsRepository } from './metrics.repository';
 import { MetricsService } from './metrics.service';
 
 @Module({
-  imports: [IssuesModule, SubjectsModule],
+  imports: [IssuesModule, SubjectsModule, DimensionsModule],
   controllers: [MetricsController],
   providers: [
     MetricsService,

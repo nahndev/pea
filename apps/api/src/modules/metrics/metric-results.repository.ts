@@ -10,19 +10,21 @@ import type { MetricResult, Prisma } from '../../generated/client';
 import { type Ordering, toPrismaOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SUBJECT_SELECT } from '../subjects/subject';
-import { type DimensionFilter, dimensionOptionsSql, dimensionsWhere, toDimensionOptions, toDimensionsJson } from '../../common/dimensions/dimensions';
-import type { DimensionValue } from '@tomato/types';
+import { linkedToDimensions } from '../dimensions/dimension-filters';
+import type { DimensionLink } from '../dimensions/dimensions.types';
 
 const DETAILS_INCLUDE = {
   metric: true,
   subject: { select: SUBJECT_SELECT },
   evaluations: { orderBy: { id: 'asc' } },
+  dimensions: { include: { dimension: true } },
 } satisfies Prisma.MetricResultInclude;
 
 export type MetricResultWithDetails = Prisma.MetricResultGetPayload<{ include: typeof DETAILS_INCLUDE }>;
 
 const HISTORY_INCLUDE = {
   subject: { select: SUBJECT_SELECT },
+  dimensions: { include: { dimension: true } },
   evaluations: { orderBy: { id: 'asc' } },
   analysisResult: { include: { analysis: { include: { repo: true } } } },
 } satisfies Prisma.MetricResultInclude;
@@ -58,7 +60,7 @@ export interface MetricResultSource {
   metricId: string;
   subjectUuid: string | null;
   value: number;
-  dimensions?: DimensionValue[];
+  dimensions: DimensionLink[];
 }
 
 @Injectable()
@@ -66,10 +68,17 @@ export class MetricResultsRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   async createMany(analysisResultId: string, items: MetricResultSource[]): Promise<number> {
-    const { count } = await this.prismaService.metricResult.createMany({
-      data: items.map(({ dimensions, ...item }) => ({ ...item, dimensions: toDimensionsJson(dimensions), analysisResultId })),
+    return this.prismaService.$transaction(async (transaction) => {
+      const results = await transaction.metricResult.createManyAndReturn({
+        data: items.map(({ dimensions: _, ...item }) => ({ ...item, analysisResultId })),
+        select: { id: true },
+      });
+      const links = results.flatMap(({ id }, index) =>
+        items[index].dimensions.map(({ dimensionId, count, measure }) => ({ metricResultId: id, dimensionId, count, measure })),
+      );
+      if (links.length) await transaction.metricResultDimension.createMany({ data: links });
+      return results.length;
     });
-    return count;
   }
 
   findByAnalysisResult(analysisResultId: string): Promise<MetricResult[]> {
@@ -121,7 +130,7 @@ export class MetricResultsRepository {
 
   async findDetailedPage(
     analysisResultId: string,
-    filters: { metricType?: string; subjectUuid?: string; dimensions?: DimensionFilter[] },
+    filters: { metricType?: string; subjectUuid?: string; dimensionIds?: string[] },
     limit: number,
     offset: number,
     ordering: Ordering<MetricResultSortField> = [],
@@ -130,7 +139,7 @@ export class MetricResultsRepository {
       analysisResultId,
       metric: filters.metricType ? { type: filters.metricType } : undefined,
       ...(filters.subjectUuid ? { OR: [{ subjectUuid: filters.subjectUuid }, { subject: { parts: { some: { partUuid: filters.subjectUuid } } } }] } : {}),
-      ...dimensionsWhere(filters.dimensions),
+      ...linkedToDimensions(filters.dimensionIds),
     };
     const defaultOrderBy: MetricResultOrderBy[] = [{ metric: { type: 'asc' } }, { subject: { description: 'asc' } }, { id: 'asc' }];
     const [items, total] = await this.prismaService.$transaction([
@@ -155,7 +164,9 @@ export class MetricResultsRepository {
     });
   }
 
-  async findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
-    return toDimensionOptions(await this.prismaService.$queryRaw<unknown[]>(dimensionOptionsSql('metric_results', analysisResultId)));
+  /** Log lines per dimension over the metric results of an analysis result */
+  async sumDimensions(analysisResultId: string): Promise<{ dimensionId: string; count: number }[]> {
+    const groups = await this.prismaService.metricResultDimension.groupBy({ by: ['dimensionId'], where: { metricResult: { analysisResultId } }, _sum: { count: true } });
+    return groups.map(({ dimensionId, _sum }) => ({ dimensionId, count: _sum.count ?? 0 }));
   }
 }

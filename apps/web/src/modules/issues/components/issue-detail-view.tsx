@@ -4,12 +4,12 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
-import { DimensionChips, LookupText } from '@/modules/lookups';
+import { DimensionChips } from '@/modules/dimensions';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { StatusBadge } from '@/shared/components/status-badge';
-import { dimensionFilter, dimensionsText } from '@/shared/lib/dimensions';
+import { dimensionsText } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { expandSubject } from '@/shared/lib/subject';
@@ -70,7 +70,7 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
           </dd>
           <dt className="text-muted-foreground">Subject</dt>
           <dd className="break-all font-mono text-xs" title={expandSubject(subject)}>
-            <LookupText text={expandSubject(subject)} />
+            {expandSubject(subject)}
           </dd>
           {data.dimensions.length > 0 ? (
             <>
@@ -78,7 +78,7 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
               <dd>
                 <DimensionChips
                   dimensions={data.dimensions}
-                  hrefOf={(dimension) => buildHref(`/analyses/${analysisId}/issues`, { dimension: dimensionFilter(dimension) })}
+                  hrefOf={({ id }) => buildHref(`/analyses/${analysisId}/issues`, { dimension: id })}
                 />
               </dd>
             </>

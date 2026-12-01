@@ -42,8 +42,8 @@ describe('issueDetails', () => {
       count: 1,
       raised: '1 Dec 2026, 10:00',
       subject: 'GET /api/agenda',
-      dimensions: '[dimension:tid:42]×12',
+      dimensions: 'Acme×12',
     });
-    expect(details).toContain('- **Raised:** 1 Dec 2026, 10:00\n- **Dimensions:** [dimension:tid:42]×12\n');
+    expect(details).toContain('- **Raised:** 1 Dec 2026, 10:00\n- **Dimensions:** Acme×12\n');
   });
 });

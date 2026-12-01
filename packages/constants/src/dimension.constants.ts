@@ -12,5 +12,7 @@ export const DIMENSION_VALUE_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-
 /** Values kept per dimension type and fact, most frequent first */
 export const MAX_DIMENSION_VALUES = 20;
 
+export const MAX_DIMENSION_ALIAS_LENGTH = 255;
+
 /** Log lines a dimension value needs for its own measure */
 export const MIN_BREAKDOWN_LINES = 20;

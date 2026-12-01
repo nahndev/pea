@@ -64,7 +64,7 @@ export class AnalysisResultService {
   ): Promise<Paginated<MetricResultView>> {
     const result = await this.findLatest(analysisId);
     if (!result) return { items: [], total: 0 };
-    return this.metricsService.findResultPage(result.id, { metricType, subjectUuid, dimensions: dimension }, limit, offset, ordering);
+    return this.metricsService.findResultPage(result.id, { metricType, subjectUuid, dimensionIds: dimension }, limit, offset, ordering);
   }
 
   async listMetricFilterOptions(analysisId: string): Promise<MetricResultFilterOptions> {

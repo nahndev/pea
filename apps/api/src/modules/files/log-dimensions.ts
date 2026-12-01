@@ -1,5 +1,5 @@
 import { DIMENSION_VALUE_PATTERN, DimensionType, MAX_DIMENSION_VALUES, MIN_BREAKDOWN_LINES } from '@tomato/constants';
-import type { DimensionValue } from '@tomato/types';
+import type { DimensionCount } from '../dimensions/dimensions.types';
 import { queryRows } from './duckdb-query';
 
 export const DIMENSIONS_COLUMN = 'dimensions';
@@ -21,7 +21,7 @@ export interface DimensionQuery {
 }
 
 /** Dimension values of each fact, keyed by its group as text; only known types with an opaque id are kept */
-export const dimensionValues = async ({ source, groupBy, where = 'true', measure }: DimensionQuery): Promise<Map<string, DimensionValue[]>> => {
+export const dimensionValues = async ({ source, groupBy, where = 'true', measure }: DimensionQuery): Promise<Map<string, DimensionCount[]>> => {
   const lines = Object.values(DimensionType)
     .map(
       (type) => `SELECT *, ${groupBy ?? `'${WHOLE_FILE}'`} AS dimension_group, '${type}' AS dimension_type,
@@ -39,10 +39,10 @@ export const dimensionValues = async ({ source, groupBy, where = 'true', measure
     ORDER BY dimension_group, dimension_type, count DESC, dimension_value
   `);
 
-  const byGroup = new Map<string, DimensionValue[]>();
+  const byGroup = new Map<string, DimensionCount[]>();
   for (const row of rows) {
     const group = String(row.dimension_group);
-    const value: DimensionValue = { type: row.dimension_type as DimensionType, value: String(row.dimension_value), count: Number(row.count) };
+    const value: DimensionCount = { type: String(row.dimension_type), value: String(row.dimension_value), count: Number(row.count) };
     if (row.measure !== null && row.measure !== undefined) value.measure = Number(row.measure);
     byGroup.set(group, [...(byGroup.get(group) ?? []), value]);
   }
@@ -50,5 +50,5 @@ export const dimensionValues = async ({ source, groupBy, where = 'true', measure
 };
 
 /** Dimension values of the one fact over the whole file */
-export const wholeFileDimensions = async (query: Omit<DimensionQuery, 'groupBy'>): Promise<DimensionValue[]> =>
+export const wholeFileDimensions = async (query: Omit<DimensionQuery, 'groupBy'>): Promise<DimensionCount[]> =>
   (await dimensionValues(query)).get(WHOLE_FILE) ?? [];

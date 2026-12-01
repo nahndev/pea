@@ -1,9 +1,8 @@
 import { MetricResultSortField, MetricType } from '@tomato/constants';
 import { IsIn, IsOptional, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { IsDimensionFilters } from '../../../common/decorators/is-dimension-filters.decorator';
 import { IsOrdering } from '../../../common/decorators/is-ordering.decorator';
-import type { DimensionFilter } from '../../../common/dimensions/dimensions';
+import { Transform } from 'class-transformer';
 import type { Ordering } from '../../../common/sort/sort';
 
 export class ListMetricResultsQueryDto extends PaginationQueryDto {
@@ -15,8 +14,11 @@ export class ListMetricResultsQueryDto extends PaginationQueryDto {
   @IsUUID()
   subjectUuid?: string;
 
-  @IsDimensionFilters()
-  dimension?: DimensionFilter[];
+  /** Ids of dimensions the facts must all have; repeatable */
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (Array.isArray(value) ? value : [value]))
+  @IsUUID(undefined, { each: true })
+  dimension?: string[];
 
   @IsOrdering(MetricResultSortField)
   ordering?: Ordering<MetricResultSortField>;

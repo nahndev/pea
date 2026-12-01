@@ -1,5 +1,6 @@
 import type { IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
-import type { DimensionValue, SubjectView } from './metric.types';
+import type { DimensionValue } from './dimension.types';
+import type { SubjectView } from './metric.types';
 import type { PlatformLinkView } from './platform.types';
 
 export interface IssueSubjectView {
