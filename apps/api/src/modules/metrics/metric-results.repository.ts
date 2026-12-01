@@ -10,6 +10,8 @@ import type { MetricResult, Prisma } from '../../generated/client';
 import { type Ordering, toPrismaOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SUBJECT_SELECT } from '../subjects/subject';
+import { type DimensionFilter, dimensionsWhere, toDimensionsJson } from '../../common/dimensions/dimensions';
+import type { DimensionValue } from '@tomato/types';
 
 const DETAILS_INCLUDE = {
   metric: true,
@@ -56,6 +58,7 @@ export interface MetricResultSource {
   metricId: string;
   subjectUuid: string | null;
   value: number;
+  dimensions?: DimensionValue[];
 }
 
 @Injectable()
@@ -64,7 +67,7 @@ export class MetricResultsRepository {
 
   async createMany(analysisResultId: string, items: MetricResultSource[]): Promise<number> {
     const { count } = await this.prismaService.metricResult.createMany({
-      data: items.map((item) => ({ ...item, analysisResultId })),
+      data: items.map(({ dimensions, ...item }) => ({ ...item, dimensions: toDimensionsJson(dimensions), analysisResultId })),
     });
     return count;
   }
@@ -118,7 +121,7 @@ export class MetricResultsRepository {
 
   async findDetailedPage(
     analysisResultId: string,
-    filters: { metricType?: string; subjectUuid?: string },
+    filters: { metricType?: string; subjectUuid?: string; dimensions?: DimensionFilter[] },
     limit: number,
     offset: number,
     ordering: Ordering<MetricResultSortField> = [],
@@ -127,6 +130,7 @@ export class MetricResultsRepository {
       analysisResultId,
       metric: filters.metricType ? { type: filters.metricType } : undefined,
       ...(filters.subjectUuid ? { OR: [{ subjectUuid: filters.subjectUuid }, { subject: { parts: { some: { partUuid: filters.subjectUuid } } } }] } : {}),
+      ...dimensionsWhere(filters.dimensions),
     };
     const defaultOrderBy: MetricResultOrderBy[] = [{ metric: { type: 'asc' } }, { subject: { description: 'asc' } }, { id: 'asc' }];
     const [items, total] = await this.prismaService.$transaction([

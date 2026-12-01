@@ -1,3 +1,5 @@
+import { DIMENSIONS_COLUMN, DIMENSIONS_JSON_COLUMN } from './log-dimensions';
+
 export const BUG_LOG_GROUP_COLUMN = 'error_group';
 export const BUG_LOG_IS_CRITICAL_COLUMN = 'is_critical';
 export const BUG_LOG_ENDPOINT_COLUMN = 'endpoint';
@@ -21,7 +23,8 @@ const COLUMNS = `{
   'http.response.status_code': 'INTEGER',
   'error.type': 'VARCHAR',
   'error.message': 'VARCHAR',
-  'error.stack_trace': 'VARCHAR'
+  'error.stack_trace': 'VARCHAR',
+  ${DIMENSIONS_JSON_COLUMN}
 }`;
 
 /** Reads a bug_log file (see docs/bug_log.md): one error event per row, lines without `error.type` nor `message` are ignored. */
@@ -34,7 +37,8 @@ export const bugLogEvents = (path: string): string => `(
     status,
     ts AS ${BUG_LOG_TS_COLUMN},
     type AS ${BUG_LOG_TYPE_COLUMN},
-    location AS ${BUG_LOG_LOCATION_COLUMN}
+    location AS ${BUG_LOG_LOCATION_COLUMN},
+    ${DIMENSIONS_COLUMN}
   FROM (
     SELECT
       coalesce(nullif(trim("error.type"), ''), nullif(trim(message), '')) AS type,
@@ -49,7 +53,8 @@ export const bugLogEvents = (path: string): string => `(
       nullif("error.message", '') AS error_message,
       nullif(message, '') AS log_message,
       "http.response.status_code" AS status,
-      epoch_ms(try_cast("@timestamp" AS TIMESTAMPTZ)) AS ts
+      epoch_ms(try_cast("@timestamp" AS TIMESTAMPTZ)) AS ts,
+      ${DIMENSIONS_COLUMN}
     FROM read_json('${path.replaceAll("'", "''")}', format = 'newline_delimited', columns = ${COLUMNS})
   )
   WHERE type IS NOT NULL

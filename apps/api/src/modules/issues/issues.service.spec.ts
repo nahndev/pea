@@ -176,6 +176,7 @@ describe('IssuesService', () => {
         severity: 'HIGH',
         description: 'slow',
         subject: DEFAULT_SUBJECT,
+        dimensions: [],
         issueSubject: { id: 'is-1', status: IssueSubjectStatus.PLANNING, links: [] },
         createdAt: '2026-10-02T10:00:00.000Z',
         rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },

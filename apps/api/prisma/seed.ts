@@ -60,11 +60,6 @@ const METRICS = [
   { schema: AnalysisSchema.FRONTEND, type: MetricType.FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 page load duration from another route' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.PAGE_FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per page from another route' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.PAGE_RELOAD_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per page on reload' },
-  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_P50, unit: MetricUnit.MILLISECOND, description: 'P50 page load duration per tenant' },
-  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_P90, unit: MetricUnit.MILLISECOND, description: 'P90 page load duration per tenant' },
-  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_P95, unit: MetricUnit.MILLISECOND, description: 'P95 page load duration per tenant' },
-  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_FROM_ROUTE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per tenant and page from another route' },
-  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_RELOAD_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration per tenant and page on reload' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.VISIBLE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 time to visible' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.LONG_FRAME_P95, unit: MetricUnit.MILLISECOND, description: 'P95 long frame time' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.REQUEST_COUNT_P95, unit: MetricUnit.COUNT, description: 'P95 requests per page load' },
@@ -129,7 +124,14 @@ const DEFAULT_TREND_METRIC_TYPES: string[] = [
 ];
 
 /** Replaced metric types, deleted with their results and conditions */
-const OBSOLETE_METRICS = [{ schema: AnalysisSchema.FRONTEND, type: 'PAGE_P95' }];
+const OBSOLETE_METRICS = ['PAGE_P95', 'TENANT_P50', 'TENANT_P90', 'TENANT_P95', 'TENANT_PAGE_FROM_ROUTE_P95', 'TENANT_PAGE_RELOAD_P95'].map((type) => ({
+  schema: AnalysisSchema.FRONTEND,
+  type,
+}));
+
+/** Tenants are dimensions now: their subjects, and the composites using them, are deleted once unused */
+const OBSOLETE_SUBJECT_TYPE = 'CONTEXT';
+const UNUSED_SUBJECT = { results: { none: {} }, issues: { none: {} }, issueSubjects: { none: {} }, composites: { none: {} } };
 
 /** Always granted every permission */
 const ADMIN_GROUP_NAME = 'Administrators';
@@ -152,6 +154,8 @@ async function main() {
     }
 
     await prismaClient.metric.deleteMany({ where: { OR: OBSOLETE_METRICS } });
+    await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, parts: { some: { part: { type: OBSOLETE_SUBJECT_TYPE } } } } });
+    await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, type: OBSOLETE_SUBJECT_TYPE } });
 
     for (const metric of METRICS) {
       const existing = await prismaClient.metric.findFirst({ where: { schema: metric.schema, type: metric.type }, select: { id: true } });

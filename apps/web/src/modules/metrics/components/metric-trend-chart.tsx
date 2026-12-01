@@ -3,7 +3,6 @@
 import { type AnalysisSchema, MetricUnit } from '@tomato/constants';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, Skeleton, type ChartConfig } from '@tomato/ui';
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
-import { useSubjectText } from '@/modules/lookups';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { useMetricTrend } from '../hooks/use-metrics';
@@ -33,12 +32,11 @@ const NO_PICKS: string[] = [];
 
 export function MetricTrendChart({ schema, title, repoId, picks = NO_PICKS, limits = {}, onClear }: MetricTrendChartProps) {
   const { data, error, isPending } = useMetricTrend(repoId, schema, picks);
-  const subjectText = useSubjectText();
 
   const series = (data?.series ?? []).map((item, index) => ({
     ...item,
     dataKey: `s${index}`,
-    label: metricSeriesLabel(item.metric.type, item.subject, subjectText),
+    label: metricSeriesLabel(item.metric.type, item.subject),
     color: SERIES_COLORS[index % SERIES_COLORS.length],
   }));
   const points = (data?.points ?? []).map(({ analysisId, createdAt, values }) => ({

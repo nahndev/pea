@@ -6,9 +6,10 @@ import { PAGE_SIZE } from '@/shared/lib/pagination.constants';
 import type { IssueListParams } from '../issues.schemas';
 
 export const issuesService = {
-  async list(analysisId: string, { page, status, severity, ruleType, ordering }: IssueListParams) {
+  async list(analysisId: string, { page, status, severity, ruleType, dimension, ordering }: IssueListParams) {
     const { data } = await apiClient.get<Paginated<IssueView>>(`/analyses/${analysisId}/issues`, {
-      params: { limit: PAGE_SIZE, offset: toOffset(page), status, severity, ruleType, ordering },
+      params: { limit: PAGE_SIZE, offset: toOffset(page), status, severity, ruleType, dimension, ordering },
+      paramsSerializer: { indexes: null },
     });
     return data;
   },

@@ -12,6 +12,7 @@ import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { SortTable } from '@/shared/lib/sort.constants';
 import { useLookups } from '../hooks/use-lookups';
+import { DIMENSION_TYPE_LABEL } from '../lookups.constants';
 import type { LookupListParams } from '../lookups.schemas';
 
 interface LookupListViewProps {
@@ -32,8 +33,8 @@ export function LookupListView({ params }: LookupListViewProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <SortableTableHead field={LookupSortField.KEY} cacheKey={SortTable.LOOKUPS} ordering={params.ordering} href={sortHref}>
-                  Key
+                <SortableTableHead field={LookupSortField.TYPE} cacheKey={SortTable.LOOKUPS} ordering={params.ordering} href={sortHref}>
+                  Dimension
                 </SortableTableHead>
                 <SortableTableHead field={LookupSortField.VALUE} cacheKey={SortTable.LOOKUPS} ordering={params.ordering} href={sortHref}>
                   Value
@@ -47,9 +48,11 @@ export function LookupListView({ params }: LookupListViewProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.map(({ id, key, value, display, updatedAt }) => (
+              {data.map(({ id, type, value, display, updatedAt }) => (
                 <LinkTableRow key={id} href={`/lookups/${id}`}>
-                  <TableCell className="font-mono text-xs">{key}</TableCell>
+                  <TableCell>
+                    {DIMENSION_TYPE_LABEL[type]} <span className="font-mono text-xs text-muted-foreground">{type}</span>
+                  </TableCell>
                   <TableCell className="break-all font-mono text-xs text-muted-foreground">{value}</TableCell>
                   <TableCell className="font-medium">
                     <Link href={`/lookups/${id}`} className="hover:underline focus-ring rounded-sm">

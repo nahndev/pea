@@ -12,6 +12,7 @@ describe('issueDetails', () => {
         count: 3,
         raised: '1 Dec 2026, 10:00',
         subject: 'SELECT * FROM users WHERE id = ?',
+        dimensions: '',
       }),
     ).toBe(
       [
@@ -30,5 +31,19 @@ describe('issueDetails', () => {
         '```',
       ].join('\n'),
     );
+  });
+
+  it('lists the dimensions after the card fields when there are some', () => {
+    const details = issueDetails({
+      detail: 'Slow',
+      rule: 'Slow route',
+      severity: 'High',
+      status: 'To review',
+      count: 1,
+      raised: '1 Dec 2026, 10:00',
+      subject: 'GET /api/agenda',
+      dimensions: '[dimension:tid:42]×12',
+    });
+    expect(details).toContain('- **Raised:** 1 Dec 2026, 10:00\n- **Dimensions:** [dimension:tid:42]×12\n');
   });
 });

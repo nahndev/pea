@@ -19,6 +19,7 @@ and the [OpenTelemetry database conventions](https://opentelemetry.io/docs/specs
 | `url.path`            | string  | Route template without query string, ids as `{id}`                              |
 | `@timestamp`          | string  | When it was logged, ISO 8601; accepted, not used yet                            |
 | `trace.id`            | string  | Id of the request; accepted, not used yet                                       |
+| `dimensions`          | object  | Opaque ids of the request (`tid`, `aid`), see [dimensions.md](dimensions.md)    |
 
 - A line needs `db.query.text` and a `db.query.count` of at least 1; others are ignored.
   A line that is not valid JSON makes the whole file unreadable.

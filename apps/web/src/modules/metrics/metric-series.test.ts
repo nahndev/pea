@@ -1,9 +1,9 @@
 import { MetricType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import type { SubjectView } from '@tomato/types';
-import { metricSeriesKey, metricSeriesLabel } from './metric-series';
+import { metricBreakdownLabel, metricSeriesKey, metricSeriesLabel } from './metric-series';
 
-const cart: SubjectView = { uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: 'GET /api/cart', context: '' };
+const cart: SubjectView = { uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: 'GET /api/cart', qualifier: '' };
 
 describe('metricSeriesKey', () => {
   it('joins the metric id and the subject uuid', () => {
@@ -17,9 +17,8 @@ describe('metricSeriesLabel', () => {
     expect(metricSeriesLabel(MetricType.ENDPOINT_P95, cart)).toBe('P95 duration per endpoint · GET /api/cart');
   });
 
-  it('titles a tenant result as <percentile> of [context:tid:<id>]', () => {
-    const tenant: SubjectView = { uuid: 'su-2', type: 'CONTEXT', description: '[context:tid:12121212121]', name: '12121212121', context: 'tid' };
-    expect(metricSeriesLabel(MetricType.TENANT_P95, tenant)).toBe('P95 duration of [context:tid:12121212121]');
+  it('titles a breakdown value after its result', () => {
+    expect(metricBreakdownLabel(MetricType.P95, null, { type: 'tid', value: '12121212121', count: 30, measure: 4210 })).toBe('P95 duration · [dimension:tid:12121212121]');
   });
 
   it('shows only the metric name for a whole-file result', () => {

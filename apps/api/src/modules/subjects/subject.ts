@@ -3,7 +3,6 @@ import { SubjectType } from '@tomato/constants';
 import type { SubjectView } from '@tomato/types';
 import type { Prisma, Subject } from '../../generated/client';
 import {
-  CONTEXT_DESCRIPTION_PATTERN,
   DEFAULT_SUBJECT_DESCRIPTION,
   MAX_SUBJECT_SUMMARY_LENGTH,
   PAGE_DESCRIPTION_PATTERN,
@@ -11,10 +10,10 @@ import {
   SUBJECT_UUID_NAMESPACE,
 } from './subjects.constants';
 
-/** Short name and context of a subject, for titles */
+/** Short name and qualifier of a subject, for titles */
 export interface SubjectSummary {
   name: string;
-  context: string;
+  qualifier: string;
 }
 
 export interface SubjectSource extends SubjectSummary {
@@ -25,11 +24,11 @@ export interface SubjectSource extends SubjectSummary {
   parts?: SubjectSource[];
 }
 
-type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'context'>;
+type SubjectFields = Pick<Subject, 'uuid' | 'type' | 'description' | 'name' | 'qualifier'>;
 
 export type SubjectRecord = SubjectFields & { parts?: { part: SubjectFields }[] };
 
-const SUBJECT_FIELDS = { uuid: true, type: true, description: true, name: true, context: true } satisfies Prisma.SubjectSelect;
+const SUBJECT_FIELDS = { uuid: true, type: true, description: true, name: true, qualifier: true } satisfies Prisma.SubjectSelect;
 
 /** Subject with its parts, for `toSubjectView` */
 export const SUBJECT_SELECT = {
@@ -54,13 +53,7 @@ const truncate = (text: string): string =>
 
 const summarizePage = (description: string): SubjectSummary => {
   const match = PAGE_DESCRIPTION_PATTERN.exec(description);
-  return match ? { name: match[2], context: match[1] } : { name: description, context: '' };
-};
-
-/** The value, with its key as context */
-const summarizeContext = (description: string): SubjectSummary => {
-  const match = CONTEXT_DESCRIPTION_PATTERN.exec(description);
-  return match ? { name: match[2], context: match[1] } : { name: description, context: '' };
+  return match ? { name: match[2], qualifier: match[1] } : { name: description, qualifier: '' };
 };
 
 /** `<VERB> <table>` and the statement itself */
@@ -70,14 +63,13 @@ const summarizeQuery = (description: string): SubjectSummary => {
   const keyword = QUERY_TABLE_KEYWORD[verb];
   const index = keyword ? words.findIndex((word) => word.toUpperCase() === keyword) : -1;
   const table = index >= 0 ? words[index + 1]?.replace(/[`"[\]();,]/g, '') : undefined;
-  return { name: table ? `${verb} ${table}` : verb, context: description };
+  return { name: table ? `${verb} ${table}` : verb, qualifier: description };
 };
 
 export const summarizeSubject = (type: SubjectType, description: string): SubjectSummary => {
   if (type === SubjectType.PAGE) return summarizePage(description);
   if (type === SubjectType.QUERY) return summarizeQuery(description);
-  if (type === SubjectType.CONTEXT) return summarizeContext(description);
-  return { name: description, context: '' };
+  return { name: description, qualifier: '' };
 };
 
 export const createSubject = (
@@ -89,11 +81,8 @@ export const createSubject = (
   uuid: uuidV5(`${type}:${description}`, SUBJECT_UUID_NAMESPACE),
   description,
   name: truncate(summary.name || description),
-  context: truncate(summary.context),
+  qualifier: truncate(summary.qualifier),
 });
-
-/** `[context:<key>:<value>]` */
-export const createContextSubject = (key: string, value: string): SubjectSource => createSubject(SubjectType.CONTEXT, `[context:${key}:${value}]`);
 
 /** Refers to a subject inside another one's description */
 export const subjectToken = (uuid: string): string => `[subject:${uuid}]`;
@@ -102,8 +91,8 @@ export const subjectToken = (uuid: string): string => `[subject:${uuid}]`;
 export const createCompositeSubject = (parts: SubjectSource[]): SubjectSource => ({
   ...createSubject(SubjectType.COMPOSITE, parts.map(({ uuid }) => subjectToken(uuid)).join(' '), {
     name: parts.map(({ name }) => name).join(' · '),
-    context: parts
-      .map(({ context }) => context)
+    qualifier: parts
+      .map(({ qualifier }) => qualifier)
       .filter(Boolean)
       .join(' · '),
   }),
@@ -117,18 +106,18 @@ export const subjectUuids = ({ uuid, parts = [] }: Pick<SubjectSource, 'uuid' | 
 export const createErrorSubject = (group: string, type: unknown, location: unknown): SubjectSource =>
   createSubject(SubjectType.ERROR, group, {
     name: typeof type === 'string' ? type : '',
-    context: typeof location === 'string' ? location : '',
+    qualifier: typeof location === 'string' ? location : '',
   });
 
 /** Subject of issues that do not target a specific one. */
 export const DEFAULT_SUBJECT = createSubject(SubjectType.DEFAULT, DEFAULT_SUBJECT_DESCRIPTION);
 
 /** Falls back to the description for subjects saved before they had a summary */
-export const toSubjectView = ({ uuid, type, description, name, context, parts }: SubjectRecord): SubjectView => ({
+export const toSubjectView = ({ uuid, type, description, name, qualifier, parts }: SubjectRecord): SubjectView => ({
   uuid,
   type: type as SubjectType,
   description,
   name: name || description,
-  context,
+  qualifier,
   ...(parts?.length ? { parts: parts.map(({ part }) => toSubjectView(part)) } : {}),
 });

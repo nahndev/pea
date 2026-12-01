@@ -1,6 +1,6 @@
 import { SubjectType } from '@tomato/constants';
 import { filterBySubject, mergeMetricConfig, parseMetricConfig } from './metric-config';
-import { createCompositeSubject, createContextSubject, createSubject } from '../subjects/subject';
+import { createCompositeSubject, createSubject } from '../subjects/subject';
 
 describe('parseMetricConfig', () => {
   it('reads include and exclude, defaulting to empty lists', () => {
@@ -52,8 +52,8 @@ describe('filterBySubject', () => {
   });
 
   it('matches a composite subject by any of its parts', () => {
-    const acme = createContextSubject('tid', 'acme');
-    const other = createContextSubject('tid', 'other');
+    const acme = createSubject(SubjectType.QUERY, 'SELECT 1');
+    const other = createSubject(SubjectType.QUERY, 'SELECT 2');
     const composites = [createCompositeSubject([acme, cart]), createCompositeSubject([other, cart])].map((subject, value) => ({ subject, value }));
 
     expect(filterBySubject(composites, { include: [acme.uuid], exclude: [] })).toEqual([composites[0]]);

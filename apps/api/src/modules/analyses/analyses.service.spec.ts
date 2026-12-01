@@ -443,7 +443,7 @@ describe("AnalysesService reads", () => {
       type: "API",
       description,
       name: description,
-      context: "",
+      qualifier: "",
     });
     const result = (
       rows: [string, string, ReturnType<typeof subject> | null, number][],

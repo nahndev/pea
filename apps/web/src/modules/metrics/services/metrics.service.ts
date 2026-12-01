@@ -34,9 +34,10 @@ export const metricsService = {
     return data;
   },
 
-  async listResults(analysisId: string, { page, metricType, subjectUuid, ordering }: MetricResultListParams) {
+  async listResults(analysisId: string, { page, metricType, subjectUuid, dimension, ordering }: MetricResultListParams) {
     const { data } = await apiClient.get<Paginated<MetricResultView>>(`/analyses/${analysisId}/metrics`, {
-      params: { limit: PAGE_SIZE, offset: toOffset(page), metricType, subjectUuid, ordering },
+      params: { limit: PAGE_SIZE, offset: toOffset(page), metricType, subjectUuid, dimension, ordering },
+      paramsSerializer: { indexes: null },
     });
     return data;
   },

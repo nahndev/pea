@@ -10,7 +10,7 @@ export class SubjectsRepository {
   /** Parts must be in `subjects` too */
   async createMany(subjects: SubjectSource[]): Promise<number> {
     const { count } = await this.prismaService.subject.createMany({
-      data: subjects.map(({ uuid, type, description, name, context }) => ({ uuid, type, description, name, context })),
+      data: subjects.map(({ uuid, type, description, name, qualifier }) => ({ uuid, type, description, name, qualifier })),
       skipDuplicates: true,
     });
     const parts = subjects.flatMap(({ uuid, parts = [] }) => parts.map((part, position) => ({ subjectUuid: uuid, position, partUuid: part.uuid })));
@@ -31,7 +31,7 @@ export class SubjectsRepository {
     await this.prismaService.$transaction(
       missing.flatMap(({ uuid }) => {
         const source = byUuid.get(uuid);
-        return source ? [this.prismaService.subject.update({ where: { uuid }, data: { name: source.name, context: source.context } })] : [];
+        return source ? [this.prismaService.subject.update({ where: { uuid }, data: { name: source.name, qualifier: source.qualifier } })] : [];
       }),
     );
   }

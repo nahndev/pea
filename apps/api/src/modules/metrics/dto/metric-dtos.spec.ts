@@ -49,9 +49,23 @@ describe('ListMetricResultsQueryDto', () => {
     });
   });
 
+  it('reads one or more dimension filters', async () => {
+    const tid = '33c1bde5-2fab-4c17-9689-8556bf4058e7';
+    await expect(validate({ dimension: `tid:${tid}` })).resolves.toMatchObject({ dimension: [{ type: 'tid', value: tid }] });
+    await expect(validate({ dimension: [`tid:${tid}`, 'aid:42'] })).resolves.toMatchObject({
+      dimension: [
+        { type: 'tid', value: tid },
+        { type: 'aid', value: '42' },
+      ],
+    });
+  });
+
   it.each([
     ['an unknown metric type', { metricType: 'P99' }],
     ['a subject that is not a uuid', { subjectUuid: 'GET /api/cart' }],
+    ['a dimension of an unknown type', { dimension: 'sessionId:42' }],
+    ['a dimension value that is not an id', { dimension: 'tid:someone@example.com' }],
+    ['a dimension without type', { dimension: '42' }],
   ])('rejects %s', async (_, query) => {
     await expect(validate(query)).rejects.toBeInstanceOf(BadRequestException);
   });

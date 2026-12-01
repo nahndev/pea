@@ -3,6 +3,8 @@ import { type IssueSortField, IssueSubjectStatus, Severity } from '@tomato/const
 import { type IssueSubjectLink, Prisma } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
+import { type DimensionFilter, dimensionsSql, dimensionsWhere, toDimensionsJson } from '../../common/dimensions/dimensions';
+import type { DimensionValue } from '@tomato/types';
 import { SUBJECT_SELECT } from '../subjects/subject';
 import type { IssueSubjectKey } from './issue-subjects.repository';
 
@@ -29,6 +31,7 @@ export interface IssueSource {
   description?: string;
   severity: string;
   subjectUuid: string;
+  dimensions?: DimensionValue[];
 }
 
 @Injectable()
@@ -37,7 +40,7 @@ export class IssuesRepository {
 
   async createMany(analysisResultId: string, items: IssueSource[]): Promise<number> {
     const { count } = await this.prismaService.issue.createMany({
-      data: items.map((item) => ({ ...item, analysisResultId })),
+      data: items.map(({ dimensions, ...item }) => ({ ...item, dimensions: toDimensionsJson(dimensions), analysisResultId })),
     });
     return count;
   }
@@ -71,7 +74,7 @@ export class IssuesRepository {
 
   async findPage(
     analysisResultId: string,
-    filters: { status?: string; severity?: string; ruleType?: string },
+    filters: { status?: string; severity?: string; ruleType?: string; dimensions?: DimensionFilter[] },
     limit: number,
     offset: number,
     ordering: Ordering<IssueSortField> = [],
@@ -81,6 +84,7 @@ export class IssuesRepository {
       issueSubject: filters.status ? { status: filters.status } : undefined,
       severity: filters.severity,
       rule: filters.ruleType ? { type: filters.ruleType } : undefined,
+      ...dimensionsWhere(filters.dimensions),
     };
     const orderBy = toSqlOrderBy(ordering, ORDER_BY);
     const [rows, total] = await this.prismaService.$transaction([
@@ -93,6 +97,7 @@ export class IssuesRepository {
           ${filters.status ? Prisma.sql`AND s.status = ${filters.status}` : Prisma.empty}
           ${filters.severity ? Prisma.sql`AND i.severity = ${filters.severity}` : Prisma.empty}
           ${filters.ruleType ? Prisma.sql`AND r.type = ${filters.ruleType}` : Prisma.empty}
+          ${dimensionsSql(Prisma.sql`i.dimensions`, filters.dimensions)}
         ORDER BY ${orderBy} i.id DESC
         LIMIT ${limit} OFFSET ${offset}`,
       this.prismaService.issue.count({ where }),

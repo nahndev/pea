@@ -1,5 +1,5 @@
 import { SubjectType } from '@tomato/constants';
-import { createCompositeSubject, createContextSubject, createSubject } from './subject';
+import { createCompositeSubject, createSubject } from './subject';
 import { SubjectsRepository } from './subjects.repository';
 import { SubjectsService } from './subjects.service';
 
@@ -25,7 +25,7 @@ describe('SubjectsService', () => {
   });
 
   it('saves the parts of a composite subject before it, once', async () => {
-    const tenant = createContextSubject('tid', 't-1');
+    const tenant = createSubject(SubjectType.QUERY, 'SELECT 1');
     const composite = createCompositeSubject([tenant, cart]);
 
     await subjectsService.createMany([composite, cart]);
@@ -33,7 +33,7 @@ describe('SubjectsService', () => {
   });
 
   it('lists a composite subject with its parts', async () => {
-    const tenant = createContextSubject('tid', 't-1');
+    const tenant = createSubject(SubjectType.QUERY, 'SELECT 1');
     const composite = createCompositeSubject([tenant, cart]);
     subjectsRepository.findByMetric.mockResolvedValue([{ ...composite, parts: [{ part: tenant }, { part: cart }] }]);
 

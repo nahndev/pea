@@ -8,8 +8,6 @@ import { ErrorCountHandler } from './bug/error-count.handler';
 import { ErrorOccurrencesHandler } from './bug/error-occurrences.handler';
 import { PageLoadStatHandler } from './frontend/page-load-stat.handler';
 import { PagePercentileHandler } from './frontend/page-percentile.handler';
-import { TenantPagePercentileHandler } from './frontend/tenant-page-percentile.handler';
-import { TenantPercentileHandler } from './frontend/tenant-percentile.handler';
 import { NPlusOneOccurrencesHandler } from './n-plus-one/n-plus-one-occurrences.handler';
 import { NPlusOneStatHandler } from './n-plus-one/n-plus-one-stat.handler';
 
@@ -23,8 +21,6 @@ describe('MetricHandlerFactory', () => {
   const pagePercentileHandler = {} as PagePercentileHandler;
   const nPlusOneStatHandler = {} as NPlusOneStatHandler;
   const nPlusOneOccurrencesHandler = {} as NPlusOneOccurrencesHandler;
-  const tenantPercentileHandler = {} as TenantPercentileHandler;
-  const tenantPagePercentileHandler = {} as TenantPagePercentileHandler;
   const metricHandlerFactory = new MetricHandlerFactory(
     percentileHandler,
     issueCountHandler,
@@ -35,8 +31,6 @@ describe('MetricHandlerFactory', () => {
     pagePercentileHandler,
     nPlusOneStatHandler,
     nPlusOneOccurrencesHandler,
-    tenantPercentileHandler,
-    tenantPagePercentileHandler,
   );
 
   it.each([MetricType.P50, MetricType.P90, MetricType.P95])('returns the percentile handler for %s', (type) => {
@@ -59,9 +53,6 @@ describe('MetricHandlerFactory', () => {
   it.each([
     [MetricType.PAGE_FROM_ROUTE_P95, pagePercentileHandler],
     [MetricType.PAGE_RELOAD_P95, pagePercentileHandler],
-    [MetricType.TENANT_P50, tenantPercentileHandler],
-    [MetricType.TENANT_P95, tenantPercentileHandler],
-    [MetricType.TENANT_PAGE_RELOAD_P95, tenantPagePercentileHandler],
     [MetricType.VISIBLE_P95, pageLoadStatHandler],
     [MetricType.LONG_FRAME_P95, pageLoadStatHandler],
     [MetricType.REQUEST_COUNT_P95, pageLoadStatHandler],

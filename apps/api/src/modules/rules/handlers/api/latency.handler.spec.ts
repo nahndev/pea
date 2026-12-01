@@ -35,6 +35,7 @@ describe('LatencyHandler', () => {
       {
         ruleId: 'r-1',
         description: 'P90 910.0ms exceeds threshold 100ms',
+        dimensions: [],
       },
     ]);
   });

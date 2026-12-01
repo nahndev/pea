@@ -1,4 +1,5 @@
 import type { LineConverter } from '../../add-ons.types';
+import { extractDimensions } from '../../extract-dimensions';
 import type { PageLoad } from './leaneo.types';
 
 const asRecord = (value: unknown): Record<string, unknown> | undefined =>
@@ -14,7 +15,7 @@ const toTimestamp = (value: unknown): string | undefined => {
   return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
 };
 
-/** `frontend_performance.log` line → `frontend_metric` line (docs/frontend_metric.md); only `batch.tid` is kept, slow request urls are dropped */
+/** `frontend_performance.log` line → `frontend_metric` line (docs/frontend_metric.md); only the `batch` ids of dimension types are kept, slow request urls are dropped */
 export const convertFrontendPerformanceLine: LineConverter = (line) => {
   const entry = asRecord(JSON.parse(line));
   const metric = asRecord(asRecord(entry?.context)?.metric);
@@ -22,7 +23,6 @@ export const convertFrontendPerformanceLine: LineConverter = (line) => {
   if (!metric || duration === undefined || duration < 0) return null;
 
   const detail = asRecord(metric.detail);
-  const tid = asText(asRecord(asRecord(entry?.context)?.batch)?.tid);
   const pageLoad: PageLoad = {
     '@timestamp': toTimestamp(entry?.datetime),
     name: asText(metric.name),
@@ -38,7 +38,7 @@ export const convertFrontendPerformanceLine: LineConverter = (line) => {
     longFrameCount: asNumber(detail?.longFrameCount),
     longFrameDuration: asNumber(detail?.longFrameDuration),
     addedNodes: asNumber(detail?.addedNodes),
-    context: tid ? { tid } : undefined,
+    dimensions: extractDimensions(asRecord(entry?.context)?.batch),
   };
   return pageLoad;
 };

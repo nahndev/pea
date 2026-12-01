@@ -1,14 +1,14 @@
 'use client';
 
-import { MAX_LOOKUP_DISPLAY_LENGTH, MAX_LOOKUP_KEY_LENGTH, MAX_LOOKUP_VALUE_LENGTH } from '@tomato/constants';
+import { DimensionType, MAX_LOOKUP_DISPLAY_LENGTH } from '@tomato/constants';
 import type { LookupView } from '@tomato/types';
-import { Button, Input, Label } from '@tomato/ui';
+import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
 import { useCreateLookup, useUpdateLookup } from '../hooks/use-lookups';
-import { LOOKUP_FIELD_ERRORS } from '../lookups.constants';
+import { DIMENSION_TYPE_LABEL, LOOKUP_FIELD_ERRORS } from '../lookups.constants';
 import { lookupSchema } from '../lookups.schemas';
 
 interface LookupFormProps {
@@ -22,11 +22,12 @@ export function LookupForm({ lookup }: LookupFormProps) {
   const { isPending, error: requestError } = lookup ? update : create;
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaved, setIsSaved] = useState(false);
+  const [type, setType] = useState<DimensionType>(lookup?.type ?? DimensionType.TENANT);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSaved(false);
-    const parsed = lookupSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
+    const parsed = lookupSchema.safeParse({ ...Object.fromEntries(new FormData(event.currentTarget)), type });
     if (!parsed.success) {
       setFieldErrors(Object.fromEntries(parsed.error.issues.map(({ path, message }) => [String(path[0]), LOOKUP_FIELD_ERRORS[message] ?? LOOKUP_FIELD_ERRORS.invalid])));
       return;
@@ -39,22 +40,27 @@ export function LookupForm({ lookup }: LookupFormProps) {
   return (
     <form onSubmit={submit} onChange={() => setIsSaved(false)} noValidate className="flex flex-col gap-5 rounded-lg border bg-card p-6 shadow-card">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="key">Key</Label>
-        <Input
-          id="key"
-          name="key"
-          defaultValue={lookup?.key}
-          placeholder="tid"
-          className="font-mono"
-          maxLength={MAX_LOOKUP_KEY_LENGTH}
-          aria-invalid={Boolean(fieldErrors.key)}
-          aria-describedby="key-hint key-error"
-          required
-        />
-        <p id="key-hint" className="text-xs text-muted-foreground">
-          What the value is, e.g. <code>tid</code> for a tenant id.
-        </p>
-        <FieldError id="key-error" message={fieldErrors.key} />
+        <Label htmlFor="type">Dimension</Label>
+        <Select
+          value={type}
+          onValueChange={(next) => {
+            setIsSaved(false);
+            setType(next as DimensionType);
+          }}
+          disabled={isPending}
+        >
+          <SelectTrigger id="type" className="w-56" aria-invalid={Boolean(fieldErrors.type)} aria-describedby="type-error">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.values(DimensionType).map((item) => (
+              <SelectItem key={item} value={item}>
+                {DIMENSION_TYPE_LABEL[item]} <span className="font-mono text-xs text-muted-foreground">{item}</span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FieldError id="type-error" message={fieldErrors.type} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="value">Value</Label>
@@ -64,11 +70,13 @@ export function LookupForm({ lookup }: LookupFormProps) {
           defaultValue={lookup?.value}
           placeholder="33c1bde5-2fab-4c17-9689-8556bf4058e7"
           className="font-mono"
-          maxLength={MAX_LOOKUP_VALUE_LENGTH}
           aria-invalid={Boolean(fieldErrors.value)}
-          aria-describedby="value-error"
+          aria-describedby="value-hint value-error"
           required
         />
+        <p id="value-hint" className="text-xs text-muted-foreground">
+          The id as found in the logs: a uuid or a number.
+        </p>
         <FieldError id="value-error" message={fieldErrors.value} />
       </div>
       <div className="flex flex-col gap-2">

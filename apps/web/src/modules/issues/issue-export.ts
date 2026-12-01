@@ -1,6 +1,7 @@
 import type { IssueView, JiraIssueInput } from '@tomato/types';
-import { expandSubject } from '@/modules/lookups';
+import { dimensionsText } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
+import { expandSubject } from '@/shared/lib/subject';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import {
   ISSUE_EXPORT_FIELD_LABEL,
@@ -28,6 +29,7 @@ export const toIssueExportRow = (issue: IssueView): IssueExportRow => {
     count: issue.issueCount,
     raised: formatDateTime(issue.createdAt),
     subject: expandSubject(issue.subject),
+    dimensions: dimensionsText(issue.dimensions),
   };
 };
 
@@ -37,12 +39,13 @@ const LIST_FIELDS = [
   IssueExportField.STATUS,
   IssueExportField.COUNT,
   IssueExportField.RAISED,
+  IssueExportField.DIMENSIONS,
 ] as const;
 
 /** `Copy details` layout, keeping only `fields` */
 const issueToMarkdown = (row: IssueExportRow, fields: readonly IssueExportField[]): string => {
   const has = (field: IssueExportField) => fields.includes(field);
-  const list = LIST_FIELDS.filter(has).map((field) => `- **${ISSUE_EXPORT_FIELD_LABEL[field]}:** ${row[field]}`);
+  const list = LIST_FIELDS.filter((field) => has(field) && row[field] !== '').map((field) => `- **${ISSUE_EXPORT_FIELD_LABEL[field]}:** ${row[field]}`);
   return [
     has(IssueExportField.TITLE) && `## ${row.title}`,
     has(IssueExportField.DETAILS) && row.detail,

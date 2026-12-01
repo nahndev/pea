@@ -3,6 +3,7 @@
 import { IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
+import { DimensionFilters } from '@/modules/lookups';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { ALL_FILTER, ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
@@ -20,7 +21,7 @@ export function IssueFilters({ analysisId, params }: IssueFiltersProps) {
   const update = (change: Partial<Pick<IssueListParams, 'status' | 'severity' | 'ruleType'>>) => {
     const next = { ...params, ...change };
     router.push(
-      buildHref(pathname, { status: next.status, severity: next.severity, ruleType: next.ruleType, ordering: next.ordering }),
+      buildHref(pathname, { status: next.status, severity: next.severity, ruleType: next.ruleType, dimension: next.dimension, ordering: next.ordering }),
     );
   };
   const toFilter = (value: string) => (value === ALL_FILTER ? undefined : value);
@@ -66,6 +67,12 @@ export function IssueFilters({ analysisId, params }: IssueFiltersProps) {
           ))}
         </SelectContent>
       </Select>
+      <DimensionFilters
+        filters={params.dimension}
+        hrefWithout={(filter) =>
+          buildHref(pathname, { status: params.status, severity: params.severity, ruleType: params.ruleType, dimension: params.dimension.filter((item) => item !== filter), ordering: params.ordering })
+        }
+      />
     </div>
   );
 }

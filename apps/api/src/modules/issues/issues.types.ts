@@ -1,4 +1,4 @@
-import type { PlatformLinkView } from '@tomato/types';
+import type { DimensionValue, PlatformLinkView } from '@tomato/types';
 import type { SubjectSource } from '../subjects/subject';
 
 export interface NewIssue {
@@ -6,6 +6,7 @@ export interface NewIssue {
   description?: string;
   severity: string;
   subject?: SubjectSource;
+  dimensions?: DimensionValue[];
 }
 
 export interface IssueExportTarget {

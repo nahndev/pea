@@ -70,7 +70,7 @@ describe('PageLoadStatHandler', () => {
   it('counts 0 page loads and measures nothing else for an empty log', async () => {
     await writeLog([]);
 
-    await expect(pageLoadStatHandler.handle(metric(MetricType.PAGE_LOAD_COUNT), context())).resolves.toEqual([{ value: 0 }]);
+    await expect(pageLoadStatHandler.handle(metric(MetricType.PAGE_LOAD_COUNT), context())).resolves.toEqual([{ value: 0, dimensions: [] }]);
     await expect(pageLoadStatHandler.handle(metric(MetricType.VISIBLE_P95), context())).resolves.toEqual([]);
   });
 

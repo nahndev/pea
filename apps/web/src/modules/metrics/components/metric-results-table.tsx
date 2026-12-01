@@ -2,16 +2,17 @@
 
 import { MetricResultSortField, type MetricUnit, Permission } from '@tomato/constants';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
-import type { MetricResultView } from '@tomato/types';
+import type { DimensionValue, MetricResultView } from '@tomato/types';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
 import { GateStatusBadge } from '@/modules/analyses';
-import { expandSubject, SubjectText, useSubjectText } from '@/modules/lookups';
+import { DimensionChips, useLookupText } from '@/modules/lookups';
+import { expandSubject } from '@/shared/lib/subject';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { SortTable } from '@/shared/lib/sort.constants';
 import { formatMetricValue } from '../format-metric-value';
-import { metricSeriesKey, metricSeriesLabel } from '../metric-series';
+import { metricBreakdownLabel, metricSeriesKey, metricSeriesLabel } from '../metric-series';
 import { AGGREGATE_LABEL, METRIC_LABEL, METRIC_UNIT_LABEL, VIOLATION_PHRASE } from '../metrics.constants';
 
 interface MetricResultsTableProps {
@@ -21,10 +22,12 @@ interface MetricResultsTableProps {
   onToggle: (result: MetricResultView) => void;
   ordering: string | undefined;
   sortHref: (ordering: string | undefined) => string;
+  /** Link of the results filtered by one more dimension value */
+  dimensionHref: (dimension: DimensionValue) => string;
 }
 
-export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, ordering, sortHref }: MetricResultsTableProps) {
-  const subjectText = useSubjectText();
+export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, ordering, sortHref, dimensionHref }: MetricResultsTableProps) {
+  const lookupText = useLookupText();
 
   return (
     <div className="rounded-lg border bg-card shadow-card">
@@ -51,7 +54,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
         </TableHeader>
         <TableBody>
           {results.map((result) => {
-            const { id, metric, subject, value, evaluations } = result;
+            const { id, metric, subject, value, dimensions, evaluations } = result;
             const key = metricSeriesKey(metric.id, subject);
             const isPicked = pickedKeys.includes(key);
             const isOtherUnit = pickedUnit !== undefined && pickedUnit !== metric.unit;
@@ -63,7 +66,7 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     checked={isPicked}
                     disabled={!isPicked && isOtherUnit}
                     onChange={() => onToggle(result)}
-                    aria-label={`Show ${metricSeriesLabel(metric.type, subject, subjectText)} in the trend chart`}
+                    aria-label={`Show ${metricSeriesLabel(metric.type, subject)} in the trend chart`}
                     title={!isPicked && isOtherUnit ? 'Metrics with a different unit cannot share a chart' : undefined}
                   />
                 </TableCell>
@@ -81,8 +84,17 @@ export function MetricResultsTable({ results, pickedKeys, pickedUnit, onToggle, 
                     </Link>
                   </RequirePermission>
                 </TableCell>
-                <TableCell className="truncate font-mono text-xs" title={subject ? expandSubject(subject) : undefined}>
-                  {subject ? <SubjectText subject={subject} /> : <span className="font-sans text-muted-foreground">All requests</span>}
+                <TableCell className="font-mono text-xs">
+                  <p className="truncate" title={subject ? expandSubject(subject) : undefined}>
+                    {subject ? expandSubject(subject) : <span className="font-sans text-muted-foreground">All requests</span>}
+                  </p>
+                  <DimensionChips
+                    dimensions={dimensions}
+                    limit={3}
+                    formatMeasure={(measure) => formatMetricValue(metric.unit, measure)}
+                    hrefOf={dimensionHref}
+                    titleOf={(dimension) => lookupText(metricBreakdownLabel(metric.type, subject, dimension))}
+                  />
                 </TableCell>
                 <TableCell className="truncate text-right tabular-nums">{formatMetricValue(metric.unit, value)}</TableCell>
                 <TableCell className="truncate text-muted-foreground">{METRIC_UNIT_LABEL[metric.unit]}</TableCell>

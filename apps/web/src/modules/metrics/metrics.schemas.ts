@@ -1,6 +1,7 @@
 import { MetricHistorySortField, MetricResultSortField, MetricSortField, MetricType } from '@tomato/constants';
 import { z } from 'zod';
 import { schemaParamsSchema } from '@/shared/lib/schema-params';
+import { dimensionParam } from '@/shared/lib/dimensions';
 import { orderingParam } from '@/shared/lib/sort';
 
 export const updateMetricSchema = z.object({
@@ -29,6 +30,7 @@ export const metricResultListParamsSchema = z.object({
   page,
   metricType: z.enum(Object.values(MetricType) as [MetricType, ...MetricType[]]).optional().catch(undefined),
   subjectUuid: z.uuid().optional().catch(undefined),
+  dimension: dimensionParam,
   ordering: orderingParam(MetricResultSortField),
 });
 

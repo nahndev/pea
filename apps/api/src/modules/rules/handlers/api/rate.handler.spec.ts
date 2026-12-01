@@ -27,7 +27,7 @@ describe('RateHandler', () => {
   it('flags a 5xx error rate above the threshold', async () => {
     await writeLog([{ durationMs: 10 }, { durationMs: 10 }, { durationMs: 10, statusCode: 500 }, { durationMs: 10 }]);
     await expect(rateHandler.handle(rule(RuleType.ERROR_RATE, { maxPercent: 10 }), context())).resolves.toEqual([
-      { ruleId: 'r-1', description: '5xx error rate 25.0% exceeds threshold 10%' },
+      { ruleId: 'r-1', description: '5xx error rate 25.0% exceeds threshold 10%', dimensions: [] },
     ]);
   });
 
@@ -39,7 +39,7 @@ describe('RateHandler', () => {
   it('flags a 4xx error rate above the threshold', async () => {
     await writeLog([{ durationMs: 10, statusCode: 404 }, { durationMs: 10 }]);
     await expect(rateHandler.handle(rule(RuleType.CLIENT_ERROR_RATE, { maxPercent: 10 }), context())).resolves.toEqual([
-      { ruleId: 'r-1', description: '4xx error rate 50.0% exceeds threshold 10%' },
+      { ruleId: 'r-1', description: '4xx error rate 50.0% exceeds threshold 10%', dimensions: [] },
     ]);
   });
 
@@ -48,7 +48,7 @@ describe('RateHandler', () => {
     await expect(
       rateHandler.handle(rule(RuleType.SLOW_REQUEST_RATE, { thresholdMs: 1000, maxPercent: 5 }), context()),
     ).resolves.toEqual([
-      { ruleId: 'r-1', description: 'Slow request rate (>1000ms) 25.0% exceeds threshold 5%' },
+      { ruleId: 'r-1', description: 'Slow request rate (>1000ms) 25.0% exceeds threshold 5%', dimensions: [] },
     ]);
   });
 

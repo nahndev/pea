@@ -5,7 +5,7 @@ import { type Ordering, toPrismaOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
 
 const ORDER_BY: Record<LookupSortField, (order: SortOrder) => Prisma.LookupOrderByWithRelationInput> = {
-  key: (order) => ({ key: order }),
+  type: (order) => ({ type: order }),
   value: (order) => ({ value: order }),
   display: (order) => ({ display: order }),
   updatedAt: (order) => ({ updatedAt: order }),
@@ -16,7 +16,7 @@ export class LookupsRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   findAll(ordering: Ordering<LookupSortField>): Promise<Lookup[]> {
-    return this.prismaService.lookup.findMany({ orderBy: [...toPrismaOrderBy(ordering, ORDER_BY), { key: 'asc' }, { display: 'asc' }, { id: 'asc' }] });
+    return this.prismaService.lookup.findMany({ orderBy: [...toPrismaOrderBy(ordering, ORDER_BY), { type: 'asc' }, { display: 'asc' }, { id: 'asc' }] });
   }
 
   findById(id: string): Promise<Lookup | null> {

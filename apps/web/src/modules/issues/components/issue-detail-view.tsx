@@ -4,12 +4,15 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
-import { expandSubject, SubjectText } from '@/modules/lookups';
+import { DimensionChips } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
 import { StatusBadge } from '@/shared/components/status-badge';
+import { dimensionFilter, dimensionsText } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
+import { buildHref } from '@/shared/lib/pagination';
+import { expandSubject } from '@/shared/lib/subject';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { useIssue } from '../hooks/use-issues';
 import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
@@ -49,6 +52,7 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
               count: data.issueCount,
               raised: formatDateTime(data.createdAt),
               subject: expandSubject(subject),
+              dimensions: dimensionsText(data.dimensions),
             })}
           />
         </div>
@@ -65,9 +69,18 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
             </RequirePermission>
           </dd>
           <dt className="text-muted-foreground">Subject</dt>
-          <dd className="break-all font-mono text-xs" title={expandSubject(subject)}>
-            <SubjectText subject={subject} />
-          </dd>
+          <dd className="break-all font-mono text-xs">{expandSubject(subject)}</dd>
+          {data.dimensions.length > 0 ? (
+            <>
+              <dt className="text-muted-foreground">Dimensions</dt>
+              <dd>
+                <DimensionChips
+                  dimensions={data.dimensions}
+                  hrefOf={(dimension) => buildHref(`/analyses/${analysisId}/issues`, { dimension: dimensionFilter(dimension) })}
+                />
+              </dd>
+            </>
+          ) : null}
           <dt className="text-muted-foreground">Severity</dt>
           <dd>
             <StatusBadge style={SEVERITY_STYLE[data.severity]} />

@@ -46,6 +46,7 @@ export const IssueExportField = {
   RAISED: 'raised',
   DETAILS: 'detail',
   SUBJECT: 'subject',
+  DIMENSIONS: 'dimensions',
 } as const;
 
 export type IssueExportField = (typeof IssueExportField)[keyof typeof IssueExportField];
@@ -61,6 +62,7 @@ export const ISSUE_EXPORT_FIELD_LABEL: Record<IssueExportField, string> = {
   [IssueExportField.RAISED]: 'Raised',
   [IssueExportField.DETAILS]: 'Details',
   [IssueExportField.SUBJECT]: 'Subject',
+  [IssueExportField.DIMENSIONS]: 'Dimensions',
 };
 
 export const DEFAULT_ISSUE_EXPORT_FIELDS: readonly IssueExportField[] = [

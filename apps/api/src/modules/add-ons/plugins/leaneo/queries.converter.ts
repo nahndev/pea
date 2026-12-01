@@ -1,4 +1,5 @@
 import type { LineConverter } from '../../add-ons.types';
+import { extractDimensions } from '../../extract-dimensions';
 import { MAX_QUERY_LENGTH, MONOLOG_LINE, SQL_REPLACEMENTS } from './leaneo.constants';
 import type { RepeatedQuery } from './leaneo.types';
 import { toRoute } from './to-route';
@@ -41,6 +42,7 @@ export const convertQueryLine: LineConverter = (line) => {
     'url.path': path ? toRoute(path) : undefined,
     'db.query.text': normalizeSql(sql),
     'db.query.count': count,
+    dimensions: extractDimensions(entry?.context?.batch, entry?.context),
   };
   return query;
 };

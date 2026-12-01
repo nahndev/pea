@@ -20,7 +20,7 @@ export function LookupDetailView({ lookupId }: LookupDetailViewProps) {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <PageHeader title={data.display} description={`${data.key} · ${data.value}`}>
+      <PageHeader title={data.display} description={`${data.type} · ${data.value}`}>
         <Breadcrumbs entries={[{ label: 'Lookup data', href: '/lookups' }, { label: data.display }]} />
       </PageHeader>
       <LookupForm key={data.updatedAt} lookup={data} />

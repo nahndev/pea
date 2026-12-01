@@ -65,6 +65,8 @@ model Issue {
   subjectUuid      String          @map("subject_uuid") @db.Uuid
   description      String?
   severity         String          @default("MEDIUM") @db.VarChar(20)
+  /// `DimensionValue[]`: the ids of the log lines of this issue
+  dimensions       Json            @default("[]")
   createdAt        DateTime        @default(now()) @map("created_at")
   updatedAt        DateTime        @updatedAt @map("updated_at")
   rule             Rule            @relation(fields: [ruleId], references: [id], onDelete: Cascade)
@@ -76,6 +78,7 @@ model Issue {
   @@index([analysisResultId])
   @@index([subjectUuid])
   @@index([severity])
+  @@index([dimensions(ops: JsonbPathOps)], type: Gin)
   @@map("issues")
 }
 
@@ -133,7 +136,7 @@ model Subject {
   type          String         @db.VarChar(20)
   description   String
   name          String         @default("")
-  context       String         @default("")
+  qualifier     String         @default("") @map("context")
   createdAt     DateTime       @default(now()) @map("created_at")
   results       MetricResult[]
   issues        Issue[]
@@ -152,6 +155,8 @@ model MetricResult {
   analysisResultId String             @map("analysis_result_id") @db.Uuid
   subjectUuid      String?            @map("subject_uuid") @db.Uuid
   value            Float
+  /// `DimensionValue[]`: the ids of the measured log lines, with their own measure
+  dimensions       Json               @default("[]")
   createdAt        DateTime           @default(now()) @map("created_at")
   metric           Metric             @relation(fields: [metricId], references: [id], onDelete: Cascade)
   analysisResult   AnalysisResult     @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
@@ -160,6 +165,7 @@ model MetricResult {
 
   @@unique([analysisResultId, metricId, subjectUuid])
   @@index([metricId, createdAt(sort: Desc)])
+  @@index([dimensions(ops: JsonbPathOps)], type: Gin)
   @@map("metric_results")
 }
 
@@ -365,16 +371,16 @@ model IssueSubjectLink {
   @@map("issue_subject_links")
 }
 
-/// A display name for a raw value, e.g. key `tid`, value `33c1…`, display `Acme`
+/// A display name for a dimension value, e.g. type `tid`, value `33c1…`, display `Acme`
 model Lookup {
   id        String   @id @default(uuid(7)) @db.Uuid
-  key       String   @db.VarChar(100)
+  type      String   @map("key") @db.VarChar(100)
   value     String   @db.VarChar(255)
   display   String   @db.VarChar(255)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@unique([key, value])
+  @@unique([type, value])
   @@map("lookups")
 }
 

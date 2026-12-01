@@ -8,6 +8,7 @@ import {
 } from "@tomato/constants";
 import type { IssueSubjectView, IssueView, Paginated, PlatformLinkView } from "@tomato/types";
 import type { IssueSubjectLink } from "../../generated/client";
+import { parseDimensions } from "../../common/dimensions/dimensions";
 import { DEFAULT_SUBJECT, toSubjectView } from "../subjects/subject";
 import { SubjectsService } from "../subjects/subjects.service";
 import { ListIssuesQueryDto } from "./dto/list-issues-query.dto";
@@ -65,11 +66,11 @@ export class IssuesService {
 
   async findPage(
     analysisResultId: string,
-    { status, severity, ruleType, limit, offset, ordering }: ListIssuesQueryDto,
+    { status, severity, ruleType, dimension, limit, offset, ordering }: ListIssuesQueryDto,
   ): Promise<Paginated<IssueView>> {
     const { items, total } = await this.issuesRepository.findPage(
       analysisResultId,
-      { status, severity, ruleType },
+      { status, severity, ruleType, dimensions: dimension },
       limit,
       offset,
       ordering,
@@ -130,6 +131,7 @@ export class IssuesService {
       severity: issue.severity as Severity,
       description: issue.description,
       subject: toSubjectView(issue.subject),
+      dimensions: parseDimensions(issue.dimensions),
       issueSubject: this.toIssueSubjectView(issue.issueSubject),
       issueCount,
       createdAt: issue.createdAt.toISOString(),

@@ -3,7 +3,8 @@
 import type { MetricType } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
-import { expandSubject, SubjectText } from '@/modules/lookups';
+import { DimensionFilters } from '@/modules/lookups';
+import { expandSubject } from '@/shared/lib/subject';
 import { buildHref } from '@/shared/lib/pagination';
 import { useMetricResultFilters } from '../hooks/use-metrics';
 import { ALL_FILTER, METRIC_LABEL, METRIC_RESULTS_ANCHOR } from '../metrics.constants';
@@ -18,11 +19,12 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
   const router = useRouter();
   const { data } = useMetricResultFilters(analysisId);
 
-  const update = (change: Partial<Pick<MetricResultListParams, 'metricType' | 'subjectUuid'>>) => {
+  const update = (change: Partial<Pick<MetricResultListParams, 'metricType' | 'subjectUuid' | 'dimension'>>) => {
     const next = { ...params, ...change };
     const href = buildHref(`/analyses/${analysisId}/metrics`, {
       metricType: next.metricType,
       subjectUuid: next.subjectUuid,
+      dimension: next.dimension,
       ordering: next.ordering,
     });
     router.push(`${href}#${METRIC_RESULTS_ANCHOR}`, { scroll: false });
@@ -53,12 +55,18 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
           {data?.subjects.map((subject) => (
             <SelectItem key={subject.uuid} value={subject.uuid} title={expandSubject(subject)} className="font-mono text-xs">
               <span className="truncate">
-                <SubjectText subject={subject} />
+                {expandSubject(subject)}
               </span>
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
+      <DimensionFilters
+        filters={params.dimension}
+        hrefWithout={(filter) =>
+          `${buildHref(`/analyses/${analysisId}/metrics`, { metricType: params.metricType, subjectUuid: params.subjectUuid, dimension: params.dimension.filter((item) => item !== filter), ordering: params.ordering })}#${METRIC_RESULTS_ANCHOR}`
+        }
+      />
     </div>
   );
 }

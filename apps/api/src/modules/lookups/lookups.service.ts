@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ErrorCode, type LookupSortField } from '@tomato/constants';
+import { type DimensionType, ErrorCode, type LookupSortField } from '@tomato/constants';
 import type { LookupView } from '@tomato/types';
 import { type Lookup, Prisma } from '../../generated/client';
 import type { Ordering } from '../../common/sort/sort';
@@ -48,7 +48,7 @@ export class LookupsService {
     }
   }
 
-  private toView({ id, key, value, display, createdAt, updatedAt }: Lookup): LookupView {
-    return { id, key, value, display, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() };
+  private toView({ id, type, value, display, createdAt, updatedAt }: Lookup): LookupView {
+    return { id, type: type as DimensionType, value, display, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() };
   }
 }

@@ -34,5 +34,5 @@
 - [x] Web titles: labels `P50/P90/P95 duration per tenant`; one tenant result is `P95 duration of [context:tid:<id>]`
 - [x] `LookupText` / `useLookupText` (`@/modules/lookups`): each context token shown as the display of the lookup with the same key and value, raw without one; used for the subject in issues (list, detail) and metrics (results, trend series, filters, history). Copies and exports keep the raw token
 - [x] `GET /rest/lookups` also open to `repo:view`
-- [x] Terminology: context key / value / token / subject, tenant, per-tenant metric, lookup, display, LookupText, see [lookups.md](../../docs/lookups.md)
-- [x] Docs: [lookups.md](../../docs/lookups.md), [frontend_metric.md](../../docs/frontend_metric.md), [add-ons.md](../../docs/add-ons.md)
+- [x] Terminology: context key / value / token / subject, tenant, per-tenant metric, lookup, display, LookupText, see [dimensions.md](../../docs/dimensions.md)
+- [x] Docs: [dimensions.md](../../docs/dimensions.md), [frontend_metric.md](../../docs/frontend_metric.md), [add-ons.md](../../docs/add-ons.md)

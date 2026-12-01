@@ -4,7 +4,7 @@ import { IssueSortField } from '@tomato/constants';
 import { Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { expandSubject, SubjectText } from '@/modules/lookups';
+import { DimensionChips } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
@@ -13,10 +13,12 @@ import { PaginationBar } from '@/shared/components/pagination-bar';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
+import { dimensionFilter } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { SortTable } from '@/shared/lib/sort.constants';
+import { expandSubject } from '@/shared/lib/subject';
 import { useIssueSelection } from '../hooks/use-issue-selection';
 import { useIssues } from '../hooks/use-issues';
 import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
@@ -32,8 +34,8 @@ interface IssueListViewProps {
 export function IssueListView({ analysisId, params }: IssueListViewProps) {
   const { data, error, isPending } = useIssues(analysisId, params);
   const pathname = `/analyses/${analysisId}/issues`;
-  const hasFilters = Boolean(params.status || params.severity || params.ruleType);
-  const filters = { status: params.status, severity: params.severity, ruleType: params.ruleType };
+  const hasFilters = Boolean(params.status || params.severity || params.ruleType || params.dimension.length);
+  const filters = { status: params.status, severity: params.severity, ruleType: params.ruleType, dimension: params.dimension };
   const { ordering } = params;
   const sortHref = (next: string | undefined) => buildHref(pathname, { ...filters, ordering: next });
   const { selected, toggle, clear, refresh } = useIssueSelection(analysisId);
@@ -117,8 +119,13 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
                         {RULE_TYPE_LABEL[issue.rule.type]}
                       </p>
                       <p className="truncate font-mono text-xs text-muted-foreground" title={expandSubject(issue.subject)}>
-                        <SubjectText subject={issue.subject} />
+                        {expandSubject(issue.subject)}
                       </p>
+                      <DimensionChips
+                        dimensions={issue.dimensions}
+                        limit={3}
+                        hrefOf={(dimension) => buildHref(pathname, { ...filters, dimension: [...new Set([...params.dimension, dimensionFilter(dimension)])], ordering })}
+                      />
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       <Link

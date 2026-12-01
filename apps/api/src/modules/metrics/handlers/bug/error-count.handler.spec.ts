@@ -38,13 +38,13 @@ describe('ErrorCountHandler', () => {
       { type: 'B' },
     ]);
 
-    await expect(errorCountHandler.handle(metric(type), context())).resolves.toEqual([{ value: expected }]);
+    await expect(errorCountHandler.handle(metric(type), context())).resolves.toEqual([{ value: expected, dimensions: [] }]);
   });
 
   it('measures 0 for an empty log', async () => {
     await writeLog([]);
 
-    await expect(errorCountHandler.handle(metric(MetricType.ERROR_COUNT), context())).resolves.toEqual([{ value: 0 }]);
+    await expect(errorCountHandler.handle(metric(MetricType.ERROR_COUNT), context())).resolves.toEqual([{ value: 0, dimensions: [] }]);
   });
 
   it('measures nothing for another schema or metric type', async () => {

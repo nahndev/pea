@@ -1,6 +1,13 @@
+import { DimensionType } from '@tomato/constants';
+
 export const LOOKUP_FIELD_ERRORS: Record<string, string> = {
   required: 'This field is required.',
   too_long: 'This value is too long.',
-  invalid_key: 'Use letters, digits, _ . or - only, e.g. tid.',
+  invalid_value: 'Use the id as found in the logs: a uuid or a number.',
   invalid: 'This value is not valid.',
+};
+
+export const DIMENSION_TYPE_LABEL: Record<DimensionType, string> = {
+  [DimensionType.TENANT]: 'Tenant',
+  [DimensionType.ACCOUNT]: 'Account',
 };

@@ -1,11 +1,11 @@
-import { ErrorCode, LookupSortField, SortOrder } from '@tomato/constants';
+import { DimensionType, ErrorCode, LookupSortField, SortOrder } from '@tomato/constants';
 import { type Lookup, Prisma } from '../../generated/client';
 import { LookupsRepository } from './lookups.repository';
 import { LookupsService } from './lookups.service';
 
 describe('LookupsService', () => {
   const createdAt = new Date('2026-12-01T00:00:00.000Z');
-  const record: Lookup = { id: 'lookup-1', key: 'tid', value: '33c1bde5-2fab-4c17-9689-8556bf4058e7', display: 'Acme', createdAt, updatedAt: createdAt };
+  const record: Lookup = { id: 'lookup-1', type: 'tid', value: '33c1bde5-2fab-4c17-9689-8556bf4058e7', display: 'Acme', createdAt, updatedAt: createdAt };
   const prismaError = (code: string) => new Prisma.PrismaClientKnownRequestError('failed', { code, clientVersion: 'test' });
   const responseOf = async (promise: Promise<unknown>) => ((await promise.catch((e: Error) => e)) as { getResponse: () => unknown }).getResponse();
 
@@ -30,10 +30,10 @@ describe('LookupsService', () => {
     expect(lookupsRepository.findAll).toHaveBeenCalledWith(ordering);
   });
 
-  it('maps a duplicated key and value to LOOKUP_ALREADY_EXISTS', async () => {
+  it('maps a duplicated type and value to LOOKUP_ALREADY_EXISTS', async () => {
     lookupsRepository.create.mockRejectedValue(prismaError('P2002'));
 
-    await expect(responseOf(lookupsService.create({ key: 'tid', value: record.value, display: 'Acme' }))).resolves.toEqual({ code: ErrorCode.LOOKUP_ALREADY_EXISTS });
+    await expect(responseOf(lookupsService.create({ type: DimensionType.TENANT, value: record.value, display: 'Acme' }))).resolves.toEqual({ code: ErrorCode.LOOKUP_ALREADY_EXISTS });
   });
 
   it('throws LOOKUP_NOT_FOUND for a missing lookup', async () => {

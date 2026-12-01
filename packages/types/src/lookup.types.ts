@@ -1,6 +1,8 @@
+import type { DimensionType } from '@tomato/constants';
+
 export interface LookupView {
   id: string;
-  key: string;
+  type: DimensionType;
   value: string;
   display: string;
   createdAt: string;

@@ -6,7 +6,7 @@ interface LookupTextProps {
   text: string;
 }
 
-/** `text` with each `[context:<key>:<value>]` shown as the display of its lookup */
+/** `text` with each `[dimension:<type>:<value>]` shown as the display of its lookup */
 export function LookupText({ text }: LookupTextProps) {
   return useLookupText()(text);
 }

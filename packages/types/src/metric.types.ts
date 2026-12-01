@@ -1,5 +1,6 @@
 import type {
   AnalysisSchema,
+  DimensionType,
   MetricConditionAggregate,
   MetricConditionOperator,
   MetricEvaluationStatus,
@@ -8,14 +9,22 @@ import type {
   SubjectType,
 } from '@tomato/constants';
 
+/** One id of a dimension type in a fact: its log lines and, for a metric result, their own measure */
+export interface DimensionValue {
+  type: DimensionType;
+  value: string;
+  count: number;
+  measure?: number;
+}
+
 export interface SubjectView {
   uuid: string;
   type: SubjectType;
   description: string;
   /** Short name, e.g. `SELECT users` */
   name: string;
-  /** Short context of `name`, may be empty */
-  context: string;
+  /** Short qualifier of `name`, may be empty */
+  qualifier: string;
   /** Parts of a `COMPOSITE` subject, in order; its description has one `[subject:<uuid>]` per part */
   parts?: SubjectView[];
 }
@@ -50,6 +59,7 @@ export interface MetricResultView {
   id: string;
   value: number;
   subject: SubjectView | null;
+  dimensions: DimensionValue[];
   metric: { id: string; type: MetricType; unit: MetricUnit; description: string };
   evaluations: MetricEvaluationView[];
 }
@@ -91,6 +101,7 @@ export interface MetricHistoryItemView {
   value: number;
   createdAt: string;
   subject: SubjectView | null;
+  dimensions: DimensionValue[];
   analysis: { id: string; title: string; repo: { id: string; name: string; slug: string } };
   evaluations: MetricEvaluationView[];
 }

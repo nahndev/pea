@@ -3,7 +3,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { MetricHistoryItemView, MetricView } from '@tomato/types';
 import Link from 'next/link';
 import { GateStatusBadge } from '@/modules/analyses';
-import { expandSubject, SubjectText } from '@/modules/lookups';
+import { DimensionChips } from '@/modules/lookups';
+import { expandSubject } from '@/shared/lib/subject';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { formatDateTime } from '@/shared/lib/format';
@@ -43,7 +44,7 @@ export function MetricHistoryTable({ metric, items, ordering, sortHref }: Metric
           </TableRow>
         </TableHeader>
         <TableBody>
-          {items.map(({ id, value, createdAt, subject, analysis, evaluations }) => (
+          {items.map(({ id, value, createdAt, subject, dimensions, analysis, evaluations }) => (
             <LinkTableRow key={id} href={`/analyses/${analysis.id}/metrics`}>
               <TableCell className="font-medium">
                 <Link
@@ -63,8 +64,11 @@ export function MetricHistoryTable({ metric, items, ordering, sortHref }: Metric
                   {analysis.repo.name}
                 </Link>
               </TableCell>
-              <TableCell className="truncate font-mono text-xs" title={subject ? expandSubject(subject) : undefined}>
-                {subject ? <SubjectText subject={subject} /> : <span className="font-sans text-muted-foreground">All</span>}
+              <TableCell className="font-mono text-xs">
+                <p className="truncate" title={subject ? expandSubject(subject) : undefined}>
+                  {subject ? expandSubject(subject) : <span className="font-sans text-muted-foreground">All</span>}
+                </p>
+                <DimensionChips dimensions={dimensions} limit={3} formatMeasure={(measure) => formatMetricValue(metric.unit, measure)} />
               </TableCell>
               <TableCell className="text-right tabular-nums">{formatMetricValue(metric.unit, value)}</TableCell>
               <TableCell>

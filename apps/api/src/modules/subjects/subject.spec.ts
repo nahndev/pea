@@ -1,5 +1,5 @@
 import { SubjectType } from '@tomato/constants';
-import { createCompositeSubject, createContextSubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
+import { createCompositeSubject, createErrorSubject, createSubject, DEFAULT_SUBJECT, subjectUuids, summarizeSubject, toSubjectView } from './subject';
 
 describe('createSubject', () => {
   it('derives a stable uuid-v5 from the type and description', () => {
@@ -8,7 +8,7 @@ describe('createSubject', () => {
       uuid: '1774ce23-c32c-58aa-9b40-bd08fcfdb938',
       description: 'GET /api/cart',
       name: 'GET /api/cart',
-      context: '',
+      qualifier: '',
     });
   });
 
@@ -23,8 +23,8 @@ describe('createSubject', () => {
     const query = createSubject(SubjectType.QUERY, statement);
 
     expect(query.description).toBe(statement);
-    expect(query.context).toHaveLength(120);
-    expect(query.context.endsWith('…')).toBe(true);
+    expect(query.qualifier).toHaveLength(120);
+    expect(query.qualifier.endsWith('…')).toBe(true);
   });
 });
 
@@ -33,12 +33,12 @@ describe('createErrorSubject', () => {
     expect(createErrorSubject('api: A at src/A.php:1', 'A', 'src/A.php:1')).toEqual({
       ...createSubject(SubjectType.ERROR, 'api: A at src/A.php:1'),
       name: 'A',
-      context: 'src/A.php:1',
+      qualifier: 'src/A.php:1',
     });
   });
 
   it('falls back to the group without type nor location', () => {
-    expect(createErrorSubject('B', null, null)).toMatchObject({ name: 'B', context: '' });
+    expect(createErrorSubject('B', null, null)).toMatchObject({ name: 'B', qualifier: '' });
   });
 });
 
@@ -51,25 +51,21 @@ describe('summarizeSubject', () => {
     ['DELETE FROM items WHERE id = ?', 'DELETE items'],
     ['SHOW TABLES', 'SHOW'],
   ])('names the query %s by its verb and table', (statement, name) => {
-    expect(summarizeSubject(SubjectType.QUERY, statement)).toEqual({ name, context: statement });
+    expect(summarizeSubject(SubjectType.QUERY, statement)).toEqual({ name, qualifier: statement });
   });
 
   it('splits a page into its route and kind', () => {
-    expect(summarizeSubject(SubjectType.PAGE, '[page-load][spa] /checkout')).toEqual({ name: '/checkout', context: '[page-load][spa]' });
-  });
-
-  it('splits a context into its value and key', () => {
-    expect(summarizeSubject(SubjectType.CONTEXT, '[context:tid:33c1bde5]')).toEqual({ name: '33c1bde5', context: 'tid' });
+    expect(summarizeSubject(SubjectType.PAGE, '[page-load][spa] /checkout')).toEqual({ name: '/checkout', qualifier: '[page-load][spa]' });
   });
 
   it('keeps other subjects whole', () => {
-    expect(summarizeSubject(SubjectType.API, 'GET /api/cart')).toEqual({ name: 'GET /api/cart', context: '' });
+    expect(summarizeSubject(SubjectType.API, 'GET /api/cart')).toEqual({ name: 'GET /api/cart', qualifier: '' });
   });
 });
 
 describe('toSubjectView', () => {
   it('falls back to the description for a subject saved without summary', () => {
-    expect(toSubjectView({ uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: '', context: '' })).toMatchObject({ name: 'GET /api/cart' });
+    expect(toSubjectView({ uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: '', qualifier: '' })).toMatchObject({ name: 'GET /api/cart' });
   });
 });
 
@@ -80,32 +76,32 @@ describe('DEFAULT_SUBJECT', () => {
       uuid: '0dd4c91b-3232-5445-a3e8-e8bcf153b4a9',
       description: 'All requests',
       name: 'All requests',
-      context: '',
+      qualifier: '',
     });
   });
 });
 
 describe('createCompositeSubject', () => {
-  const tenant = createContextSubject('tid', '12121212121');
-  const page = createSubject(SubjectType.PAGE, '[page-load][route] /agenda');
+  const query = createSubject(SubjectType.QUERY, 'SELECT * FROM users WHERE id = ?');
+  const endpoint = createSubject(SubjectType.API, 'GET /api/users');
 
   it('refers to its parts by [subject:<uuid>] and names them in order', () => {
-    const composite = createCompositeSubject([tenant, page]);
+    const composite = createCompositeSubject([query, endpoint]);
 
     expect(composite).toMatchObject({
       type: SubjectType.COMPOSITE,
-      description: `[subject:${tenant.uuid}] [subject:${page.uuid}]`,
-      name: '12121212121 · /agenda',
-      context: 'tid · [page-load][route]',
-      parts: [tenant, page],
+      description: `[subject:${query.uuid}] [subject:${endpoint.uuid}]`,
+      name: 'SELECT users · GET /api/users',
+      qualifier: 'SELECT * FROM users WHERE id = ?',
+      parts: [query, endpoint],
     });
-    expect(createCompositeSubject([tenant, page]).uuid).toBe(composite.uuid);
-    expect(createCompositeSubject([page, tenant]).uuid).not.toBe(composite.uuid);
+    expect(createCompositeSubject([query, endpoint]).uuid).toBe(composite.uuid);
+    expect(createCompositeSubject([endpoint, query]).uuid).not.toBe(composite.uuid);
   });
 
   it('matches its own uuid and the ones of its parts', () => {
-    const composite = createCompositeSubject([tenant, page]);
-    expect(subjectUuids(composite)).toEqual([composite.uuid, tenant.uuid, page.uuid]);
-    expect(subjectUuids(page)).toEqual([page.uuid]);
+    const composite = createCompositeSubject([query, endpoint]);
+    expect(subjectUuids(composite)).toEqual([composite.uuid, query.uuid, endpoint.uuid]);
+    expect(subjectUuids(endpoint)).toEqual([endpoint.uuid]);
   });
 });

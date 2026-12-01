@@ -23,6 +23,7 @@ It is NDJSON: one JSON object per line, one line per logged error, with flat
 | `http.response.status_code` | integer | HTTP response status code                                                 |
 | `@timestamp`                | string  | When it was logged, ISO 8601; used to pick the latest message             |
 | `trace.id`                  | string  | Distributed trace id; accepted, not used yet                              |
+| `dimensions`                | object  | Opaque ids of the event (`tid`, `aid`), see [dimensions.md](dimensions.md) |
 
 - A line needs `error.type` or `message`; others are ignored. A line that is not valid JSON makes the whole file unreadable.
 - Keys are flat (`"log.level": "error"`), not nested objects (`"log": {"level": "error"}`).

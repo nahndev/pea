@@ -4,7 +4,6 @@ export const SubjectType = {
   ERROR: 'ERROR',
   PAGE: 'PAGE',
   QUERY: 'QUERY',
-  CONTEXT: 'CONTEXT',
   COMPOSITE: 'COMPOSITE',
 } as const;
 

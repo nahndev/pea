@@ -107,7 +107,7 @@ export const JobSortField = {
 export type JobSortField = (typeof JobSortField)[keyof typeof JobSortField];
 
 export const LookupSortField = {
-  KEY: 'key',
+  TYPE: 'type',
   VALUE: 'value',
   DISPLAY: 'display',
   UPDATED_AT: 'updatedAt',
