@@ -68,6 +68,8 @@ const METRICS = [
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_LOAD_COUNT, unit: MetricUnit.COUNT, description: 'Loads of a page on a tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_ABORTED_RATE, unit: MetricUnit.PERCENT, description: 'Aborted loads of a page on a tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_P50, unit: MetricUnit.MILLISECOND, description: 'P50 load duration of a page on a tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_P90, unit: MetricUnit.MILLISECOND, description: 'P90 load duration of a page on a tenant' },
+  { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_P95, unit: MetricUnit.MILLISECOND, description: 'P95 load duration of a page on a tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_P95_RATIO, unit: MetricUnit.PERCENT, description: 'P95 load duration of a page on a tenant against the page on every tenant' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_SLOW_RATE, unit: MetricUnit.PERCENT, description: 'Loads of a page on a tenant over 5 s' },
   { schema: AnalysisSchema.FRONTEND, type: MetricType.TENANT_PAGE_ACCOUNT_COUNT, unit: MetricUnit.COUNT, description: 'Accounts loading a page on a tenant' },

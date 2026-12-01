@@ -112,6 +112,8 @@ export const TENANT_PAGE_METRIC_BY_TYPE: ReadonlyMap<string, TenantPageMetric> =
   [MetricType.TENANT_PAGE_LOAD_COUNT, { aggregate: 'count(*)', minLoads: 1 }],
   [MetricType.TENANT_PAGE_ABORTED_RATE, { aggregate: `100 * avg(${FRONTEND_IS_ABORTED_COLUMN}::int)`, minLoads: MIN_BREAKDOWN_LINES }],
   [MetricType.TENANT_PAGE_P50, { aggregate: `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.5)`, minLoads: MIN_BREAKDOWN_LINES }],
+  [MetricType.TENANT_PAGE_P90, { aggregate: `quantile_cont(${FRONTEND_DURATION_COLUMN}, 0.9)`, minLoads: MIN_BREAKDOWN_LINES }],
+  [MetricType.TENANT_PAGE_P95, { aggregate: durationP95, minLoads: MIN_BREAKDOWN_LINES }],
   [MetricType.TENANT_PAGE_P95_RATIO, { aggregate: `100 * ${durationP95} / nullif(page_value, 0)`, pageAggregate: durationP95, minLoads: MIN_BREAKDOWN_LINES }],
   [MetricType.TENANT_PAGE_SLOW_RATE, { aggregate: `100 * avg((${FRONTEND_DURATION_COLUMN} > ${SLOW_LOAD_MS})::int)`, minLoads: MIN_BREAKDOWN_LINES }],
   [MetricType.TENANT_PAGE_ACCOUNT_COUNT, { aggregate: `count(DISTINCT ${dimensionIds(DimensionType.ACCOUNT)})`, minLoads: 1 }],

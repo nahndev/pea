@@ -95,7 +95,7 @@ result per page × tenant, its subject a composite of the page and the tenant (d
 | `TENANT_PAGE_REQUEST_COUNT_P95` | count | all |
 | `TENANT_PAGE_LOAD_COUNT` | count | all |
 | `TENANT_PAGE_ABORTED_RATE` | % | all |
-| `TENANT_PAGE_P50` | ms | all (median load duration) |
+| `TENANT_PAGE_P50`, `TENANT_PAGE_P90`, `TENANT_PAGE_P95` | ms | all, aborted loads left out |
 | `TENANT_PAGE_P95_RATIO` | % | all: P95 load duration against the P95 of the same page on every load (100 % = like every tenant) |
 | `TENANT_PAGE_SLOW_RATE` | % | all: loads over 5 s (`SLOW_LOAD_MS`), aborted loads left out |
 | `TENANT_PAGE_ACCOUNT_COUNT` | count | all: distinct valid `aid` |

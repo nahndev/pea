@@ -42,6 +42,8 @@ export const METRIC_LABEL: Record<MetricType, string> = {
   [MetricType.TENANT_PAGE_LOAD_COUNT]: 'Page loads per page and tenant',
   [MetricType.TENANT_PAGE_ABORTED_RATE]: 'Aborted page loads per page and tenant',
   [MetricType.TENANT_PAGE_P50]: 'P50 load duration per page and tenant',
+  [MetricType.TENANT_PAGE_P90]: 'P90 load duration per page and tenant',
+  [MetricType.TENANT_PAGE_P95]: 'P95 load duration per page and tenant',
   [MetricType.TENANT_PAGE_P95_RATIO]: 'P95 load duration per page and tenant against all tenants',
   [MetricType.TENANT_PAGE_SLOW_RATE]: 'Loads over 5 s per page and tenant',
   [MetricType.TENANT_PAGE_ACCOUNT_COUNT]: 'Accounts per page and tenant',

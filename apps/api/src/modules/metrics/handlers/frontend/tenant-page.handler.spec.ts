@@ -107,4 +107,16 @@ describe('TenantPageHandler', () => {
     expect(slow.value).toBeCloseTo(10);
     expect(accounts.value).toBe(3);
   });
+
+  it('measures the P50, P90 and P95 load duration of a page on a tenant', async () => {
+    await writeLog([
+      ...Array.from({ length: MIN_BREAKDOWN_LINES }, (_, index): PageLoadFixture => ({ durationMs: (index + 1) * 100, route: '/agenda', dimensions: { tid: acme } })),
+      { durationMs: 99000, route: '/agenda', status: 'aborted', dimensions: { tid: acme } },
+    ]);
+
+    const values = await Promise.all(
+      [MetricType.TENANT_PAGE_P50, MetricType.TENANT_PAGE_P90, MetricType.TENANT_PAGE_P95].map(async (type) => (await tenantPageHandler.handle(metric(type), context()))[0].value),
+    );
+    expect(values.map((value) => Math.round(value))).toEqual([1050, 1810, 1905]);
+  });
 });
