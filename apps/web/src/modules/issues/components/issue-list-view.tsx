@@ -1,8 +1,10 @@
 'use client';
 
 import { IssueSortField } from '@tomato/constants';
-import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
+import type { IssueView } from '@tomato/types';
+import { Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
+import { useState } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { LinkTableRow } from '@/shared/components/link-table-row';
@@ -17,6 +19,7 @@ import { SortTable } from '@/shared/lib/sort.constants';
 import { useIssues } from '../hooks/use-issues';
 import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
 import type { IssueListParams } from '../issues.schemas';
+import { IssueExportDialog } from './issue-export-dialog';
 import { IssueFilters } from './issue-filters';
 
 interface IssueListViewProps {
@@ -31,10 +34,41 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
   const filters = { status: params.status, severity: params.severity, ruleType: params.ruleType };
   const { ordering } = params;
   const sortHref = (next: string | undefined) => buildHref(pathname, { ...filters, ordering: next });
+  const [selected, setSelected] = useState<ReadonlyMap<string, IssueView>>(new Map());
+
+  const pageItems = data?.items ?? [];
+  const selectedOnPage = pageItems.filter((issue) => selected.has(issue.id)).length;
+  const isPageSelected = pageItems.length > 0 && selectedOnPage === pageItems.length;
+
+  const toggle = (issues: IssueView[], isChecked: boolean) =>
+    setSelected((current) => {
+      const next = new Map(current);
+      for (const issue of issues) {
+        if (isChecked) next.set(issue.id, issue);
+        else next.delete(issue.id);
+      }
+      return next;
+    });
 
   return (
     <section className="flex flex-col gap-4">
-      <IssueFilters analysisId={analysisId} params={params} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <IssueFilters analysisId={analysisId} params={params} />
+        <div className="flex items-center gap-2">
+          {selected.size > 0 ? (
+            <Button variant="ghost" intent="neutral" size="sm" onClick={() => setSelected(new Map())}>
+              Clear selection ({selected.size})
+            </Button>
+          ) : null}
+          <IssueExportDialog
+            analysisId={analysisId}
+            params={params}
+            selected={[...selected.values()]}
+            pageItems={pageItems}
+            total={data?.total ?? 0}
+          />
+        </div>
+      </div>
       {isPending ? <TableSkeleton /> : null}
       {error ? <ErrorState error={error} /> : null}
       {data && data.items.length === 0 ? (
@@ -48,6 +82,13 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
             <Table className="table-fixed">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      aria-label="Select all issues on this page"
+                      checked={isPageSelected ? true : selectedOnPage > 0 ? 'indeterminate' : false}
+                      onCheckedChange={(checked) => toggle(pageItems, checked === true)}
+                    />
+                  </TableHead>
                   <SortableTableHead field={IssueSortField.SEVERITY} cacheKey={SortTable.ISSUES} ordering={ordering} href={sortHref} className="w-28">
                     Severity
                   </SortableTableHead>
@@ -70,7 +111,14 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
               </TableHeader>
               <TableBody>
                 {data.items.map((issue) => (
-                  <LinkTableRow key={issue.id} href={`${pathname}/${issue.id}`}>
+                  <LinkTableRow key={issue.id} href={`${pathname}/${issue.id}`} data-state={selected.has(issue.id) ? 'selected' : undefined}>
+                    <TableCell data-row-link-ignore>
+                      <Checkbox
+                        aria-label={`Select issue ${RULE_TYPE_LABEL[issue.rule.type]}`}
+                        checked={selected.has(issue.id)}
+                        onCheckedChange={(checked) => toggle([issue], checked === true)}
+                      />
+                    </TableCell>
                     <TableCell>
                       <StatusBadge style={SEVERITY_STYLE[issue.severity]} />
                     </TableCell>

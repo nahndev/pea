@@ -35,3 +35,14 @@ export const RULE_TYPE_LABEL: Record<RuleType, string> = {
 };
 
 export const ALL_FILTER = 'all';
+
+export const IssueExportScope = {
+  SELECTED: 'selected',
+  PAGE: 'page',
+  ALL: 'all',
+} as const;
+
+export type IssueExportScope = (typeof IssueExportScope)[keyof typeof IssueExportScope];
+
+/** Max `limit` the API accepts */
+export const EXPORT_PAGE_SIZE = 100;

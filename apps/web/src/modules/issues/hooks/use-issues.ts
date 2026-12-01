@@ -14,7 +14,10 @@ export const useIssues = (analysisId: string, params: IssueListParams) => {
   });
 };
 
-export const useIssue = (issueId: string) =>
+export const useExportIssues = (analysisId: string) =>
+  useMutation({ mutationFn: (params: IssueListParams) => issuesService.listAll(analysisId, params) });
+
+export const useIssue =(issueId: string) =>
   useQuery({ queryKey: ['issues', 'detail', issueId], queryFn: () => issuesService.get(issueId) });
 
 export const useUpdateIssueSubject = (issueSubjectId: string) => {
