@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isScheduled } from '../job-triggers';
 import type { JobInput, JobListParams } from '../jobs.schemas';
 import { jobsService } from '../services/jobs.service';
 
 export const useJobs = (params: JobListParams = {}) => useQuery({ queryKey: ['jobs', 'list', params], queryFn: () => jobsService.list(params) });
 
-/** For the menu badge; shares the cache of the unsorted list */
+/** For the menu badge: jobs with an active schedule; shares the cache of the unsorted list */
 export const useActiveJobCount = () => {
   const { data } = useJobs();
-  return data?.filter(({ isActive }) => isActive).length ?? 0;
+  return data?.filter(isScheduled).length ?? 0;
 };
 
 export const useJob = (jobId: string) => useQuery({ queryKey: ['jobs', jobId], queryFn: () => jobsService.get(jobId) });

@@ -248,17 +248,42 @@ model Resource {
   @@map("resources")
 }
 
+/// Starts on each active `cronTriggers` schedule, and with Run while `manualTrigger` is active.
+/// `offsetDay` (days) and `offsetTime` (hours) shift the run time of `{date}` / `{time}`.
 model Job {
-  id             String       @id @default(uuid(7)) @db.Uuid
-  name           String       @unique @db.VarChar(255)
-  cronExpression String       @map("cron_expression") @db.VarChar(100)
-  isActive       Boolean      @default(true) @map("is_active")
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @updatedAt @map("updated_at")
-  tasks          JobTask[]
-  histories      JobHistory[]
+  id            String            @id @default(uuid(7)) @db.Uuid
+  name          String            @unique @db.VarChar(255)
+  offsetDay     Int               @default(0) @map("offset_day")
+  offsetTime    Int               @default(0) @map("offset_time")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  cronTriggers  JobCronTrigger[]
+  manualTrigger JobManualTrigger?
+  tasks         JobTask[]
+  histories     JobHistory[]
 
   @@map("jobs")
+}
+
+/// One schedule of a job, run while active
+model JobCronTrigger {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  jobId          String  @map("job_id") @db.Uuid
+  cronExpression String  @map("cron_expression") @db.VarChar(100)
+  isActive       Boolean @default(true) @map("is_active")
+  job            Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, cronExpression])
+  @@map("job_cron_triggers")
+}
+
+/// Allows Run on a job while active
+model JobManualTrigger {
+  jobId    String  @id @map("job_id") @db.Uuid
+  isActive Boolean @default(true) @map("is_active")
+  job      Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_manual_triggers")
 }
 
 /// One run of a job. `trigger` / `status` are JobTrigger / JobHistoryStatus values.

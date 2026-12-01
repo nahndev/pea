@@ -9,7 +9,8 @@ import type { JobRunnerService } from './job-runner.service';
 
 describe('JobHistoriesService', () => {
   const at = new Date('2026-11-30T01:00:00.000Z');
-  const job = { id: 'job-1', name: 'Leaneo daily', cronExpression: '0 1 * * *', tasks: [{}, {}] } as unknown as JobToRun;
+  const job = { id: 'job-1', name: 'Leaneo daily', offsetDay: -2, offsetTime: -1, manualTrigger: { isActive: true }, tasks: [{}, {}] } as unknown as JobToRun;
+  const logAt = new Date('2026-11-28T00:00:00.000Z');
   const user = { id: 'user-1', name: 'Admin', username: 'admin' };
   const record = (overrides: Partial<JobHistoryRecord> = {}): JobHistoryRecord => ({
     id: 'history-1',
@@ -57,10 +58,26 @@ describe('JobHistoriesService', () => {
       jobId: job.id,
       trigger: JobTrigger.MANUAL,
       taskCount: 2,
-      params: { cronExpression: '0 1 * * *', runAt: at.toISOString(), triggeredBy: user },
+      params: { cronExpression: null, runAt: at.toISOString(), logAt: logAt.toISOString(), offsetDay: -2, offsetTime: -1, triggeredBy: user },
     });
-    expect(jobRunnerService.run).toHaveBeenCalledWith(job, 'history-1', at);
+    expect(jobRunnerService.run).toHaveBeenCalledWith(job, 'history-1', logAt);
     expect(history).toMatchObject({ id: 'history-1', status: JobHistoryStatus.RUNNING, finishedAt: null });
+  });
+
+  it('keeps the schedule that started a run', async () => {
+    await jobHistoriesService.start(job.id, JobTrigger.SCHEDULE, null, at, '0 1 * * *');
+
+    expect(jobHistoriesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ cronExpression: '0 1 * * *' }) }));
+  });
+
+  it.each([
+    ['no manual trigger', null],
+    ['a paused manual trigger', { isActive: false }],
+  ])('refuses Run on a job with %s', async (_, manualTrigger) => {
+    jobsService.findToRun.mockResolvedValue({ ...job, manualTrigger } as unknown as JobToRun);
+
+    await expect(responseOf(jobHistoriesService.start(job.id, JobTrigger.MANUAL, user))).resolves.toEqual({ code: ErrorCode.JOB_MANUAL_RUN_DISABLED });
+    await expect(jobHistoriesService.start(job.id, JobTrigger.SCHEDULE, null, at, '0 1 * * *')).resolves.toBeDefined();
   });
 
   it('refuses a second run of the same job until the first ends', async () => {

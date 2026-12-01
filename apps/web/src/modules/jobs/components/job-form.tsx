@@ -1,23 +1,33 @@
 'use client';
 
-import { AnalysisSchema, JobTaskType, MAX_JOB_TASKS } from '@tomato/constants';
+import { AnalysisSchema, JobTaskType, JobTriggerType, MAX_JOB_OFFSET_DAYS, MAX_JOB_OFFSET_HOURS, MAX_JOB_TASKS } from '@tomato/constants';
 import type { JobView } from '@tomato/types';
-import { Button, Input, Label, Switch } from '@tomato/ui';
+import { Button, Input, Label } from '@tomato/ui';
 import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
 import { useCreateJob, useUpdateJob } from '../hooks/use-jobs';
+import { canRunManually, cronTriggersOf } from '../job-triggers';
 import { DEFAULT_CRON_EXPRESSION, DEFAULT_TASK_TITLE, JOB_FIELD_ERRORS } from '../jobs.constants';
 import { jobSchema } from '../jobs.schemas';
 import { JobTaskFields, type TaskDraft } from './job-task-fields';
+import { type CronDraft, JobTriggerFields } from './job-trigger-fields';
 
 interface JobFormProps {
   job?: JobView;
 }
 
 const newTask = (position: number): TaskDraft => ({ key: crypto.randomUUID(), name: `Analysis ${position}`, resourceId: '', repoId: '', schema: AnalysisSchema.API, title: DEFAULT_TASK_TITLE });
+
+const newCron = (): CronDraft => ({ key: crypto.randomUUID(), cronExpression: DEFAULT_CRON_EXPRESSION, isActive: true });
+
+const toCronDrafts = (job?: JobView): CronDraft[] =>
+  job ? cronTriggersOf(job).map(({ cronExpression, isActive }) => ({ key: crypto.randomUUID(), cronExpression, isActive })) : [newCron()];
+
+/** Empty counts as 0; anything else not a number fails validation */
+const toOffset = (value: FormDataEntryValue | null) => (value === null || String(value).trim() === '' ? 0 : Number(value));
 
 const toDrafts = (job?: JobView): TaskDraft[] =>
   job
@@ -37,10 +47,16 @@ export function JobForm({ job }: JobFormProps) {
   const create = useCreateJob();
   const update = useUpdateJob(job?.id ?? '');
   const { isPending, error: requestError } = job ? update : create;
-  const [isActive, setIsActive] = useState(job?.isActive ?? true);
+  const [crons, setCrons] = useState<CronDraft[]>(() => toCronDrafts(job));
+  const [isManualActive, setIsManualActive] = useState(job ? canRunManually(job) : true);
   const [tasks, setTasks] = useState<TaskDraft[]>(() => toDrafts(job));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaved, setIsSaved] = useState(false);
+
+  const changeCrons = (next: (current: CronDraft[]) => CronDraft[]) => {
+    setIsSaved(false);
+    setCrons(next);
+  };
 
   const changeTasks = (next: (current: TaskDraft[]) => TaskDraft[]) => {
     setIsSaved(false);
@@ -60,8 +76,12 @@ export function JobForm({ job }: JobFormProps) {
     const form = new FormData(event.currentTarget);
     const parsed = jobSchema.safeParse({
       name: form.get('name'),
-      cronExpression: form.get('cronExpression'),
-      isActive,
+      triggers: [
+        ...crons.map(({ cronExpression, isActive }) => ({ type: JobTriggerType.CRON, cronExpression, isActive })),
+        { type: JobTriggerType.MANUAL, isActive: isManualActive },
+      ],
+      offsetDay: toOffset(form.get('offsetDay')),
+      offsetTime: toOffset(form.get('offsetTime')),
       tasks: tasks.map(({ key: _, ...task }) => ({ ...task, type: JobTaskType.ANALYSIS })),
     });
     if (!parsed.success) {
@@ -80,34 +100,49 @@ export function JobForm({ job }: JobFormProps) {
         <Input id="name" name="name" defaultValue={job?.name} placeholder="Leaneo daily" maxLength={255} aria-invalid={Boolean(fieldErrors.name)} aria-describedby="name-error" required />
         <FieldError id="name-error" message={fieldErrors.name} />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="cronExpression">Schedule</Label>
-        <Input
-          id="cronExpression"
-          name="cronExpression"
-          defaultValue={job?.cronExpression ?? DEFAULT_CRON_EXPRESSION}
-          className="w-56 font-mono"
-          aria-invalid={Boolean(fieldErrors.cronExpression)}
-          aria-describedby="cronExpression-hint cronExpression-error"
-          required
-        />
-        <p id="cronExpression-hint" className="text-xs text-muted-foreground">
-          Cron expression in the API server time zone: minute, hour, day of month, month, day of week.
+      <JobTriggerFields
+        crons={crons}
+        isManualActive={isManualActive}
+        errors={fieldErrors}
+        disabled={isPending}
+        onCronsChange={changeCrons}
+        onManualChange={(isActive) => {
+          setIsSaved(false);
+          setIsManualActive(isActive);
+        }}
+        onAddCron={() => changeCrons((current) => [...current, newCron()])}
+      />
+      <fieldset className="flex flex-col gap-2" disabled={isPending}>
+        <legend className="mb-2 text-sm font-medium">Log date offset</legend>
+        <div className="flex flex-wrap gap-4">
+          {(
+            [
+              ['offsetDay', 'Days', job?.offsetDay, MAX_JOB_OFFSET_DAYS],
+              ['offsetTime', 'Hours', job?.offsetTime, MAX_JOB_OFFSET_HOURS],
+            ] as const
+          ).map(([field, label, value, max]) => (
+            <div key={field} className="flex flex-col gap-2">
+              <Label htmlFor={field}>{label}</Label>
+              <Input
+                id={field}
+                name={field}
+                type="number"
+                step={1}
+                min={-max}
+                max={max}
+                defaultValue={value ?? 0}
+                className="w-28 tabular-nums"
+                aria-invalid={Boolean(fieldErrors[field])}
+                aria-describedby={`offset-hint ${field}-error`}
+              />
+              <FieldError id={`${field}-error`} message={fieldErrors[field]} />
+            </div>
+          ))}
+        </div>
+        <p id="offset-hint" className="text-xs text-muted-foreground">
+          {'{date}'} and {'{time}'} are the run time plus these offsets: -1 day reads yesterday&apos;s log, e.g. Run on the 20th with -2 days reads the 18th.
         </p>
-        <FieldError id="cronExpression-error" message={fieldErrors.cronExpression} />
-      </div>
-      <div className="flex items-center gap-3">
-        <Switch
-          id="isActive"
-          checked={isActive}
-          onCheckedChange={(isChecked) => {
-            setIsSaved(false);
-            setIsActive(isChecked);
-          }}
-          disabled={isPending}
-        />
-        <Label htmlFor="isActive">Active</Label>
-      </div>
+      </fieldset>
       <div className="flex flex-col gap-3">
         <h2 className="text-sm font-medium">Analyses</h2>
         {tasks.map((task, index) => (

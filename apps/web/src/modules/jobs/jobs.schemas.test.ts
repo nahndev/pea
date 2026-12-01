@@ -1,4 +1,4 @@
-import { AnalysisSchema, JobTaskType } from '@tomato/constants';
+import { AnalysisSchema, JobTaskType, JobTriggerType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import { jobSchema } from './jobs.schemas';
 
@@ -8,7 +8,9 @@ const messages = (input: unknown) => {
 };
 
 const task = { type: JobTaskType.ANALYSIS, name: 'Slow API', resourceId: 'source-1', repoId: 'repo-1', schema: AnalysisSchema.API, addOn: 'leaneo', title: '{date}' };
-const valid = { name: 'Leaneo daily', cronExpression: '0 1 * * *', isActive: true, tasks: [task] };
+const cron = { type: JobTriggerType.CRON, cronExpression: '0 1 * * *', isActive: true };
+const manual = { type: JobTriggerType.MANUAL, isActive: true };
+const valid = { name: 'Leaneo daily', triggers: [cron, manual], offsetDay: -1, offsetTime: 0, tasks: [task] };
 
 describe('jobSchema', () => {
   it('accepts a daily job', () => {
@@ -19,8 +21,27 @@ describe('jobSchema', () => {
     expect(messages({ ...valid, tasks: [] })).toEqual(['tasks:tasks_required']);
   });
 
-  it('rejects a cron with a missing field', () => {
-    expect(messages({ ...valid, cronExpression: '0 1 * *' })).toEqual(['cronExpression:invalid_cron']);
+  it('rejects a cron with a missing field and points to its trigger', () => {
+    expect(messages({ ...valid, triggers: [cron, { ...cron, cronExpression: '0 1 * *' }] })).toEqual(['triggers.1.cronExpression:invalid_cron']);
+  });
+
+  it('accepts a job that only runs from the web, or several schedules', () => {
+    expect(messages({ ...valid, triggers: [manual] })).toEqual([]);
+    expect(messages({ ...valid, triggers: [cron, { ...cron, cronExpression: '0 13 * * *', isActive: false }] })).toEqual([]);
+  });
+
+  it('rejects the same schedule twice and a job without trigger', () => {
+    expect(messages({ ...valid, triggers: [cron, cron] })).toEqual(['triggers:duplicated_cron']);
+    expect(messages({ ...valid, triggers: [] })).toEqual(['triggers:triggers_required']);
+  });
+
+  it.each([
+    [{ offsetDay: -366 }, 'offsetDay:offset_days'],
+    [{ offsetDay: 1.5 }, 'offsetDay:offset_days'],
+    [{ offsetTime: 24 }, 'offsetTime:offset_hours'],
+    [{ offsetTime: Number.NaN }, 'offsetTime:offset_hours'],
+  ])('rejects the offset %o', (offset, expected) => {
+    expect(messages({ ...valid, ...offset })).toEqual([expected]);
   });
 
   it('requires a task name', () => {

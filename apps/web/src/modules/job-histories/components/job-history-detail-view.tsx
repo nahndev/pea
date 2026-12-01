@@ -30,12 +30,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** ` (-1 day, -2 hours)`, empty without offset */
+const formatOffset = ({ offsetDay = 0, offsetTime = 0 }: JobHistoryView['params']) => {
+  const parts = [
+    offsetDay ? `${offsetDay > 0 ? '+' : ''}${offsetDay} day${Math.abs(offsetDay) === 1 ? '' : 's'}` : null,
+    offsetTime ? `${offsetTime > 0 ? '+' : ''}${offsetTime} hour${Math.abs(offsetTime) === 1 ? '' : 's'}` : null,
+  ].filter(Boolean);
+  return parts.length ? ` (${parts.join(', ')})` : '';
+};
+
 function Params({ history }: { history: JobHistoryView }) {
   const { params, trigger, startedAt, finishedAt } = history;
   const entries: [string, ReactNode][] = [
     ['Trigger', params.triggeredBy ? `${JOB_TRIGGER_LABEL[trigger]} by ${params.triggeredBy.name}` : JOB_TRIGGER_LABEL[trigger]],
-    ['Schedule', <span key="cron" className="font-mono">{params.cronExpression}</span>],
+    ['Schedule', params.cronExpression ? <span key="cron" className="font-mono">{params.cronExpression}</span> : '—'],
     ['Run date', formatDateTime(params.runAt)],
+    ['Log date', `${formatDateTime(params.logAt ?? params.runAt)}${formatOffset(params)}`],
     ['Started', formatDateTime(startedAt)],
     ['Finished', finishedAt ? formatDateTime(finishedAt) : '—'],
     ['Duration', formatRunDuration(startedAt, finishedAt) ?? '—'],

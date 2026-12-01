@@ -35,15 +35,15 @@ export class JobRunnerService {
     private readonly analysisResultService: AnalysisResultService,
   ) {}
 
-  /** Runs the tasks one by one, saving the history after each; never throws */
-  async run(job: JobToRun, historyId: string, runAt: Date): Promise<void> {
+  /** Runs the tasks one by one, saving the history after each; never throws. `logAt` fills `{date}` / `{time}` */
+  async run(job: JobToRun, historyId: string, logAt: Date): Promise<void> {
     const state: JobRunState = { details: [], logs: [], errors: [] };
     const log: Log = (level, message) => state.logs.push({ at: new Date().toISOString(), level, message });
     try {
-      log(JobLogLevel.INFO, `Started "${job.name}" with ${job.tasks.length} task(s), {date}/{time} from ${runAt.toISOString()}`);
+      log(JobLogLevel.INFO, `Started "${job.name}" with ${job.tasks.length} task(s), {date}/{time} from ${logAt.toISOString()}`);
       for (const { analysis, ...task } of job.tasks) {
         if (!analysis) continue;
-        state.details.push(await this.runTask(task, analysis, runAt, state, log));
+        state.details.push(await this.runTask(task, analysis, logAt, state, log));
         await this.jobHistoriesRepository.saveProgress(historyId, state);
       }
       const failed = state.details.filter(({ status }) => status === JobTaskStatus.FAILED).length;
@@ -63,7 +63,7 @@ export class JobRunnerService {
   private async runTask(
     { id, name }: Pick<Task, 'id' | 'name'>,
     { resource, repo, schema, addOn, title }: AnalysisTask,
-    runAt: Date,
+    logAt: Date,
     state: JobRunState,
     log: Log,
   ): Promise<JobHistoryTaskDetail> {
@@ -76,7 +76,7 @@ export class JobRunnerService {
       repo: { id: repo.id, name: repo.name, slug: repo.slug },
       resource: this.resourcesService.toSummary(resource),
       file: null,
-      title: resolvePlaceholders(title, resource, runAt),
+      title: resolvePlaceholders(title, resource, logAt),
       status: JobTaskStatus.FAILED,
       analysisId: null,
       issueCount: null,
@@ -84,7 +84,7 @@ export class JobRunnerService {
       finishedAt: startedAt,
     };
     try {
-      const file = this.resourcesService.resolvePath(resource, runAt);
+      const file = this.resourcesService.resolvePath(resource, logAt);
       detail.file = file;
       log(JobLogLevel.INFO, `[${name}] Reading ${file}`);
       await this.shareStorageService.verifyFile(file);

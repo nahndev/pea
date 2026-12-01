@@ -1,11 +1,12 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ErrorCode, JobHistoryStatus, type JobTrigger, JobTaskStatus } from '@tomato/constants';
+import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { ErrorCode, JobHistoryStatus, JobTrigger, JobTaskStatus } from '@tomato/constants';
 import type { JobHistoryError, JobHistoryLog, JobHistoryParams, JobHistorySummary, JobHistoryTaskDetail, JobHistoryView, Paginated, UserSummary } from '@tomato/types';
 import { JobsService } from '../jobs/jobs.service';
 import { ListJobHistoriesQueryDto } from './dto/list-job-histories-query.dto';
 import { JobHistoriesRepository } from './job-histories.repository';
 import type { JobHistoryListRecord, JobHistoryRecord } from './job-histories.types';
 import { JobRunnerService } from './job-runner.service';
+import { toLogTime } from './log-time';
 
 @Injectable()
 export class JobHistoriesService {
@@ -30,19 +31,24 @@ export class JobHistoriesService {
     return this.toView(history);
   }
 
-  /** Saves a running history and runs the job in the background */
-  async start(jobId: string, trigger: JobTrigger, user: UserSummary | null, runAt = new Date()): Promise<JobHistorySummary> {
+  /** Saves a running history and runs the job in the background; `cronExpression` is the schedule that started it */
+  async start(jobId: string, trigger: JobTrigger, user: UserSummary | null, runAt = new Date(), cronExpression: string | null = null): Promise<JobHistorySummary> {
     const job = await this.jobsService.findToRun(jobId);
+    if (trigger === JobTrigger.MANUAL && !job.manualTrigger?.isActive) throw new UnprocessableEntityException({ code: ErrorCode.JOB_MANUAL_RUN_DISABLED });
     if (this.runningJobIds.has(jobId)) throw new ConflictException({ code: ErrorCode.JOB_ALREADY_RUNNING });
     this.runningJobIds.add(jobId);
     try {
+      const logAt = toLogTime(runAt, job.offsetDay, job.offsetTime);
       const params: JobHistoryParams = {
-        cronExpression: job.cronExpression,
+        cronExpression,
         runAt: runAt.toISOString(),
+        logAt: logAt.toISOString(),
+        offsetDay: job.offsetDay,
+        offsetTime: job.offsetTime,
         triggeredBy: user && { id: user.id, name: user.name, username: user.username },
       };
       const history = await this.jobHistoriesRepository.create({ jobId, trigger, taskCount: job.tasks.length, params });
-      void this.jobRunnerService.run(job, history.id, runAt).finally(() => this.runningJobIds.delete(jobId));
+      void this.jobRunnerService.run(job, history.id, logAt).finally(() => this.runningJobIds.delete(jobId));
       return this.toSummary(history);
     } catch (error) {
       this.runningJobIds.delete(jobId);

@@ -1,6 +1,7 @@
 'use client';
 
 import { JobSortField } from '@tomato/constants';
+import type { JobSummary } from '@tomato/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { RunJobButton } from '@/modules/job-histories';
@@ -8,14 +9,21 @@ import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { LinkTableRow } from '@/shared/components/link-table-row';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
-import { StatusBadge } from '@/shared/components/status-badge';
+import { StatusBadge, type StatusStyle } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
 import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { SortTable } from '@/shared/lib/sort.constants';
 import { describeCron } from '../cron-description';
 import { useJobs } from '../hooks/use-jobs';
+import { canRunManually, cronTriggersOf, isScheduled } from '../job-triggers';
 import type { JobListParams } from '../jobs.schemas';
+
+const statusOf = (job: JobSummary): StatusStyle => {
+  if (isScheduled(job)) return { label: 'Scheduled', intent: 'success' };
+  if (canRunManually(job)) return { label: 'Run only', intent: 'info' };
+  return { label: 'Paused', intent: 'neutral' };
+};
 
 interface JobListViewProps {
   params: JobListParams;
@@ -58,25 +66,30 @@ export function JobListView({ params, extraParams }: JobListViewProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.map(({ id, name, cronExpression, taskCount, isActive, updatedAt }) => (
-                <LinkTableRow key={id} href={`/jobs/${id}`}>
+              {data.map((job) => (
+                <LinkTableRow key={job.id} href={`/jobs/${job.id}`}>
                   <TableCell className="font-medium">
-                    <Link href={`/jobs/${id}`} className="hover:underline focus-ring rounded-sm">
-                      {name}
+                    <Link href={`/jobs/${job.id}`} className="hover:underline focus-ring rounded-sm">
+                      {job.name}
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <div className="font-mono text-sm">{cronExpression}</div>
-                    <div className="text-xs text-muted-foreground">{describeCron(cronExpression)}</div>
+                    <div className="flex flex-col gap-1">
+                      {cronTriggersOf(job).map(({ cronExpression, isActive }) => (
+                        <div key={cronExpression} className={isActive ? undefined : 'text-muted-foreground line-through'}>
+                          <div className="font-mono text-sm">{cronExpression}</div>
+                          <div className="text-xs text-muted-foreground">{describeCron(cronExpression)}</div>
+                        </div>
+                      ))}
+                      {cronTriggersOf(job).length ? null : <span className="text-sm text-muted-foreground">No schedule</span>}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{taskCount}</TableCell>
+                  <TableCell className="text-right tabular-nums">{job.taskCount}</TableCell>
                   <TableCell>
-                    <StatusBadge style={isActive ? { label: 'Active', intent: 'success' } : { label: 'Paused', intent: 'neutral' }} hasDot />
+                    <StatusBadge style={statusOf(job)} hasDot />
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{formatDateTime(updatedAt)}</TableCell>
-                  <TableCell className="text-right">
-                    <RunJobButton jobId={id} isCompact />
-                  </TableCell>
+                  <TableCell className="text-muted-foreground">{formatDateTime(job.updatedAt)}</TableCell>
+                  <TableCell className="text-right">{canRunManually(job) ? <RunJobButton jobId={job.id} isCompact /> : null}</TableCell>
                 </LinkTableRow>
               ))}
             </TableBody>

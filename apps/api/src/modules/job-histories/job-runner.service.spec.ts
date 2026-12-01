@@ -34,8 +34,10 @@ describe('JobRunnerService', () => {
   const job = (...ids: string[]): JobToRun => ({
     id: 'job-1',
     name: 'Leaneo daily',
-    cronExpression: '0 1 * * *',
-    isActive: true,
+    offsetDay: 0,
+    offsetTime: 0,
+    cronTriggers: [],
+    manualTrigger: null,
     createdAt: at,
     updatedAt: at,
     tasks: ids.map(task),

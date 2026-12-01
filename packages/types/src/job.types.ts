@@ -1,4 +1,4 @@
-import type { AnalysisSchema, ErrorCode, JobHistoryStatus, JobLogLevel, JobTaskStatus, JobTaskType, JobTrigger } from '@tomato/constants';
+import type { AnalysisSchema, ErrorCode, JobHistoryStatus, JobLogLevel, JobTaskStatus, JobTaskType, JobTrigger, JobTriggerType } from '@tomato/constants';
 import type { ResourceSummary } from './resource.types';
 import type { Repo } from './repo.types';
 import type { UserSummary } from './user.types';
@@ -15,11 +15,19 @@ export interface AnalysisTaskView {
   title: string;
 }
 
+export type JobTriggerView =
+  | { type: typeof JobTriggerType.CRON; cronExpression: string; isActive: boolean }
+  | { type: typeof JobTriggerType.MANUAL; isActive: boolean };
+
 export interface JobSummary {
   id: string;
   name: string;
-  cronExpression: string;
-  isActive: boolean;
+  /** The manual trigger first, then the cron triggers */
+  triggers: JobTriggerView[];
+  /** Days added to the run time for `{date}` / `{time}`, e.g. `-1` reads yesterday's log */
+  offsetDay: number;
+  /** Hours added to the run time for `{date}` / `{time}` */
+  offsetTime: number;
   taskCount: number;
   updatedAt: string;
 }
@@ -30,9 +38,14 @@ export interface JobView extends JobSummary {
 }
 
 export interface JobHistoryParams {
-  cronExpression: string;
+  /** Schedule that started the run, `null` for Run */
+  cronExpression: string | null;
   /** Fire time of the schedule, or the click time of a manual run */
   runAt: string;
+  /** `runAt` shifted by the offsets: the moment of `{date}` / `{time}`; missing in runs before offsets */
+  logAt?: string;
+  offsetDay?: number;
+  offsetTime?: number;
   triggeredBy: UserSummary | null;
 }
 

@@ -42,6 +42,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.JOB_NOT_FOUND]: 'This job does not exist.',
   [ErrorCode.JOB_ALREADY_EXISTS]: 'A job with this name already exists.',
   [ErrorCode.JOB_ALREADY_RUNNING]: 'This job is already running.',
+  [ErrorCode.JOB_TRIGGER_DUPLICATED]: 'Each schedule must be different, with at most one Run trigger.',
+  [ErrorCode.JOB_MANUAL_RUN_DISABLED]: 'Run is turned off for this job.',
   [ErrorCode.JOB_INTERRUPTED]: 'The run was interrupted by a server restart.',
   [ErrorCode.JOB_HISTORY_NOT_FOUND]: 'This job run does not exist.',
   [ErrorCode.LOG_FILE_NOT_FOUND]: 'The log file does not exist.',

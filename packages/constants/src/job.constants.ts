@@ -8,6 +8,21 @@ export const MAX_JOB_TASKS = 20;
 
 export const MAX_CRON_EXPRESSION_LENGTH = 100;
 
+/** `CRON`: runs on its schedule; `MANUAL`: allows Run. A job has any number of `CRON` triggers and at most one `MANUAL` */
+export const JobTriggerType = {
+  CRON: 'CRON',
+  MANUAL: 'MANUAL',
+} as const;
+
+export type JobTriggerType = (typeof JobTriggerType)[keyof typeof JobTriggerType];
+
+/** `{date}` / `{time}` of a run are its run time shifted by the job offsets, in days and hours */
+export const MAX_JOB_OFFSET_DAYS = 365;
+
+export const MAX_JOB_OFFSET_HOURS = 23;
+
+export const MAX_JOB_TRIGGERS = 10;
+
 export const JobEvent = {
   SAVED: 'job.saved',
   DELETED: 'job.deleted',

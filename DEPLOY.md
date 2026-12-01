@@ -12,7 +12,7 @@ This guide runs Pea on one server with Docker Compose: PostgreSQL, the API and t
 
 The browser only talks to `web`. Next.js forwards every `/rest/*` request to `http://api:3001`, so the API needs no public port and no CORS. Swagger stays available at `/rest/docs` through the web app.
 
-When the `api` container starts, it applies pending database migrations (`prisma migrate deploy`) and then starts the server. It also schedules every active job.
+When the `api` container starts, it applies pending database migrations (`prisma migrate deploy`) and then starts the server. It also schedules the active cron triggers of every job.
 
 ## Requirements
 
@@ -67,6 +67,7 @@ Jobs read log files only inside `/storage` in the `api` container, which is the 
 - A resource **file pattern** is relative to that folder. For example, `frontend_performance/prod-{date}.log` reads `storage/frontend_performance/prod-2026-11-30.log` on 30 November 2026.
 - An absolute pattern must start with `/storage/`. Any path outside it fails with "The log file is outside the shared storage folder."
 - Write or copy the logs into `storage/` (for example with `rsync` from cron) before the job's schedule.
+- `{date}` / `{time}` are the run time plus the job's **log date offset**. To analyse a full day, schedule the job just after midnight with `-1` day: it reads yesterday's file, e.g. `prod-2026-11-29.log` on 30 November.
 - When a run says "The log file does not exist.", the run page shows the full path it looked for. Check it with:
 
   ```bash
