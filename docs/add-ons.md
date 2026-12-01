@@ -130,8 +130,9 @@ One line in, one `frontend_metric` line out.
 | `@timestamp`                                                             | `datetime`, ISO 8601 in UTC (milliseconds)   |
 | `name`, `source`, `route`, `previousRoute`, `status`, `startTime`, `duration`, `visibleDuration` | same keys of `context.metric`  |
 | `requestCount`, `requestDuration`, `longFrameCount`, `longFrameDuration`, `addedNodes` | same keys of `context.metric.detail` |
+| `context.tid`                                                            | `context.batch.tid` (tenant id), left out when empty |
 
-`context.batch` (session, tenant and account ids) and `detail.slowRequests` (urls) are dropped.
+The other `context.batch` ids (session, account) and `detail.slowRequests` (urls) are dropped.
 Lines that are blank, not valid JSON, or have no non-negative `context.metric.duration` are skipped and counted.
 
 ### `queries`

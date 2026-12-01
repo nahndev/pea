@@ -58,6 +58,10 @@ describe('summarizeSubject', () => {
     expect(summarizeSubject(SubjectType.PAGE, '[page-load][spa] /checkout')).toEqual({ name: '/checkout', context: '[page-load][spa]' });
   });
 
+  it('splits a context into its value and key', () => {
+    expect(summarizeSubject(SubjectType.CONTEXT, '[context:tid:33c1bde5]')).toEqual({ name: '33c1bde5', context: 'tid' });
+  });
+
   it('keeps other subjects whole', () => {
     expect(summarizeSubject(SubjectType.API, 'GET /api/cart')).toEqual({ name: 'GET /api/cart', context: '' });
   });

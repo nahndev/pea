@@ -33,6 +33,11 @@ export interface PageLoad {
   longFrameCount?: number;
   longFrameDuration?: number;
   addedNodes?: number;
+  context?: PageLoadContext;
+}
+
+export interface PageLoadContext {
+  tid?: string;
 }
 
 /** One line of an n_plus_one_log file (docs/n_plus_one_log.md) */

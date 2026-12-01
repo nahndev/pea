@@ -3,6 +3,7 @@ import { SubjectType } from '@tomato/constants';
 import type { SubjectView } from '@tomato/types';
 import type { Subject } from '../../generated/client';
 import {
+  CONTEXT_DESCRIPTION_PATTERN,
   DEFAULT_SUBJECT_DESCRIPTION,
   MAX_SUBJECT_SUMMARY_LENGTH,
   PAGE_DESCRIPTION_PATTERN,
@@ -42,6 +43,12 @@ const summarizePage = (description: string): SubjectSummary => {
   return match ? { name: match[2], context: match[1] } : { name: description, context: '' };
 };
 
+/** The value, with its key as context */
+const summarizeContext = (description: string): SubjectSummary => {
+  const match = CONTEXT_DESCRIPTION_PATTERN.exec(description);
+  return match ? { name: match[2], context: match[1] } : { name: description, context: '' };
+};
+
 /** `<VERB> <table>` and the statement itself */
 const summarizeQuery = (description: string): SubjectSummary => {
   const words = description.split(' ');
@@ -55,6 +62,7 @@ const summarizeQuery = (description: string): SubjectSummary => {
 export const summarizeSubject = (type: SubjectType, description: string): SubjectSummary => {
   if (type === SubjectType.PAGE) return summarizePage(description);
   if (type === SubjectType.QUERY) return summarizeQuery(description);
+  if (type === SubjectType.CONTEXT) return summarizeContext(description);
   return { name: description, context: '' };
 };
 
@@ -69,6 +77,9 @@ export const createSubject = (
   name: truncate(summary.name || description),
   context: truncate(summary.context),
 });
+
+/** `[context:<key>:<value>]` */
+export const createContextSubject = (key: string, value: string): SubjectSource => createSubject(SubjectType.CONTEXT, `[context:${key}:${value}]`);
 
 /** Error type and location come from the log: they can't be split back from the group */
 export const createErrorSubject = (group: string, type: unknown, location: unknown): SubjectSource =>

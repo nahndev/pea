@@ -17,6 +17,11 @@ describe('metricSeriesLabel', () => {
     expect(metricSeriesLabel(MetricType.ENDPOINT_P95, cart)).toBe('P95 duration per endpoint · GET /api/cart');
   });
 
+  it('titles a tenant result as <percentile> of [context:tid:<id>]', () => {
+    const tenant: SubjectView = { uuid: 'su-2', type: 'CONTEXT', description: '[context:tid:12121212121]', name: '12121212121', context: 'tid' };
+    expect(metricSeriesLabel(MetricType.TENANT_P95, tenant)).toBe('P95 duration of [context:tid:12121212121]');
+  });
+
   it('shows only the metric name for a whole-file result', () => {
     expect(metricSeriesLabel(MetricType.P50, null)).toBe('P50 duration');
   });

@@ -4,6 +4,7 @@ import { Permission } from '@tomato/constants';
 import { Skeleton } from '@tomato/ui';
 import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
+import { LookupText } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
 import { ErrorState } from '@/shared/components/error-state';
@@ -64,7 +65,9 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
             </RequirePermission>
           </dd>
           <dt className="text-muted-foreground">Subject</dt>
-          <dd className="break-all font-mono text-xs">{subject.description}</dd>
+          <dd className="break-all font-mono text-xs" title={subject.description}>
+            <LookupText text={subject.description} />
+          </dd>
           <dt className="text-muted-foreground">Severity</dt>
           <dd>
             <StatusBadge style={SEVERITY_STYLE[data.severity]} />

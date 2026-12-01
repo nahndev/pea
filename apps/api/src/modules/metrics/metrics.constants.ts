@@ -23,6 +23,9 @@ export const PERCENTILE_BY_METRIC_TYPE: ReadonlyMap<string, number> = new Map([
   [MetricType.ENDPOINT_P95, 0.95],
   [MetricType.PAGE_FROM_ROUTE_P95, 0.95],
   [MetricType.PAGE_RELOAD_P95, 0.95],
+  [MetricType.TENANT_P50, 0.5],
+  [MetricType.TENANT_P90, 0.9],
+  [MetricType.TENANT_P95, 0.95],
 ]);
 
 /** Page loads measured by the per-page percentiles: from another route, or reloads and first loads */

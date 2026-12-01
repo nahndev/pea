@@ -34,6 +34,16 @@ export const METRIC_LABEL: Record<MetricType, string> = {
   [MetricType.MAX_QUERY_REPEATS]: 'Max runs of a statement in one request',
   [MetricType.QUERY_N_PLUS_ONE_COUNT]: 'N+1 detections per statement',
   [MetricType.ENDPOINT_N_PLUS_ONE_COUNT]: 'N+1 detections per endpoint',
+  [MetricType.TENANT_P50]: 'P50 duration per tenant',
+  [MetricType.TENANT_P90]: 'P90 duration per tenant',
+  [MetricType.TENANT_P95]: 'P95 duration per tenant',
+};
+
+/** Title of one subject of a per-context metric: `<label> of <subject>` */
+export const METRIC_CONTEXT_LABEL: Partial<Record<MetricType, string>> = {
+  [MetricType.TENANT_P50]: 'P50 duration',
+  [MetricType.TENANT_P90]: 'P90 duration',
+  [MetricType.TENANT_P95]: 'P95 duration',
 };
 
 export const METRIC_UNIT_LABEL: Record<MetricUnit, string> = {

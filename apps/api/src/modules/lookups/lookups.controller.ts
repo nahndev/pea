@@ -14,6 +14,7 @@ export class LookupsController {
   constructor(private readonly lookupsService: LookupsService) {}
 
   @Get()
+  @RequirePermission(Permission.MANAGER_LOOKUP, Permission.REPO_VIEW)
   @ApiOkResponse()
   findAll(@Query() { ordering }: ListLookupsQueryDto) {
     return this.lookupsService.findAll(ordering);

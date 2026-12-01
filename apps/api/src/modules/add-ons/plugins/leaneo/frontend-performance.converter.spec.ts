@@ -41,7 +41,7 @@ const performanceLine = (metric: Record<string, unknown> = {}, entry: Record<str
 const convert = (lines: string[]) => convertWith(perLine(convertFrontendPerformanceLine), lines.join('\n'));
 
 describe('convertFrontendPerformanceLine', () => {
-  it('converts a page load to a flat frontend_metric line without ids nor urls', async () => {
+  it('converts a page load to a flat frontend_metric line with the tenant only, without other ids nor urls', async () => {
     const { content, converted, skipped } = await convert([performanceLine()]);
 
     expect({ converted, skipped }).toEqual({ converted: 1, skipped: 0 });
@@ -60,14 +60,21 @@ describe('convertFrontendPerformanceLine', () => {
       longFrameCount: 2,
       longFrameDuration: 448,
       addedNodes: 1687,
+      context: { tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7' },
     });
-    expect(content).not.toMatch(/sessionId|01a1e255|email|slowRequests/);
+    expect(content).not.toMatch(/sessionId|01a1e255|de6aa4a3|email|slowRequests/);
   });
 
   it('keeps a first load without previous route nor detail', async () => {
     const { content } = await convert([performanceLine({ previousRoute: null, detail: undefined, status: 'settled' })]);
     expect(JSON.parse(content)).toMatchObject({ previousRoute: null, status: 'settled', duration: 2129 });
     expect(JSON.parse(content)).not.toHaveProperty('requestCount');
+  });
+
+  it('leaves out the context without tenant', async () => {
+    const { context } = JSON.parse(performanceLine()) as { context: Record<string, unknown> };
+    const { content } = await convert([performanceLine({}, { context: { ...context, batch: { tid: ' ' } } })]);
+    expect(JSON.parse(content)).not.toHaveProperty('context');
   });
 
   it('skips lines without a metric duration and invalid json', async () => {
@@ -86,9 +93,9 @@ describe('convertFrontendPerformanceLine', () => {
       const { content } = await convert([performanceLine(), performanceLine({ route: '/groupe', status: 'settled', duration: 1012 })]);
       const path = join(dir, 'frontend_metric.log');
       await writeFile(path, content);
-      await expect(queryRows(`SELECT page, duration_ms, request_count, is_aborted FROM ${frontendPageLoads(path)} ORDER BY page`)).resolves.toEqual([
-        { page: '[page-load][route] /groupe', duration_ms: 1012, request_count: 9, is_aborted: false },
-        { page: '[page-load][route] /tableau/:id', duration_ms: null, request_count: 9, is_aborted: true },
+      await expect(queryRows(`SELECT page, duration_ms, request_count, is_aborted, tid FROM ${frontendPageLoads(path)} ORDER BY page`)).resolves.toEqual([
+        { page: '[page-load][route] /groupe', duration_ms: 1012, request_count: 9, is_aborted: false, tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7' },
+        { page: '[page-load][route] /tableau/:id', duration_ms: null, request_count: 9, is_aborted: true, tid: '33c1bde5-2fab-4c17-9689-8556bf4058e7' },
       ]);
     } finally {
       await rm(dir, { recursive: true, force: true });

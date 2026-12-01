@@ -3,6 +3,7 @@
 import type { MetricType } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
+import { LookupText } from '@/modules/lookups';
 import { buildHref } from '@/shared/lib/pagination';
 import { useMetricResultFilters } from '../hooks/use-metrics';
 import { ALL_FILTER, METRIC_LABEL, METRIC_RESULTS_ANCHOR } from '../metrics.constants';
@@ -51,7 +52,9 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
           <SelectItem value={ALL_FILTER}>All endpoints</SelectItem>
           {data?.subjects.map(({ uuid, description }) => (
             <SelectItem key={uuid} value={uuid} title={description} className="font-mono text-xs">
-              <span className="truncate">{description}</span>
+              <span className="truncate">
+                <LookupText text={description} />
+              </span>
             </SelectItem>
           ))}
         </SelectContent>
