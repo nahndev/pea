@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { AnalysisSchema, MetricConditionOperator, MetricType, MetricUnit, Permission, RuleType, Severity } from '@tomato/constants';
+import { AnalysisSchema, MetricConditionOperator, MetricType, MetricUnit, Permission, RuleType, Severity, SubjectType } from '@tomato/constants';
 import { hashPassword } from '../src/common/crypto/password';
 import { PrismaClient } from '../src/generated/client';
 import { DEFAULT_SUBJECT } from '../src/modules/subjects/subject';
@@ -163,6 +163,11 @@ async function main() {
     await prismaClient.metric.deleteMany({ where: { OR: OBSOLETE_METRICS } });
     await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, parts: { some: { part: { type: OBSOLETE_SUBJECT_TYPE } } } } });
     await prismaClient.subject.deleteMany({ where: { ...UNUSED_SUBJECT, type: OBSOLETE_SUBJECT_TYPE } });
+
+    for (const { uuid, qualifier: type, name: value } of await prismaClient.subject.findMany({ where: { type: SubjectType.DIMENSION, dimensionId: null } })) {
+      const dimension = await prismaClient.dimension.upsert({ where: { type_value: { type, value } }, create: { type, value }, update: {} });
+      await prismaClient.subject.update({ where: { uuid }, data: { dimensionId: dimension.id } });
+    }
 
     for (const metric of METRICS) {
       const existing = await prismaClient.metric.findFirst({ where: { schema: metric.schema, type: metric.type }, select: { id: true } });
