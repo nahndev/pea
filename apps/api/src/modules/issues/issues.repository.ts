@@ -3,7 +3,7 @@ import { type IssueSortField, IssueSubjectStatus, Severity } from '@tomato/const
 import { type IssueSubjectLink, Prisma } from '../../generated/client';
 import { type Ordering, orderByIds, toSqlOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
-import { type DimensionFilter, dimensionsSql, dimensionsWhere, toDimensionsJson } from '../../common/dimensions/dimensions';
+import { type DimensionFilter, dimensionOptionsSql, dimensionsSql, dimensionsWhere, toDimensionOptions, toDimensionsJson } from '../../common/dimensions/dimensions';
 import type { DimensionValue } from '@tomato/types';
 import { SUBJECT_SELECT } from '../subjects/subject';
 import type { IssueSubjectKey } from './issue-subjects.repository';
@@ -105,5 +105,9 @@ export class IssuesRepository {
     const ids = rows.map(({ id }) => id);
     const items = await this.prismaService.issue.findMany({ where: { id: { in: ids } }, include: ISSUE_INCLUDE });
     return { items: orderByIds(ids, items), total };
+  }
+
+  async findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
+    return toDimensionOptions(await this.prismaService.$queryRaw<unknown[]>(dimensionOptionsSql('issues', analysisResultId)));
   }
 }

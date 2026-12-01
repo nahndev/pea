@@ -9,7 +9,6 @@ import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { PaginationBar } from '@/shared/components/pagination-bar';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
-import { dimensionFilter } from '@/shared/lib/dimensions';
 import { buildHref } from '@/shared/lib/pagination';
 import { useMetricResults, useMetricSummaries } from '../hooks/use-metrics';
 import { metricSeriesKey } from '../metric-series';
@@ -94,7 +93,6 @@ export function MetricsView({ analysisId, params }: MetricsViewProps) {
               onToggle={toggle}
               ordering={ordering}
               sortHref={(next) => `${buildHref(pathname, { ...filters, ordering: next })}#${METRIC_RESULTS_ANCHOR}`}
-              dimensionHref={(added) => `${buildHref(pathname, { ...filters, dimension: [...new Set([...dimension, dimensionFilter(added)])], ordering })}#${METRIC_RESULTS_ANCHOR}`}
             />
             <PaginationBar
               page={page}

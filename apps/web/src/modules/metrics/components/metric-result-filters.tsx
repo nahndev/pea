@@ -3,7 +3,7 @@
 import type { MetricType } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
-import { DimensionFilters, LookupText } from '@/modules/lookups';
+import { DimensionFilterSelects, LookupText } from '@/modules/lookups';
 import { expandSubject } from '@/shared/lib/subject';
 import { buildHref } from '@/shared/lib/pagination';
 import { useMetricResultFilters } from '../hooks/use-metrics';
@@ -61,12 +61,7 @@ export function MetricResultFilters({ analysisId, params }: MetricResultFiltersP
           ))}
         </SelectContent>
       </Select>
-      <DimensionFilters
-        filters={params.dimension}
-        hrefWithout={(filter) =>
-          `${buildHref(`/analyses/${analysisId}/metrics`, { metricType: params.metricType, subjectUuid: params.subjectUuid, dimension: params.dimension.filter((item) => item !== filter), ordering: params.ordering })}#${METRIC_RESULTS_ANCHOR}`
-        }
-      />
+      <DimensionFilterSelects options={data?.dimensions ?? []} selected={params.dimension} onChange={(dimension) => update({ dimension })} />
     </div>
   );
 }

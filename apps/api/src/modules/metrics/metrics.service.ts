@@ -115,11 +115,12 @@ export class MetricsService {
   }
 
   async findResultFilterOptions(analysisResultId: string): Promise<MetricResultFilterOptions> {
-    const [metricTypes, subjects] = await Promise.all([
+    const [metricTypes, subjects, dimensions] = await Promise.all([
       this.metricsRepository.findTypesByAnalysisResult(analysisResultId),
       this.subjectsService.findByAnalysisResult(analysisResultId),
+      this.metricResultsRepository.findDimensionOptions(analysisResultId),
     ]);
-    return { metricTypes: metricTypes as MetricType[], subjects };
+    return { metricTypes: metricTypes as MetricType[], subjects, dimensions };
   }
 
   async findSummaries(analysisResultId: string): Promise<MetricSummaryView[]> {

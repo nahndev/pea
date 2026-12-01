@@ -11,3 +11,8 @@ export const DIMENSION_TYPE_LABEL: Record<DimensionType, string> = {
   [DimensionType.TENANT]: 'Tenant',
   [DimensionType.ACCOUNT]: 'Account',
 };
+
+export const DIMENSION_TYPE_ALL_LABEL: Record<DimensionType, string> = {
+  [DimensionType.TENANT]: 'All tenants',
+  [DimensionType.ACCOUNT]: 'All accounts',
+};

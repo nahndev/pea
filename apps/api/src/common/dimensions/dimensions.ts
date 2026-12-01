@@ -28,3 +28,24 @@ export const dimensionsWhere = (filters: DimensionFilter[] = []): { AND?: { dime
 /** Raw SQL version of `dimensionsWhere`, each condition starting with `AND` */
 export const dimensionsSql = (column: Prisma.Sql, filters: DimensionFilter[] = []): Prisma.Sql =>
   filters.length ? Prisma.join(filters.map((filter) => Prisma.sql`AND ${column} @> ${JSON.stringify([filter])}::jsonb`), ' ') : Prisma.empty;
+
+/** Values offered per type in a filter, most frequent first */
+const MAX_DIMENSION_OPTIONS = 100;
+
+/** Distinct dimension values of the facts of one analysis result, counts summed */
+export const dimensionOptionsSql = (table: 'issues' | 'metric_results', analysisResultId: string): Prisma.Sql => Prisma.sql`
+  SELECT d->>'type' AS type, d->>'value' AS value, SUM((d->>'count')::int)::int AS count
+  FROM ${Prisma.raw(table)} f, jsonb_array_elements(f.dimensions) d
+  WHERE f.analysis_result_id = ${analysisResultId}::uuid
+  GROUP BY 1, 2
+  ORDER BY 1, count DESC, value`;
+
+/** Valid options of `dimensionOptionsSql`, at most `MAX_DIMENSION_OPTIONS` per type */
+export const toDimensionOptions = (rows: unknown[]): DimensionValue[] => {
+  const perType = new Map<string, number>();
+  return parseDimensions(rows as Prisma.JsonValue).filter(({ type }) => {
+    const seen = perType.get(type) ?? 0;
+    perType.set(type, seen + 1);
+    return seen < MAX_DIMENSION_OPTIONS;
+  });
+};

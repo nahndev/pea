@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { type AnalysisSchema, AnalysisResultStatus } from '@tomato/constants';
-import type { IssueView, MetricResultFilterOptions, MetricResultView, MetricSummaryView, Paginated } from '@tomato/types';
+import type { DimensionValue, IssueView, MetricResultFilterOptions, MetricResultView, MetricSummaryView, Paginated } from '@tomato/types';
 import type { AnalysisResult } from '../../generated/client';
 import type { AnalysisWithData } from '../analyses/analyses.types';
 import { AnalysesService } from '../analyses/analyses.service';
@@ -53,6 +53,11 @@ export class AnalysisResultService {
     return this.issuesService.findPage(result.id, query);
   }
 
+  async listIssueDimensions(analysisId: string): Promise<DimensionValue[]> {
+    const result = await this.findLatest(analysisId);
+    return result ? this.issuesService.findDimensionOptions(result.id) : [];
+  }
+
   async listMetrics(
     analysisId: string,
     { metricType, subjectUuid, dimension, limit, offset, ordering }: ListMetricResultsQueryDto,
@@ -64,7 +69,7 @@ export class AnalysisResultService {
 
   async listMetricFilterOptions(analysisId: string): Promise<MetricResultFilterOptions> {
     const result = await this.findLatest(analysisId);
-    if (!result) return { metricTypes: [], subjects: [] };
+    if (!result) return { metricTypes: [], subjects: [], dimensions: [] };
     return this.metricsService.findResultFilterOptions(result.id);
   }
 

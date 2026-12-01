@@ -51,8 +51,12 @@ Issue-count metrics have none.
 - `GET /rest/analyses/:id/issues`
 - `GET /rest/analyses/:id/metrics`
 
-The web shows dimension values as chips (lookup display, count, and measure for metric results); a chip adds its
-filter, an active filter is removed from the chips above the list.
+Filter options (the values found in the analysis, counts summed, 100 per type): `GET /rest/analyses/:id/issues/dimensions`,
+and `dimensions` of `GET /rest/analyses/:id/metrics/filters`.
+
+The web lists don't show dimensions: they offer one select per type (`All tenants`, `All accounts`), each value as its
+lookup display or a short id. The issue page shows them grouped by type (`DimensionChips`), a value linking to the
+issues filtered by it.
 
 ## Lookup data
 

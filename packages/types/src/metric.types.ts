@@ -75,6 +75,8 @@ export interface MetricSummaryView {
 export interface MetricResultFilterOptions {
   metricTypes: MetricType[];
   subjects: SubjectView[];
+  /** Dimension values of the results, counts summed */
+  dimensions: DimensionValue[];
 }
 
 export interface MetricTrendSeries {

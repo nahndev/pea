@@ -6,7 +6,7 @@ import {
   type RuleType,
   type Severity,
 } from "@tomato/constants";
-import type { IssueSubjectView, IssueView, Paginated, PlatformLinkView } from "@tomato/types";
+import type { DimensionValue, IssueSubjectView, IssueView, Paginated, PlatformLinkView } from "@tomato/types";
 import type { IssueSubjectLink } from "../../generated/client";
 import { parseDimensions } from "../../common/dimensions/dimensions";
 import { DEFAULT_SUBJECT, toSubjectView } from "../subjects/subject";
@@ -55,6 +55,10 @@ export class IssuesService {
         subjectUuid: subject.uuid,
       })),
     );
+  }
+
+  findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
+    return this.issuesRepository.findDimensionOptions(analysisResultId);
   }
 
   countBySeverity(

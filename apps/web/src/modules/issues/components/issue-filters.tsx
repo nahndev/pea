@@ -3,10 +3,11 @@
 import { IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { useRouter } from 'next/navigation';
-import { DimensionFilters } from '@/modules/lookups';
+import { DimensionFilterSelects } from '@/modules/lookups';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { ALL_FILTER, ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
+import { useIssueDimensions } from '../hooks/use-issues';
 import type { IssueListParams } from '../issues.schemas';
 
 interface IssueFiltersProps {
@@ -16,9 +17,10 @@ interface IssueFiltersProps {
 
 export function IssueFilters({ analysisId, params }: IssueFiltersProps) {
   const router = useRouter();
+  const { data: dimensions = [] } = useIssueDimensions(analysisId);
   const pathname = `/analyses/${analysisId}/issues`;
 
-  const update = (change: Partial<Pick<IssueListParams, 'status' | 'severity' | 'ruleType'>>) => {
+  const update = (change: Partial<Pick<IssueListParams, 'status' | 'severity' | 'ruleType' | 'dimension'>>) => {
     const next = { ...params, ...change };
     router.push(
       buildHref(pathname, { status: next.status, severity: next.severity, ruleType: next.ruleType, dimension: next.dimension, ordering: next.ordering }),
@@ -67,12 +69,7 @@ export function IssueFilters({ analysisId, params }: IssueFiltersProps) {
           ))}
         </SelectContent>
       </Select>
-      <DimensionFilters
-        filters={params.dimension}
-        hrefWithout={(filter) =>
-          buildHref(pathname, { status: params.status, severity: params.severity, ruleType: params.ruleType, dimension: params.dimension.filter((item) => item !== filter), ordering: params.ordering })
-        }
-      />
+      <DimensionFilterSelects options={dimensions} selected={params.dimension} onChange={(dimension) => update({ dimension })} />
     </div>
   );
 }

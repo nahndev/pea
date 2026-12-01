@@ -4,7 +4,7 @@ import { IssueSortField } from '@tomato/constants';
 import { Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { DimensionChips, LookupText } from '@/modules/lookups';
+import { LookupText } from '@/modules/lookups';
 import { PlatformLinks } from '@/modules/platforms';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
@@ -13,7 +13,6 @@ import { PaginationBar } from '@/shared/components/pagination-bar';
 import { SortableTableHead } from '@/shared/components/sortable-table-head';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { TableSkeleton } from '@/shared/components/table-skeleton';
-import { dimensionFilter } from '@/shared/lib/dimensions';
 import { formatDateTime } from '@/shared/lib/format';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
@@ -121,11 +120,6 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
                       <p className="truncate font-mono text-xs text-muted-foreground" title={expandSubject(issue.subject)}>
                         <LookupText text={expandSubject(issue.subject)} />
                       </p>
-                      <DimensionChips
-                        dimensions={issue.dimensions}
-                        limit={3}
-                        hrefOf={(dimension) => buildHref(pathname, { ...filters, dimension: [...new Set([...params.dimension, dimensionFilter(dimension)])], ordering })}
-                      />
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       <Link

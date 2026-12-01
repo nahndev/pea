@@ -1,7 +1,7 @@
 import { MetricType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import type { SubjectView } from '@tomato/types';
-import { metricBreakdownLabel, metricSeriesKey, metricSeriesLabel } from './metric-series';
+import { metricSeriesKey, metricSeriesLabel } from './metric-series';
 
 const cart: SubjectView = { uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: 'GET /api/cart', qualifier: '' };
 
@@ -15,10 +15,6 @@ describe('metricSeriesKey', () => {
 describe('metricSeriesLabel', () => {
   it('shows the endpoint after the metric name', () => {
     expect(metricSeriesLabel(MetricType.ENDPOINT_P95, cart)).toBe('P95 duration per endpoint · GET /api/cart');
-  });
-
-  it('titles a breakdown value after its result', () => {
-    expect(metricBreakdownLabel(MetricType.P95, null, { type: 'tid', value: '12121212121', count: 30, measure: 4210 })).toBe('P95 duration · [dimension:tid:12121212121]');
   });
 
   it('titles a page on a tenant with the page and the tenant', () => {

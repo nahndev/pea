@@ -20,6 +20,7 @@ describe("MetricsService", () => {
       MetricResultsRepository,
       | "createMany"
       | "findByAnalysisResult"
+      | "findDimensionOptions"
       | "findDetailedPage"
       | "findCardSources"
       | "findHistoryByMetric"
@@ -60,6 +61,7 @@ describe("MetricsService", () => {
       findByAnalysisResult: jest.fn(),
       findDetailedPage: jest.fn(),
       findCardSources: jest.fn(),
+      findDimensionOptions: jest.fn().mockResolvedValue([{ type: 'tid', value: '42', count: 3 }]),
       findHistoryByMetric: jest.fn(),
     };
     subjectsService = {
@@ -292,7 +294,7 @@ describe("MetricsService", () => {
 
     await expect(
       metricsService.findResultFilterOptions("res-1"),
-    ).resolves.toEqual({ metricTypes: ["ENDPOINT_P95", "P50"], subjects: [subject] });
+    ).resolves.toEqual({ metricTypes: ["ENDPOINT_P95", "P50"], subjects: [subject], dimensions: [{ type: "tid", value: "42", count: 3 }] });
     expect(metricsRepository.findTypesByAnalysisResult).toHaveBeenCalledWith(
       "res-1",
     );

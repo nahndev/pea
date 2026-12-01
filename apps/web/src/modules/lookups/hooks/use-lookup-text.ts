@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { resolveLookupText, toLookupDisplays } from '../lookup-text';
+import type { DimensionValue } from '@tomato/types';
+import { lookupKey, resolveLookupText, toLookupDisplays } from '../lookup-text';
 import { lookupsService } from '../services/lookups.service';
 
 const NO_DISPLAYS: ReadonlyMap<string, string> = new Map();
 
 /** Resolves dimension tokens with Lookup data; texts stay raw while loading or without access */
-export const useLookupText = () => {
+const useLookupDisplays = () => {
   const { data = NO_DISPLAYS } = useQuery({
     queryKey: ['lookups', 'list', {}],
     queryFn: () => lookupsService.list({}),
@@ -14,5 +15,16 @@ export const useLookupText = () => {
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
-  return useCallback((text: string) => resolveLookupText(text, data), [data]);
+  return data;
+};
+
+export const useLookupText = () => {
+  const displays = useLookupDisplays();
+  return useCallback((text: string) => resolveLookupText(text, displays), [displays]);
+};
+
+/** Display of one dimension value, undefined without a lookup */
+export const useLookupDisplay = () => {
+  const displays = useLookupDisplays();
+  return useCallback(({ type, value }: Pick<DimensionValue, 'type' | 'value'>) => displays.get(lookupKey(type, value)), [displays]);
 };

@@ -29,6 +29,13 @@ export class AnalysisResultController {
     return this.analysisResultService.listIssues(analysisId, query);
   }
 
+  @Get('issues/dimensions')
+  @ApiOkResponse()
+  @ApiNotFoundResponse()
+  listIssueDimensions(@Param('analysisId', ParseUUIDPipe) analysisId: string) {
+    return this.analysisResultService.listIssueDimensions(analysisId);
+  }
+
   @Get('metrics')
   @ApiOkResponse()
   @ApiNotFoundResponse()

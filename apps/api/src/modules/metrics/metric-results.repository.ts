@@ -10,7 +10,7 @@ import type { MetricResult, Prisma } from '../../generated/client';
 import { type Ordering, toPrismaOrderBy } from '../../common/sort/sort';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SUBJECT_SELECT } from '../subjects/subject';
-import { type DimensionFilter, dimensionsWhere, toDimensionsJson } from '../../common/dimensions/dimensions';
+import { type DimensionFilter, dimensionOptionsSql, dimensionsWhere, toDimensionOptions, toDimensionsJson } from '../../common/dimensions/dimensions';
 import type { DimensionValue } from '@tomato/types';
 
 const DETAILS_INCLUDE = {
@@ -153,5 +153,9 @@ export class MetricResultsRepository {
       orderBy: { metric: { id: 'asc' } },
       select: SUMMARY_SELECT,
     });
+  }
+
+  async findDimensionOptions(analysisResultId: string): Promise<DimensionValue[]> {
+    return toDimensionOptions(await this.prismaService.$queryRaw<unknown[]>(dimensionOptionsSql('metric_results', analysisResultId)));
   }
 }
