@@ -1,17 +1,27 @@
-import type { ReactNode } from 'react';
-import { tokenizeRichText, type RichTextToken } from '../lib/rich-text';
-import { RichTextTokenType } from '../lib/rich-text.constants';
-import { HttpEndpoint } from './http-endpoint';
+import type { ReactNode } from "react";
+import { tokenizeRichText, type RichTextToken } from "../lib/rich-text";
+import { RichTextTokenType } from "../lib/rich-text.constants";
+import { HttpEndpoint } from "./http-endpoint";
 
 /** Text with its numbers, endpoints, paths, classes and code lines formatted; keeps the parent's font size */
 export function RichText({ text }: { text: string }) {
-  return tokenizeRichText(text).map((token, index) => <DescriptionPart key={index} token={token} />);
+  return tokenizeRichText(text).map((token, index) => (
+    <DescriptionPart key={index} token={token} />
+  ));
 }
 
-function DescriptionPart({ token: { type, text, head = '', tail = '' } }: { token: RichTextToken }) {
+function DescriptionPart({
+  token: { type, text, head = "", tail = "" },
+}: {
+  token: RichTextToken;
+}) {
   switch (type) {
     case RichTextTokenType.NUMBER:
-      return <strong className="font-semibold text-primary tabular-nums">{text}</strong>;
+      return (
+        <strong className="font-semibold text-primary tabular-nums">
+          {text}
+        </strong>
+      );
     case RichTextTokenType.MEASURE:
       return (
         <strong className="font-semibold text-primary tabular-nums">
@@ -20,7 +30,9 @@ function DescriptionPart({ token: { type, text, head = '', tail = '' } }: { toke
         </strong>
       );
     case RichTextTokenType.ENDPOINT:
-      return <HttpEndpoint method={head} url={tail.trimStart()} className="mx-0.5" />;
+      return (
+        <HttpEndpoint method={head} url={tail.trimStart()} className="mx-0.5" />
+      );
     case RichTextTokenType.PATH:
       return <InlineCode>{text}</InlineCode>;
     case RichTextTokenType.CLASS:
@@ -42,9 +54,18 @@ function DescriptionPart({ token: { type, text, head = '', tail = '' } }: { toke
   }
 }
 
-function InlineCode({ title, children }: { title?: string; children: ReactNode }) {
+function InlineCode({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
   return (
-    <code title={title} className="mx-0.5 rounded-sm border bg-muted px-1.5 py-0.5 font-mono font-normal break-all text-foreground">
+    <code
+      title={title}
+      className="mx-0.5 rounded-sm border bg-muted px-1.5 py-0.5 font-mono font-normal break-all text-foreground"
+    >
       {children}
     </code>
   );
