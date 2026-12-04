@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -14,6 +17,7 @@ import {
   ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
@@ -74,5 +78,14 @@ export class AnalysesController {
   @ApiNotFoundResponse()
   findOne(@Param("id", ParseUUIDPipe) id: string) {
     return this.analysesService.findDetail(id);
+  }
+
+  @Delete(":id")
+  @RequirePermission(Permission.REPO_DELETE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  remove(@Param("id", ParseUUIDPipe) id: string) {
+    return this.analysesService.remove(id);
   }
 }

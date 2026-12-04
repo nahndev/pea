@@ -11,6 +11,7 @@ import { PageHeader } from '@/shared/components/page-header';
 import { formatDateTime } from '@/shared/lib/format';
 import { useAnalysis, useAnalysisRunning, useRerunAnalysis } from '../hooks/use-analyses';
 import { GateStatusBadge, ResultStatusBadge } from './analysis-status-badges';
+import { DeleteAnalysisDialog } from './delete-analysis-dialog';
 
 interface AnalysisHeaderProps {
   analysisId: string;
@@ -34,6 +35,7 @@ export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
   if (!data) return <Skeleton className="h-24 w-full max-w-md" />;
 
   const { repo, schema, title, latestResult, createdAt, file } = data;
+  const repoHref = `/repos/${repo.slug}/${schema.toLowerCase()}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -42,16 +44,21 @@ export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
           <Breadcrumbs
             entries={[
               { label: 'Repositories', href: '/repos' },
-              { label: repo.name, href: `/repos/${repo.slug}/${schema.toLowerCase()}` },
+              { label: repo.name, href: repoHref },
               { label: title },
             ]}
           />
         </PageHeader>
-        <RequirePermission permission={Permission.REPO_ANALYSIS}>
-          <Button variant="outlined" size="sm" onClick={() => rerun()} disabled={isRerunning || isRunning}>
-            {isRerunning || isRunning ? 'Analysing…' : 'Re-analyse'}
-          </Button>
-        </RequirePermission>
+        <div className="flex items-center gap-2">
+          <RequirePermission permission={Permission.REPO_ANALYSIS}>
+            <Button variant="outlined" size="sm" onClick={() => rerun()} disabled={isRerunning || isRunning}>
+              {isRerunning || isRunning ? 'Analysing…' : 'Re-analyse'}
+            </Button>
+          </RequirePermission>
+          <RequirePermission permission={Permission.REPO_DELETE}>
+            <DeleteAnalysisDialog analysisId={analysisId} title={title} repoHref={repoHref} />
+          </RequirePermission>
+        </div>
       </div>
       {rerunError ? <ErrorState error={rerunError} title="Unable to re-analyse" /> : null}
       <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">

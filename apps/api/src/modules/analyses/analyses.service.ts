@@ -97,6 +97,12 @@ export class AnalysesService {
     return analysis;
   }
 
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+    const files = await this.analysesRepository.delete(id);
+    await this.uploadStorageService.remove(files).catch(() => undefined);
+  }
+
   async findDetail(id: string): Promise<AnalysisDetail> {
     const analysis = await this.analysesRepository.findDetailById(id);
     if (!analysis)

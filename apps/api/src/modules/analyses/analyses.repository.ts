@@ -45,6 +45,15 @@ export class AnalysesRepository {
     );
   }
 
+  /** Results, issues and metric results cascade; returns the uploaded files to remove */
+  delete(id: string): Promise<{ path: string }[]> {
+    return this.prismaService.$transaction(async (tx) => {
+      const files = await tx.apiAnalysisData.findMany({ where: { analysisId: id }, select: { path: true } });
+      await tx.analysis.delete({ where: { id } });
+      return files;
+    });
+  }
+
   findById(id: string): Promise<AnalysisWithData | null> {
     return this.prismaService.analysis.findUnique({ where: { id }, include: ANALYSIS_DATA_INCLUDE });
   }

@@ -16,7 +16,7 @@ const STORED_FILE: StoredFile = { file: "a.jsonl", path: "p-1" };
 
 describe("AnalysesService", () => {
   let analysesRepository: jest.Mocked<
-    Pick<AnalysesRepository, "create" | "createMany" | "findById">
+    Pick<AnalysesRepository, "create" | "createMany" | "findById" | "delete">
   >;
   let reposService: jest.Mocked<Pick<ReposService, "findOrCreateByName">>;
   let uploadStorageService: jest.Mocked<Pick<UploadStorageService, "save" | "remove">>;
@@ -25,7 +25,7 @@ describe("AnalysesService", () => {
   let analysesService: AnalysesService;
 
   beforeEach(() => {
-    analysesRepository = { create: jest.fn(), createMany: jest.fn(), findById: jest.fn() };
+    analysesRepository = { create: jest.fn(), createMany: jest.fn(), findById: jest.fn(), delete: jest.fn() };
     reposService = {
       findOrCreateByName: jest
         .fn()
@@ -163,6 +163,25 @@ describe("AnalysesService", () => {
     ).rejects.toThrow("db down");
     expect(uploadStorageService.remove).toHaveBeenCalledWith([STORED_FILE]);
     expect(eventEmitter2.emit).not.toHaveBeenCalled();
+  });
+
+  describe("remove", () => {
+    it("deletes the analysis and its uploaded files", async () => {
+      analysesRepository.findById.mockResolvedValue({ id: "an-1" } as never);
+      analysesRepository.delete.mockResolvedValue([{ path: "p-1" }]);
+
+      await analysesService.remove("an-1");
+
+      expect(analysesRepository.delete).toHaveBeenCalledWith("an-1");
+      expect(uploadStorageService.remove).toHaveBeenCalledWith([{ path: "p-1" }]);
+    });
+
+    it("throws ANALYSIS_NOT_FOUND for an unknown analysis", async () => {
+      analysesRepository.findById.mockResolvedValue(null);
+
+      await expect(analysesService.remove("missing")).rejects.toBeInstanceOf(NotFoundException);
+      expect(analysesRepository.delete).not.toHaveBeenCalled();
+    });
   });
 
   describe("createMany", () => {

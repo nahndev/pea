@@ -42,4 +42,8 @@ export const analysesService = {
     const { data } = await apiClient.post<{ id: string }>(`/analyses/${id}/results`);
     return data;
   },
+
+  async remove(id: string) {
+    await apiClient.delete(`/analyses/${id}`);
+  },
 };

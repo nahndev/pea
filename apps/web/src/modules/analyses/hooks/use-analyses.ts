@@ -48,3 +48,15 @@ export const useRerunAnalysis = (analysisId: string) => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['analyses'] }),
   });
 };
+
+export const useDeleteAnalysis = (analysisId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => analysesService.remove(analysisId),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['analyses', 'repo'] }),
+        queryClient.invalidateQueries({ queryKey: ['repos'] }),
+      ]),
+  });
+};

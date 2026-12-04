@@ -12,7 +12,7 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
     permissions: [
       { value: Permission.REPO_VIEW, description: 'See repositories, analyses, issues and metric results.' },
       { value: Permission.REPO_ANALYSIS, description: 'Create repositories, run analyses, change the status of issues and export them to Jira.' },
-      { value: Permission.REPO_DELETE, description: 'Delete repositories with all their analyses.' },
+      { value: Permission.REPO_DELETE, description: 'Delete repositories and analyses.' },
     ],
   },
   {
