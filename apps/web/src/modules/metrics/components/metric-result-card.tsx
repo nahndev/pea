@@ -27,12 +27,7 @@ export function MetricResultCard({ result, isPicked, isOtherUnit, onToggle }: Me
   const isLocked = !isPicked && isOtherUnit;
 
   return (
-    <article
-      className={cn(
-        'flex gap-3 rounded-lg border bg-card p-4 shadow-card transition-colors hover:border-primary/40',
-        isPicked && 'border-primary bg-primary/5',
-      )}
-    >
+    <article className="flex gap-3 rounded-lg border bg-card p-4 shadow-card transition-colors hover:border-primary/40">
       <Checkbox
         aria-label={`Show ${metricSeriesLabel(metric.type, subject)} in the trend chart`}
         title={isLocked ? 'Metrics with a different unit cannot share a chart' : 'Show in the trend chart'}
@@ -44,7 +39,7 @@ export function MetricResultCard({ result, isPicked, isOtherUnit, onToggle }: Me
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <RequirePermission permission={Permission.MANAGER_METRIC} fallback={<span className="text-sm font-medium">{label}</span>}>
-            <Link href={`/metrics/${metric.id}`} className="rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-ring">
+            <Link href={`/metrics/${metric.id}`} className="rounded-sm text-sm font-medium focus-ring">
               {label}
             </Link>
           </RequirePermission>
