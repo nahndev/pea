@@ -18,7 +18,7 @@ export function CreateRuleForm({ schema }: CreateRuleFormProps) {
   const [step, setStep] = useState<1 | 2>(1);
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Create rule" description={step === 1 ? 'Step 1 of 2 · Choose a base rule' : 'Step 2 of 2 · Configure the new rule'}>
         <Breadcrumbs entries={[{ label: 'Rules', href: buildHref('/rules', { schema }) }, { label: 'Create rule' }]} />
       </PageHeader>

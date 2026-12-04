@@ -60,7 +60,7 @@ export function NewAnalysisForm({ repo = '', schema: initialSchema = DEFAULT_ANA
   };
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title="New analysis" description="Upload a log file to analyse a repository. Results appear once processing finishes.">
         <Breadcrumbs entries={[{ label: 'Repositories', href: '/repos' }, { label: 'New analysis' }]} />
       </PageHeader>

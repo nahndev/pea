@@ -49,7 +49,7 @@ export function ConditionCreateForm({ schema }: ConditionCreateFormProps) {
   };
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Create condition" description="Add a limit to a metric. A metric has one condition, applied to every analysis of its schema, and a new condition is active.">
         <Breadcrumbs entries={[{ label: 'Conditions', href: buildHref('/conditions', { schema }) }, { label: 'Create condition' }]} />
       </PageHeader>

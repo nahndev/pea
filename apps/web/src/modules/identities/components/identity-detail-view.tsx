@@ -18,10 +18,10 @@ export function IdentityDetailView({ identityId }: IdentityDetailViewProps) {
   const { data, error } = useIdentity(identityId);
 
   if (error) return <ErrorState error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full max-w-2xl" />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={identityText(data)} description={`${IDENTITY_TYPE_LABEL[data.type]} seen in the logs.`}>
         <Breadcrumbs entries={[{ label: 'Identities', href: '/identities' }, { label: identityText(data) }]} />
       </PageHeader>

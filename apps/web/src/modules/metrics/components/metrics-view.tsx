@@ -47,7 +47,7 @@ export function MetricsView({ analysisId, params }: MetricsViewProps) {
   if (error) return <ErrorState error={error} />;
   if (isPending) {
     return (
-      <div data-wide className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <Skeleton className="h-11 w-full" />
         <Skeleton className="h-36 w-full" />
         <Skeleton className="h-36 w-full" />
@@ -59,7 +59,7 @@ export function MetricsView({ analysisId, params }: MetricsViewProps) {
   }
 
   return (
-    <div data-wide className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3" aria-labelledby={METRIC_RESULTS_ANCHOR}>
         <h2 id={METRIC_RESULTS_ANCHOR} className="scroll-mt-4 text-lg font-semibold">
           Results

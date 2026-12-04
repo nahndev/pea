@@ -27,14 +27,14 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
   const { data, error } = useIssue(issueId);
 
   if (error) return <ErrorState error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full max-w-2xl" />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
 
   const { rule, subject, issueSubject } = data;
   const ruleLabel = RULE_TYPE_LABEL[rule.type];
   const detail = data.description ?? rule.description;
 
   return (
-    <section className="flex max-w-2xl flex-col gap-4">
+    <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <Breadcrumbs entries={[{ label: 'Issues', href: `/analyses/${analysisId}/issues` }, { label: ruleLabel }]} />
         <div className="flex items-center gap-2">

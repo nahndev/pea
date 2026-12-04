@@ -44,7 +44,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
   }, [params.page, params.status, params.severity, params.ruleType, ordering]);
 
   return (
-    <div data-full-height data-wide className="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div data-full-height className="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="lg:min-h-0 lg:pr-2">
         <IssueFilters pathname={pathname} params={params} />
       </aside>

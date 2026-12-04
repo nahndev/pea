@@ -33,7 +33,7 @@ export function CreateRepoForm() {
   };
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Create repository" description="Register a repository so analyses can be attached to it.">
         <Breadcrumbs entries={[{ label: 'Repositories', href: '/repos' }, { label: 'Create repository' }]} />
       </PageHeader>

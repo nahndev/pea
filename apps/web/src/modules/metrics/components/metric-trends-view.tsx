@@ -25,7 +25,7 @@ export function MetricTrendsView({ analysisId, params }: MetricTrendsViewProps) 
   for (const { key, limit } of picked) if (limit !== undefined) limits[key] = limit;
 
   return (
-    <div data-wide className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {isPending ? <Skeleton className="h-32 w-full" /> : null}
       {summaries ? <MetricSummaryCards summaries={summaries} /> : null}
       {analysis ? (

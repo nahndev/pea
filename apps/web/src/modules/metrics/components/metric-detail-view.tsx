@@ -36,7 +36,7 @@ export function MetricDetailView({ metricId, params }: MetricDetailViewProps) {
       <PageHeader title={title} description={`${ANALYSIS_SCHEMA_LABEL[data.schema]} · ${data.type} · measured in ${METRIC_UNIT_LABEL[data.unit]}`}>
         <Breadcrumbs entries={[{ label: 'Metrics', href: buildHref('/metrics', { schema: data.schema }) }, { label: title }]} />
       </PageHeader>
-      <section className="flex max-w-2xl flex-col gap-3" aria-labelledby="metric-settings-heading">
+      <section className="flex flex-col gap-3" aria-labelledby="metric-settings-heading">
         <div>
           <h2 id="metric-settings-heading" className="text-lg font-semibold">
             Settings

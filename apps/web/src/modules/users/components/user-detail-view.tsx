@@ -16,10 +16,10 @@ export function UserDetailView({ userId }: UserDetailViewProps) {
   const { data, error } = useUser(userId);
 
   if (error) return <ErrorState error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full max-w-2xl" />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={data.name} description={`${data.username} · ${data.group.name}`}>
         <Breadcrumbs entries={[{ label: 'Users', href: '/users' }, { label: data.name }]} />
       </PageHeader>

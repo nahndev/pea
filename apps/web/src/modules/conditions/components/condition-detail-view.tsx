@@ -18,12 +18,12 @@ export function ConditionDetailView({ conditionId }: ConditionDetailViewProps) {
   const { data, error } = useCondition(conditionId);
 
   if (error) return <ErrorState error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full max-w-2xl" />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
 
   const title = `${ANALYSIS_SCHEMA_LABEL[data.schema]} · ${METRIC_LABEL[data.metric.type]}`;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={title} description="Changes apply to analyses run from now on. Past results keep the condition they were checked against.">
         <Breadcrumbs entries={[{ label: 'Conditions', href: buildHref('/conditions', { schema: data.schema }) }, { label: title }]} />
       </PageHeader>

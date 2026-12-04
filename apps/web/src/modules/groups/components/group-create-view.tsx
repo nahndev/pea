@@ -4,7 +4,7 @@ import { GroupForm } from './group-form';
 
 export function GroupCreateView() {
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Add group" description="Users get the permissions of their group.">
         <Breadcrumbs entries={[{ label: 'Groups', href: '/groups' }, { label: 'Add group' }]} />
       </PageHeader>

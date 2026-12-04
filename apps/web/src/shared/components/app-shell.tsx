@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { LOGIN_PATH } from "../lib/login";
 import { AppSidebar } from "./app-sidebar";
+import { PageContainer } from "./page-container";
 
 interface AppShellProps {
   /** Sidebar expanded on the first render, from its cookie */
@@ -15,8 +16,8 @@ interface AppShellProps {
 export function AppShell({ isSidebarOpen, children }: AppShellProps) {
   if (usePathname() === LOGIN_PATH)
     return (
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-10">
-        {children}
+      <main>
+        <PageContainer>{children}</PageContainer>
       </main>
     );
 
@@ -29,10 +30,7 @@ export function AppShell({ isSidebarOpen, children }: AppShellProps) {
           <SidebarTrigger />
           <span className="text-sm font-semibold">Pea</span>
         </header>
-        {/* `[data-wide]`: 10% wider than `max-w-6xl` */}
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 has-[[data-wide]]:max-w-[79.2rem] md:px-10 lg:has-[[data-full-height]]:min-h-0 lg:has-[[data-full-height]]:flex-1 lg:has-[[data-full-height]]:pb-4">
-          {children}
-        </div>
+        <PageContainer>{children}</PageContainer>
       </SidebarInset>
     </SidebarProvider>
   );

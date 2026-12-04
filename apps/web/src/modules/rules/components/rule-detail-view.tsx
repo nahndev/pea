@@ -17,10 +17,10 @@ export function RuleDetailView({ ruleId }: RuleDetailViewProps) {
   const { data, error } = useRule(ruleId);
 
   if (error) return <ErrorState error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full max-w-2xl" />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={data.description} description={`${data.type} · Changes apply to analyses run from now on.`}>
         <Breadcrumbs entries={[{ label: 'Rules', href: buildHref('/rules', { schema: data.schema }) }, { label: data.description }]} />
       </PageHeader>

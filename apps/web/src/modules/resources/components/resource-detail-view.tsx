@@ -16,10 +16,10 @@ export function ResourceDetailView({ resourceId }: ResourceDetailViewProps) {
   const { data, error } = useResource(resourceId);
 
   if (error) return <ErrorState error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full max-w-2xl" />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={data.name} description="Changes apply to every job using this resource.">
         <Breadcrumbs entries={[{ label: 'Resources', href: '/resources' }, { label: data.name }]} />
       </PageHeader>
