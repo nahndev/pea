@@ -154,3 +154,5 @@ export const ISSUE_TEMPLATE_PLACEHOLDER_EXAMPLES: Record<AnalysisSchema, Record<
     [IssueTemplatePlaceholder.URL]: '/analyses/0193a1f2-7c4e-7b10-9f3a-2d5e8c1b4a64/issues/0193a1f3-0d2b-7c55-8e91-6f4a3b2c1d74',
   },
 };
+
+export const AUTO_SAVE_DELAY_MS = 800;

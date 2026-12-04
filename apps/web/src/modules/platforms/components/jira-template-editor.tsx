@@ -15,10 +15,10 @@ import {
   SelectValue,
 } from "@tomato/ui";
 import { CheckIcon } from "lucide-react";
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { useAutoSave } from "../hooks/use-auto-save";
 import {
   useFindJiraIssue,
-  useRemoveJiraTemplate,
   useSaveJiraTemplate,
 } from "../hooks/use-platforms";
 import {
@@ -26,6 +26,7 @@ import {
   JIRA_FIELD_ERRORS,
 } from "../platforms.constants";
 import { jiraTemplateSchema } from "../platforms.schemas";
+import { AutoSaveStatus } from "./auto-save-status";
 import { LabelsInput } from "./labels-input";
 import { PlaceholderField } from "./placeholder-field";
 import { RichTemplateField } from "./rich-template-field";
@@ -50,6 +51,11 @@ const toFieldErrors = (
     ]),
   );
 
+const pickTouched = (errors: FieldErrors, touched: Set<string>): FieldErrors =>
+  Object.fromEntries(
+    Object.entries(errors).filter(([field]) => touched.has(field)),
+  );
+
 /** The Jira issue of one schema; inside the Jira form, so it saves on its own button */
 export function JiraTemplateEditor({
   schema,
@@ -58,7 +64,6 @@ export function JiraTemplateEditor({
   issueTypes,
 }: JiraTemplateEditorProps) {
   const save = useSaveJiraTemplate(schema);
-  const remove = useRemoveJiraTemplate(schema);
   const epic = useFindJiraIssue();
   const [summary, setSummary] = useState(
     template?.summary ?? DEFAULT_JIRA_TEMPLATE.summary,
@@ -71,6 +76,11 @@ export function JiraTemplateEditor({
   const [parentKey, setParentKey] = useState(template?.parentKey ?? "");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSaved, setIsSaved] = useState(false);
+  const [isInvalid, setIsInvalid] = useState(false);
+  const [touched, setTouched] = useState<Set<string>>(() => new Set());
+  const [revision, setRevision] = useState(0);
+  /** The editors report their first render as a change; only edits after a focus save */
+  const hasFocusedRef = useRef(false);
 
   const issueTypeOptions =
     issueType && !issueTypes.includes(issueType)
@@ -79,14 +89,19 @@ export function JiraTemplateEditor({
   const idOf = (field: string) => `${schema}-${field}`;
 
   const changed =
-    <T,>(setter: (value: T) => void) =>
+    <T,>(field: string, setter: (value: T) => void) =>
     (value: T) => {
-      setIsSaved(false);
       setter(value);
+      if (!hasFocusedRef.current) return;
+      setIsSaved(false);
+      setTouched((current) =>
+        current.has(field) ? current : new Set(current).add(field),
+      );
+      setRevision((current) => current + 1);
     };
 
   const changeParentKey = (value: string) => {
-    changed(setParentKey)(value.toUpperCase());
+    changed("parentKey", setParentKey)(value.toUpperCase());
     epic.reset();
   };
 
@@ -101,8 +116,8 @@ export function JiraTemplateEditor({
     verifyEpic();
   };
 
-  const submit = () => {
-    setIsSaved(false);
+  /** Shows the errors of the touched fields, or of all when submitted */
+  const persist = (isSubmitted = false) => {
     const parsed = jiraTemplateSchema.safeParse({
       summary,
       description,
@@ -110,13 +125,14 @@ export function JiraTemplateEditor({
       labels,
       parentKey,
     });
-    if (!parsed.success) {
-      setFieldErrors(toFieldErrors(parsed.error.issues));
-      return;
-    }
-    setFieldErrors({});
+    const errors = parsed.success ? {} : toFieldErrors(parsed.error.issues);
+    setFieldErrors(isSubmitted ? errors : pickTouched(errors, touched));
+    setIsInvalid(!parsed.success);
+    if (!parsed.success) return;
     save.mutate(parsed.data, { onSuccess: () => setIsSaved(true) });
   };
+
+  const { cancel } = useAutoSave(revision, persist);
 
   return (
     <div
@@ -124,6 +140,9 @@ export function JiraTemplateEditor({
       aria-label={`${schemaLabel} template`}
       className="flex flex-col gap-5"
       onKeyDown={(e) => e.stopPropagation()}
+      onFocus={() => {
+        hasFocusedRef.current = true;
+      }}
     >
       <p className="text-xs text-muted-foreground">
         {template
@@ -141,7 +160,7 @@ export function JiraTemplateEditor({
           id={idOf("summary")}
           schema={schema}
           value={summary}
-          onChange={changed(setSummary)}
+          onChange={changed("summary", setSummary)}
           isInvalid={Boolean(fieldErrors.summary)}
           labelledBy={idOf("summary-label")}
           describedBy={idOf("summary-error")}
@@ -157,7 +176,7 @@ export function JiraTemplateEditor({
           id={idOf("description")}
           schema={schema}
           value={description}
-          onChange={changed(setDescription)}
+          onChange={changed("description", setDescription)}
           isInvalid={Boolean(fieldErrors.description)}
           labelledBy={idOf("description-label")}
           describedBy={idOf("description-error")}
@@ -173,7 +192,7 @@ export function JiraTemplateEditor({
           <Label htmlFor={idOf("issueType")}>Issue type</Label>
           <Select
             value={issueType}
-            onValueChange={changed(setIssueType)}
+            onValueChange={changed("issueType", setIssueType)}
             disabled={issueTypeOptions.length === 0}
           >
             <SelectTrigger
@@ -244,7 +263,7 @@ export function JiraTemplateEditor({
           <LabelsInput
             id={idOf("labels")}
             value={labels}
-            onChange={changed(setLabels)}
+            onChange={changed("labels", setLabels)}
             placeholder={`${schema.toLowerCase()}, performance`}
             isInvalid={Boolean(fieldErrors.labels)}
             describedBy={`${idOf("labels-hint")} ${idOf("labels-error")}`}
@@ -259,37 +278,25 @@ export function JiraTemplateEditor({
       {save.error ? (
         <ErrorState error={save.error} title="Unable to save the template" />
       ) : null}
-      {remove.error ? (
-        <ErrorState
-          error={remove.error}
-          title="Unable to remove the template"
-        />
-      ) : null}
       <div className="flex items-center gap-3">
-        <Button
-          type="button"
-          onClick={submit}
-          disabled={save.isPending || remove.isPending}
-        >
-          {save.isPending ? "Saving…" : "Save template"}
-        </Button>
-        {template ? (
+        {template ? null : (
           <Button
             type="button"
-            variant="outlined"
-            intent="neutral"
-            onClick={() => remove.mutate()}
-            disabled={save.isPending || remove.isPending}
-            title={`Without a template, ${schemaLabel} issues cannot be exported to Jira`}
+            onClick={() => {
+              cancel();
+              persist(true);
+            }}
+            disabled={save.isPending}
+            title="Edits save on their own; this saves the template as it is"
           >
-            {remove.isPending ? "Removing…" : "Remove template"}
+            Save template
           </Button>
-        ) : null}
-        {isSaved ? (
-          <span role="status" className="text-xs text-muted-foreground">
-            Saved
-          </span>
-        ) : null}
+        )}
+        <AutoSaveStatus
+          isSaving={save.isPending}
+          isSaved={isSaved}
+          isInvalid={isInvalid}
+        />
       </div>
     </div>
   );

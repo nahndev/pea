@@ -5,7 +5,10 @@ Issues can be sent to an outside platform. Jira (Cloud) is the only one for now;
 
 ## Jira setup
 
-Menu **Third-party platform → Jira** (`/platforms/jira`, permission `manager:platform`):
+Menu **Third-party platform → Jira** (`/platforms/jira`, permission `manager:platform`), in two blocks, **Setup**
+(Active, connection, project) and **Features**. Every field saves on its own 800 ms after the last edit
+(`AUTO_SAVE_DELAY_MS`, also on leaving the page); invalid fields keep the change back and show their error (only the
+edited fields; Enter shows all). The status (`Saving…`, `Saved`) shows in the block last edited.
 
 | Field      | Notes                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------- |
@@ -25,8 +28,8 @@ Menu **Third-party platform → Jira** (`/platforms/jira`, permission `manager:p
 ## Jira templates
 
 Under the `issue:create` feature, one tab per analysis schema (`API`, `Query`, `Bug`, `Frontend performance`, `N+1
-query`) holds the Jira issue of that schema (`platform_templates`, one row per platform + schema), saved with its own
-button. A tab marked **Saved** has a template; a schema without one cannot be exported to Jira.
+query`) holds the Jira issue of that schema (`platform_templates`, one row per platform + schema), auto-saved like
+the setup once edited; **Save template** saves an unedited default. A tab marked **Saved** has a template; a schema without one cannot be exported to Jira.
 
 | Field       | Notes                                                                                     |
 | ----------- | ----------------------------------------------------------------------------------------- |
@@ -38,7 +41,7 @@ button. A tab marked **Saved** has a template; a schema without one cannot be ex
 
 The summary (plain text) and description (rich text with a toolbar and Markdown shortcuts such as `**bold**`, `- `, `# `) are Lexical fields where each placeholder is an inline block. Typing `@` opens a menu of the placeholders at the caret, each with an example value for the schema (`ISSUE_TEMPLATE_PLACEHOLDER_EXAMPLES`, also in a block's tooltip); Enter or Tab inserts the highlighted one. Placeholders (`IssueTemplatePlaceholder`) are saved as `{{title}}`,
 `{{details}}`, `{{rule}}`, `{{severity}}`, `{{status}}`, `{{count}}`, `{{raised}}`, `{{subject}}`, `{{url}}` (the
-issue page); a typed or pasted `{{key}}` becomes a block. Unknown placeholders are kept as typed. **Remove template** goes back to the default export.
+issue page); a typed or pasted `{{key}}` becomes a block. Unknown placeholders are kept as typed.
 
 **AI** on the description toolbar (needs `GEMINI_API_KEY` on the API) swaps the toolbar for a prompt; the content stays editable and is read only, under a light overlay, only while AI is changing it. The `template-editor` agent (CopilotKit + Gemini `GEMINI_MODEL`, default `gemini-3.5-flash`) gets the template as Markdown and the placeholders, and replaces the whole description through the `replaceTemplate` frontend tool; its one-line answer shows in the status pill. Text colors are not sent, so a template rewritten by AI loses them. Ctrl+Z undoes the change after closing AI.
 

@@ -43,8 +43,4 @@ export const platformsService = {
     const { data } = await apiClient.put<JiraTemplateView>(`/platforms/jira/templates/${schema}`, input);
     return data;
   },
-
-  async removeJiraTemplate(schema: AnalysisSchema) {
-    await apiClient.delete(`/platforms/jira/templates/${schema}`);
-  },
 };

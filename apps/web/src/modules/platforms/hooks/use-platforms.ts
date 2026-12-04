@@ -46,14 +46,6 @@ export const useSaveJiraTemplate = (schema: AnalysisSchema) => {
   });
 };
 
-export const useRemoveJiraTemplate = (schema: AnalysisSchema) => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => platformsService.removeJiraTemplate(schema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['platforms', 'jira', 'templates'] }),
-  });
-};
-
 /** Whether Jira is active with `feature` on */
 export const useHasJiraFeature = (feature: PlatformFeature) => {
   const { data } = usePlatforms();

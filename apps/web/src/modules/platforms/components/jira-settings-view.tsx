@@ -13,7 +13,7 @@ export function JiraSettingsView() {
 
   return (
     <div>
-      <JiraSettingsForm key={data.updatedAt ?? 'new'} platform={data} />
+      <JiraSettingsForm platform={data} />
     </div>
   );
 }

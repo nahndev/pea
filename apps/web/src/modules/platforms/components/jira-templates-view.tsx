@@ -39,7 +39,6 @@ export function JiraTemplatesView({ issueTypes }: JiraTemplatesViewProps) {
             return (
               <TabsContent key={schema} value={schema} forceMount className="pt-4 data-[state=inactive]:hidden">
                 <JiraTemplateEditor
-                  key={template?.updatedAt ?? 'default'}
                   schema={schema}
                   schemaLabel={ANALYSIS_SCHEMA_LABEL[schema]}
                   template={template}
