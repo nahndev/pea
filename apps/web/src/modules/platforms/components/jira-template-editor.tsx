@@ -123,6 +123,7 @@ export function JiraTemplateEditor({
       role="group"
       aria-label={`${schemaLabel} template`}
       className="flex flex-col gap-5"
+      onKeyDown={(e) => e.stopPropagation()}
     >
       <p className="text-xs text-muted-foreground">
         {template
@@ -249,7 +250,7 @@ export function JiraTemplateEditor({
             describedBy={`${idOf("labels-hint")} ${idOf("labels-error")}`}
           />
           <p id={idOf("labels-hint")} className="text-xs text-muted-foreground">
-            Enter, comma or space adds a label.
+            Enter adds a label. Jira labels cannot contain spaces.
           </p>
           <FieldError id={idOf("labels-error")} message={fieldErrors.labels} />
         </div>

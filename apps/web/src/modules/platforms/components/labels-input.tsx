@@ -14,7 +14,7 @@ interface LabelsInputProps {
   describedBy?: string;
 }
 
-/** Labels as badges; Enter, comma or space adds the typed one, Backspace on empty removes the last */
+/** Labels as badges; Enter adds the typed one, Backspace on empty removes the last. Jira labels have no spaces, so none can be typed */
 export function LabelsInput({ id, value, onChange, placeholder, isInvalid = false, describedBy }: LabelsInputProps) {
   const [draft, setDraft] = useState('');
 
@@ -25,9 +25,11 @@ export function LabelsInput({ id, value, onChange, placeholder, isInvalid = fals
   };
 
   const keyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter' || event.key === ',' || event.key === ' ') {
+    if (event.key === 'Enter') {
       event.preventDefault();
       add(draft);
+    } else if (event.key === ' ') {
+      event.preventDefault();
     } else if (event.key === 'Backspace' && draft === '' && value.length > 0) {
       onChange(value.slice(0, -1));
     }
@@ -59,7 +61,7 @@ export function LabelsInput({ id, value, onChange, placeholder, isInvalid = fals
       <input
         id={id}
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => setDraft(event.target.value.replace(/\s/g, ''))}
         onKeyDown={keyDown}
         onPaste={paste}
         onBlur={() => add(draft)}
