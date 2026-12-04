@@ -5,15 +5,17 @@ import { useEffect, useRef } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { PaginationBar } from '@/shared/components/pagination-bar';
+import { SortSelect } from '@/shared/components/sort-select';
 import { buildHref } from '@/shared/lib/pagination';
+import { SortTable } from '@/shared/lib/sort.constants';
 import { useIssueSelection } from '../hooks/use-issue-selection';
 import { useIssues } from '../hooks/use-issues';
 import { groupIssuesBySubject } from '../issue-groups';
+import { ISSUE_SORT_FIELD_LABEL } from '../issues.constants';
 import type { IssueListParams } from '../issues.schemas';
 import { IssueCard } from './issue-card';
 import { IssueExportDialog } from './issue-export-dialog';
 import { IssueFilters } from './issue-filters';
-import { IssueSort } from './issue-sort';
 
 interface IssueListViewProps {
   analysisId: string;
@@ -68,7 +70,12 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
                 <span className="font-semibold text-foreground tabular-nums">{data.total}</span> issues
               </p>
             ) : null}
-            <IssueSort ordering={ordering} href={(next) => buildHref(pathname, { ...filters, ordering: next })} />
+            <SortSelect
+              labels={ISSUE_SORT_FIELD_LABEL}
+              cacheKey={SortTable.ISSUES}
+              ordering={ordering}
+              href={(next) => buildHref(pathname, { ...filters, ordering: next })}
+            />
           </div>
         </div>
         <div ref={listRef} className="flex flex-col gap-4 lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-1">

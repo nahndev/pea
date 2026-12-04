@@ -81,28 +81,3 @@ export const ISSUE_SORT_FIELD_LABEL: Record<IssueSortField, string> = {
   [IssueSortField.ISSUE_COUNT]: 'Count',
   [IssueSortField.CREATED_AT]: 'Raised',
 };
-
-export const DEFAULT_SORT = 'default';
-
-/** Kinds of text an issue description is split into, each formatted on its own */
-export const DescriptionTokenType = {
-  TEXT: 'text',
-  NUMBER: 'number',
-  MEASURE: 'measure',
-  ENDPOINT: 'endpoint',
-  PATH: 'path',
-  CLASS: 'class',
-  CODE_LINE: 'code_line',
-} as const;
-
-export type DescriptionTokenType = (typeof DescriptionTokenType)[keyof typeof DescriptionTokenType];
-
-/** How an issue subject is shown in its card */
-export const SubjectFormat = {
-  SQL: 'sql',
-  API: 'api',
-  LOG: 'log',
-  TEXT: 'text',
-} as const;
-
-export type SubjectFormat = (typeof SubjectFormat)[keyof typeof SubjectFormat];

@@ -5,12 +5,12 @@ import { Checkbox, cn } from '@tomato/ui';
 import { LayersIcon } from 'lucide-react';
 import Link from 'next/link';
 import { PlatformLinks } from '@/modules/platforms';
+import { RichText } from '@/shared/components/rich-text';
 import { StatusBadge } from '@/shared/components/status-badge';
+import { SubjectContent } from '@/shared/components/subject-content';
 import { formatDateTime, formatNumber, formatRelativeTime } from '@/shared/lib/format';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
 import { RULE_TYPE_LABEL } from '../issues.constants';
-import { IssueDescription } from './issue-description';
-import { IssueSubjectContent } from './issue-subject-content';
 import { IssueSubjectStatusSelect } from './issue-subject-status-select';
 
 interface IssueCardProps {
@@ -34,9 +34,9 @@ export function IssueCard({ issue, href, isSelected, onSelect }: IssueCardProps)
       <Checkbox aria-label={`Select issue ${ruleLabel}`} checked={isSelected} onCheckedChange={(checked) => onSelect(checked === true)} className="mt-1" />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Link href={href} className="mb-1 rounded-sm text-sm font-medium text-foreground hover:underline focus-ring">
-          <IssueDescription text={details} />
+          <RichText text={details} />
         </Link>
-        <IssueSubjectContent subject={issue.subject} />
+        <SubjectContent subject={issue.subject} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <StatusBadge style={SEVERITY_STYLE[issue.severity]} hasDot />
           <IssueSubjectStatusSelect issueSubject={issue.issueSubject} size="sm" />

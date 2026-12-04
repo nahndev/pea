@@ -1,36 +1,36 @@
 import type { ReactNode } from 'react';
-import { tokenizeDescription, type DescriptionToken } from '../issue-description';
-import { DescriptionTokenType } from '../issues.constants';
+import { tokenizeRichText, type RichTextToken } from '../lib/rich-text';
+import { RichTextTokenType } from '../lib/rich-text.constants';
 import { HttpEndpoint } from './http-endpoint';
 
-/** Issue description with its numbers, endpoints, paths, classes and code lines formatted; keeps the parent's font size */
-export function IssueDescription({ text }: { text: string }) {
-  return tokenizeDescription(text).map((token, index) => <DescriptionPart key={index} token={token} />);
+/** Text with its numbers, endpoints, paths, classes and code lines formatted; keeps the parent's font size */
+export function RichText({ text }: { text: string }) {
+  return tokenizeRichText(text).map((token, index) => <DescriptionPart key={index} token={token} />);
 }
 
-function DescriptionPart({ token: { type, text, head = '', tail = '' } }: { token: DescriptionToken }) {
+function DescriptionPart({ token: { type, text, head = '', tail = '' } }: { token: RichTextToken }) {
   switch (type) {
-    case DescriptionTokenType.NUMBER:
+    case RichTextTokenType.NUMBER:
       return <strong className="font-semibold text-primary tabular-nums">{text}</strong>;
-    case DescriptionTokenType.MEASURE:
+    case RichTextTokenType.MEASURE:
       return (
         <strong className="font-semibold text-primary tabular-nums">
           {head}
           <span className="font-normal text-muted-foreground">{tail}</span>
         </strong>
       );
-    case DescriptionTokenType.ENDPOINT:
+    case RichTextTokenType.ENDPOINT:
       return <HttpEndpoint method={head} url={tail.trimStart()} className="mx-0.5" />;
-    case DescriptionTokenType.PATH:
+    case RichTextTokenType.PATH:
       return <InlineCode>{text}</InlineCode>;
-    case DescriptionTokenType.CLASS:
+    case RichTextTokenType.CLASS:
       return (
         <InlineCode title={text}>
           <span className="text-muted-foreground">{head}</span>
           <span className="font-semibold">{tail}</span>
         </InlineCode>
       );
-    case DescriptionTokenType.CODE_LINE:
+    case RichTextTokenType.CODE_LINE:
       return (
         <InlineCode>
           {head}

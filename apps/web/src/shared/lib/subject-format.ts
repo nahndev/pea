@@ -1,6 +1,6 @@
 import { SubjectType } from '@tomato/constants';
 import { format } from 'sql-formatter';
-import { SubjectFormat } from './issues.constants';
+import { SubjectFormat } from './subject-format.constants';
 
 const ENDPOINT_PATTERN = /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(\/\S*)$/;
 const SQL_START_PATTERN = /^\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH|REPLACE)\b/i;

@@ -4,16 +4,16 @@ import type { SubjectView } from '@tomato/types';
 import { Button } from '@tomato/ui';
 import { WrapTextIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { expandSubject } from '@/shared/lib/subject';
-import { detectSubjectFormat, formatSql, parseEndpoint } from '../issue-subject-format';
-import { SubjectFormat } from '../issues.constants';
+import { expandSubject } from '../lib/subject';
+import { detectSubjectFormat, formatSql, parseEndpoint } from '../lib/subject-format';
+import { SubjectFormat } from '../lib/subject-format.constants';
 import { CodeTokens } from './code-tokens';
 import { HttpEndpoint } from './http-endpoint';
-import { IssueCopyButton } from './issue-copy-button';
-import { IssueDescription } from './issue-description';
+import { CopyButton } from './copy-button';
+import { RichText } from './rich-text';
 
-/** Subject of an issue, shown by its kind: highlighted SQL, a Postman-like endpoint, a highlighted log line or plain text */
-export function IssueSubjectContent({ subject }: { subject: SubjectView }) {
+/** A subject shown by its kind: highlighted SQL, a Postman-like endpoint, a highlighted log line or plain text */
+export function SubjectContent({ subject }: { subject: SubjectView }) {
   const text = expandSubject(subject);
   const subjectFormat = detectSubjectFormat(subject.type, text);
   const [isFormatted, setIsFormatted] = useState(false);
@@ -31,7 +31,7 @@ export function IssueSubjectContent({ subject }: { subject: SubjectView }) {
             {isFormatted ? 'Inline' : 'Format'}
           </Button>
         ) : null}
-        <IssueCopyButton label="Copy" text={shownText} size="xs" />
+        <CopyButton label="Copy" text={shownText} size="xs" />
       </div>
     </div>
   );
@@ -48,6 +48,6 @@ function SubjectBody({ text, subjectFormat }: { text: string; subjectFormat: Sub
       return endpoint ? <HttpEndpoint {...endpoint} /> : text;
     }
     default:
-      return <IssueDescription text={text} />;
+      return <RichText text={text} />;
   }
 }

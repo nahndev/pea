@@ -1,26 +1,33 @@
 'use client';
 
-import { IssueSortField, ORDERING_DESC_PREFIX, SortOrder } from '@tomato/constants';
+import { ORDERING_DESC_PREFIX, SortOrder } from '@tomato/constants';
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { orderOf, saveOrdering } from '@/shared/lib/sort';
-import { SortTable } from '@/shared/lib/sort.constants';
-import { DEFAULT_SORT, ISSUE_SORT_FIELD_LABEL } from '../issues.constants';
+import { orderOf, saveOrdering } from '../lib/sort';
+import { DEFAULT_SORT, type SortTable } from '../lib/sort.constants';
 
-interface IssueSortProps {
+interface SortSelectProps<Field extends string> {
+  /** Field labels, in menu order */
+  labels: Record<Field, string>;
+  /** Table whose ordering cookie is saved */
+  cacheKey: SortTable;
   ordering: string | undefined;
   href: (ordering: string | undefined) => string;
+  /** Keeps the scroll position, e.g. when the list sits under other content */
+  scroll?: boolean;
 }
 
-export function IssueSort({ ordering, href }: IssueSortProps) {
+/** Sort field select plus an ascending / descending button, in place of sortable table headers */
+export function SortSelect<Field extends string>({ labels, cacheKey, ordering, href, scroll }: SortSelectProps<Field>) {
   const router = useRouter();
-  const field = Object.values(IssueSortField).find((value) => orderOf(ordering, value));
+  const fields = Object.keys(labels) as Field[];
+  const field = fields.find((value) => orderOf(ordering, value));
   const isDesc = field ? orderOf(ordering, field) === SortOrder.DESC : false;
 
   const apply = (next: string | undefined) => {
-    saveOrdering(SortTable.ISSUES, next);
-    router.push(href(next));
+    saveOrdering(cacheKey, next);
+    router.push(href(next), { scroll });
   };
   const toOrdering = (value: string, desc: boolean) => (desc ? `${ORDERING_DESC_PREFIX}${value}` : value);
 
@@ -32,9 +39,9 @@ export function IssueSort({ ordering, href }: IssueSortProps) {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={DEFAULT_SORT}>Default order</SelectItem>
-          {Object.values(IssueSortField).map((value) => (
+          {fields.map((value) => (
             <SelectItem key={value} value={value}>
-              {ISSUE_SORT_FIELD_LABEL[value]}
+              {labels[value]}
             </SelectItem>
           ))}
         </SelectContent>

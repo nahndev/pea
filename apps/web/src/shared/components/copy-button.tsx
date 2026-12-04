@@ -6,13 +6,13 @@ import { useEffect, useState } from 'react';
 
 const COPIED_RESET_MS = 2000;
 
-interface IssueCopyButtonProps {
+interface CopyButtonProps {
   label: string;
   text: string;
   size?: 'xs' | 'sm';
 }
 
-export function IssueCopyButton({ label, text, size = 'sm' }: IssueCopyButtonProps) {
+export function CopyButton({ label, text, size = 'sm' }: CopyButtonProps) {
   const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {

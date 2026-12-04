@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { RequirePermission } from '@/modules/auth';
 import { PlatformLinks } from '@/modules/platforms';
 import { Breadcrumbs } from '@/shared/components/breadcrumbs';
+import { CopyButton } from '@/shared/components/copy-button';
 import { ErrorState } from '@/shared/components/error-state';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { formatDateTime } from '@/shared/lib/format';
@@ -15,7 +16,6 @@ import { useIssue } from '../hooks/use-issues';
 import { ISSUE_SUBJECT_STATUS_STYLE, RULE_TYPE_LABEL } from '../issues.constants';
 import { issueDetails } from '../issue-details';
 import { issueTitle } from '../issue-title';
-import { IssueCopyButton } from './issue-copy-button';
 import { IssueSubjectStatusSelect } from './issue-subject-status-select';
 
 interface IssueDetailViewProps {
@@ -38,8 +38,8 @@ export function IssueDetailView({ analysisId, issueId }: IssueDetailViewProps) {
       <div className="flex items-center justify-between gap-4">
         <Breadcrumbs entries={[{ label: 'Issues', href: `/analyses/${analysisId}/issues` }, { label: ruleLabel }]} />
         <div className="flex items-center gap-2">
-          <IssueCopyButton label="Copy as title" text={issueTitle(ruleLabel, subject)} />
-          <IssueCopyButton
+          <CopyButton label="Copy as title" text={issueTitle(ruleLabel, subject)} />
+          <CopyButton
             label="Copy details"
             text={issueDetails({
               detail,

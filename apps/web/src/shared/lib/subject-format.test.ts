@@ -1,7 +1,7 @@
 import { SubjectType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
-import { detectSubjectFormat, formatSql, parseEndpoint } from './issue-subject-format';
-import { SubjectFormat } from './issues.constants';
+import { detectSubjectFormat, formatSql, parseEndpoint } from './subject-format';
+import { SubjectFormat } from './subject-format.constants';
 
 describe('detectSubjectFormat', () => {
   it('reads the subject type', () => {
