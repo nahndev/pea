@@ -20,11 +20,11 @@ export function SubjectContent({ subject }: { subject: SubjectView }) {
   const shownText = useMemo(() => (isFormatted ? formatSql(text) : text), [isFormatted, text]);
 
   return (
-    <div className="flex items-start gap-3 rounded-md bg-inset py-1.5 pr-1.5 pl-3">
-      <code className="min-w-0 flex-1 py-1 font-mono text-xs leading-5 break-all whitespace-pre-wrap">
+    <div className="group/subject relative rounded-md bg-inset px-3 py-1.5">
+      <code className="block py-1 font-mono text-xs leading-5 break-all whitespace-pre-wrap">
         <SubjectBody text={shownText} subjectFormat={subjectFormat} />
       </code>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-md bg-inset opacity-0 transition-opacity group-focus-within/subject:opacity-100 group-hover/subject:opacity-100 [@media(hover:none)]:opacity-100">
         {subjectFormat === SubjectFormat.SQL ? (
           <Button variant="outlined" intent="neutral" size="xs" aria-pressed={isFormatted} onClick={() => setIsFormatted((value) => !value)}>
             <WrapTextIcon />

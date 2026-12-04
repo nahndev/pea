@@ -44,7 +44,7 @@ export function MetricResultCard({ result, isPicked, isOtherUnit, onToggle }: Me
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <RequirePermission permission={Permission.MANAGER_METRIC} fallback={<span className="text-sm font-medium">{label}</span>}>
-            <Link href={`/metrics/${metric.id}`} className="rounded-sm text-sm font-medium hover:underline focus-ring">
+            <Link href={`/metrics/${metric.id}`} className="rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-ring">
               {label}
             </Link>
           </RequirePermission>

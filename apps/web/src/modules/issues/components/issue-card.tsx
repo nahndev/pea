@@ -33,7 +33,7 @@ export function IssueCard({ issue, href, isSelected, onSelect }: IssueCardProps)
     >
       <Checkbox aria-label={`Select issue ${ruleLabel}`} checked={isSelected} onCheckedChange={(checked) => onSelect(checked === true)} className="mt-1" />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <Link href={href} className="mb-1 rounded-sm text-sm font-medium text-foreground hover:underline focus-ring">
+        <Link href={href} className="mb-1 rounded-sm text-sm font-medium text-foreground underline-offset-4 hover:underline focus-ring">
           <RichText text={details} />
         </Link>
         <SubjectContent subject={issue.subject} />
