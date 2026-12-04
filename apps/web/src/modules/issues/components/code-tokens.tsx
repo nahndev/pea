@@ -3,7 +3,6 @@ import Prism from 'prismjs';
 import 'prismjs/components/prism-sql';
 import 'prismjs/components/prism-log';
 import type { ReactNode } from 'react';
-import { CODE_TOKEN_CLASS_NAME } from '../issues.constants';
 
 /** Prism's log grammar plus what error groups hold: `<service>: <PHP class> at <file>:<line>` */
 Prism.languages['issue-log'] ??= Prism.languages.extend('log', {});
@@ -15,7 +14,52 @@ Prism.languages.insertBefore('issue-log', 'string', {
 
 export type CodeLanguage = 'sql' | 'issue-log';
 
-const tokenClassName = ({ type, alias }: Prism.Token) => cn(CODE_TOKEN_CLASS_NAME[type], ...[alias ?? []].flat().map((name) => CODE_TOKEN_CLASS_NAME[name]));
+const tokenClassName = ({ type, alias }: Prism.Token) => cn(tokenTypeClassName(type), ...[alias ?? []].flat().map(tokenTypeClassName));
+
+/** Theme colors of a Prism token type or alias */
+function tokenTypeClassName(type: string) {
+  switch (type) {
+    case 'keyword':
+      return 'font-semibold text-primary';
+    case 'function':
+    case 'identifier':
+    case 'code-line':
+    case 'file-path':
+    case 'url':
+    case 'domain':
+    case 'property':
+      return 'text-info-soft-foreground';
+    case 'string':
+      return 'text-success-soft-foreground';
+    case 'number':
+    case 'boolean':
+    case 'null':
+      return 'text-warning-soft-foreground';
+    case 'variable':
+      return 'text-accent-soft-foreground';
+    case 'service':
+      return 'font-semibold text-accent-soft-foreground';
+    case 'class-name':
+    case 'exception':
+    case 'important':
+      return 'font-semibold text-danger-soft-foreground';
+    case 'warning':
+      return 'font-semibold text-warning-soft-foreground';
+    case 'namespace':
+      return 'font-normal text-muted-foreground';
+    case 'line-number':
+      return 'font-semibold text-primary';
+    case 'comment':
+      return 'italic text-muted-foreground';
+    case 'operator':
+    case 'punctuation':
+    case 'date':
+    case 'time':
+      return 'text-muted-foreground';
+    default:
+      return undefined;
+  }
+}
 
 const renderStream = (stream: Prism.TokenStream): ReactNode => {
   if (typeof stream === 'string') return stream;

@@ -1,8 +1,7 @@
+import type { ReactNode } from 'react';
 import { tokenizeDescription, type DescriptionToken } from '../issue-description';
 import { DescriptionTokenType } from '../issues.constants';
 import { HttpEndpoint } from './http-endpoint';
-
-const CODE_CLASS_NAME = 'mx-0.5 rounded-sm border bg-muted px-1.5 py-0.5 font-mono font-normal break-all text-foreground';
 
 /** Issue description with its numbers, endpoints, paths, classes and code lines formatted; keeps the parent's font size */
 export function IssueDescription({ text }: { text: string }) {
@@ -23,22 +22,30 @@ function DescriptionPart({ token: { type, text, head = '', tail = '' } }: { toke
     case DescriptionTokenType.ENDPOINT:
       return <HttpEndpoint method={head} url={tail.trimStart()} className="mx-0.5" />;
     case DescriptionTokenType.PATH:
-      return <code className={CODE_CLASS_NAME}>{text}</code>;
+      return <InlineCode>{text}</InlineCode>;
     case DescriptionTokenType.CLASS:
       return (
-        <code className={CODE_CLASS_NAME} title={text}>
+        <InlineCode title={text}>
           <span className="text-muted-foreground">{head}</span>
           <span className="font-semibold">{tail}</span>
-        </code>
+        </InlineCode>
       );
     case DescriptionTokenType.CODE_LINE:
       return (
-        <code className={CODE_CLASS_NAME}>
+        <InlineCode>
           {head}
           <span className="font-semibold text-primary">{tail}</span>
-        </code>
+        </InlineCode>
       );
     default:
       return text;
   }
+}
+
+function InlineCode({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <code title={title} className="mx-0.5 rounded-sm border bg-muted px-1.5 py-0.5 font-mono font-normal break-all text-foreground">
+      {children}
+    </code>
+  );
 }
