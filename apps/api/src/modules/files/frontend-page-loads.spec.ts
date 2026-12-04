@@ -39,6 +39,18 @@ describe('frontendPageLoads', () => {
     ]);
   });
 
+  it('ignores timed out loads', async () => {
+    await expect(
+      read([
+        '{"route":"/tableau/:id","status":"timeout","duration":30000,"visibleDuration":3516,"requestCount":17,"longFrameDuration":362}',
+        '{"route":"/groupe","status":"Timeout","duration":30000}',
+        '{"route":"/agenda","status":"settled","duration":800}',
+      ]),
+    ).resolves.toEqual([
+      { page: '[page-load] /agenda', duration_ms: 800, visible_ms: null, long_frame_ms: null, request_count: null, is_aborted: false },
+    ]);
+  });
+
   it('ignores lines without duration and other metrics', async () => {
     await expect(
       read(['{"route":"/a"}', '{"name":"interaction","route":"/b","duration":5}', '{"duration":10,"route":" ","sessionId":"x"}']),

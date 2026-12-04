@@ -13,7 +13,7 @@ It is NDJSON: one JSON object per line, one line per page load measured in the b
 | ------------------- | ------- | -------------------------------------------------------------------------- |
 | `duration`          | number  | Load duration in ms, until the page settled (or was aborted)               |
 | `route`             | string  | Route template of the page, ids as parameters (`/tableau/:id`)             |
-| `status`            | string  | `settled`, or `aborted` when the user left before the page settled         |
+| `status`            | string  | `settled`, `aborted` when the user left before the page settled, or `timeout` when settling was not detected in time |
 | `visibleDuration`   | number  | Time in ms until the content was visible                                   |
 | `requestCount`      | integer | Requests sent while loading                                                |
 | `longFrameDuration` | number  | Time in ms spent in long frames (the page froze) while loading             |
@@ -26,6 +26,7 @@ It is NDJSON: one JSON object per line, one line per page load measured in the b
 
 - A line needs `duration`; others are ignored. A line that is not valid JSON makes the whole file unreadable.
 - Aborted loads count as page loads but their `duration` and `visibleDuration` are ignored, so they don't lower percentiles.
+- Timed out loads (`status` `timeout`, `duration` is the detector's cap) are ignored by every metric and rule.
 - A **page** (subject `PAGE`) is `[name][source] route`, e.g. `[page-load][route] /agenda`; a missing `source` is left out.
   A load without route only counts in the overall metrics.
 - Do not put personal data in the file (user, session, urls with ids…): nothing reads it. Only opaque ids go in `identities`.

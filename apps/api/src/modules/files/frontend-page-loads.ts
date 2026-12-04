@@ -10,6 +10,7 @@ export const FRONTEND_IS_FROM_ROUTE_COLUMN = 'is_from_route';
 
 const PAGE_LOAD = 'page-load';
 const ABORTED = 'aborted';
+const TIMEOUT = 'timeout';
 
 const COLUMNS = `{
   '@timestamp': 'VARCHAR',
@@ -26,7 +27,7 @@ const COLUMNS = `{
 }`;
 
 /**
- * Reads a frontend_metric file (see docs/frontend_metric.md): one page load per row, lines without `duration` are ignored.
+ * Reads a frontend_metric file (see docs/frontend_metric.md): one page load per row, lines without `duration` and timed out loads are ignored.
  * Durations are null for aborted loads so they don't skew percentiles.
  * The page is `[name][source] route`, without a missing source; null without route.
  */
@@ -47,4 +48,5 @@ export const frontendPageLoads = (path: string): string => `(
     FROM read_json('${path.replaceAll("'", "''")}', format = 'newline_delimited', columns = ${COLUMNS})
   )
   WHERE duration IS NOT NULL AND coalesce(name, '${PAGE_LOAD}') = '${PAGE_LOAD}'
+    AND coalesce(lower(status), '') <> '${TIMEOUT}'
 )`;
