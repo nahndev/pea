@@ -1,4 +1,4 @@
-import { MetricConditionAggregate, MetricConditionOperator, MetricType, MetricUnit } from '@tomato/constants';
+import { MetricConditionAggregate, MetricConditionOperator, MetricResultSortField, MetricType, MetricUnit } from '@tomato/constants';
 
 export const METRIC_TYPES = [MetricType.P50, MetricType.P90, MetricType.P95] as const;
 
@@ -72,6 +72,15 @@ export const AGGREGATE_LABEL: Record<MetricConditionAggregate, string> = {
 
 export const TREND_LIMIT = 20;
 
-export const ALL_FILTER = 'all';
-
 export const METRIC_RESULTS_ANCHOR = 'metric-results-heading';
+
+export const SERIES_SEPARATOR = ',';
+
+export const SERIES_LIMIT_SEPARATOR = '~';
+
+export const METRIC_RESULT_SORT_FIELD_LABEL: Record<MetricResultSortField, string> = {
+  [MetricResultSortField.METRIC]: 'Metric',
+  [MetricResultSortField.SUBJECT]: 'Subject',
+  [MetricResultSortField.VALUE]: 'Value',
+  [MetricResultSortField.UNIT]: 'Unit',
+};

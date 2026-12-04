@@ -1,13 +1,15 @@
 'use client';
 
-import type { MetricType } from '@tomato/constants';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@tomato/ui';
-import { useRouter } from 'next/navigation';
-import { expandSubject } from '@/shared/lib/subject';
+import { MetricEvaluationStatus } from '@tomato/constants';
+import { GATE_STATUS_STYLE } from '@/modules/analyses';
+import { FilterOption, FilterSection, FilterSidebar } from '@/shared/components/filter-sidebar';
 import { buildHref } from '@/shared/lib/pagination';
+import { expandSubject } from '@/shared/lib/subject';
 import { useMetricResultFilters } from '../hooks/use-metrics';
-import { ALL_FILTER, METRIC_LABEL, METRIC_RESULTS_ANCHOR } from '../metrics.constants';
+import { METRIC_LABEL, METRIC_RESULTS_ANCHOR } from '../metrics.constants';
 import type { MetricResultListParams } from '../metrics.schemas';
+
+type FilterKey = 'metricType' | 'subjectUuid' | 'status';
 
 interface MetricResultFiltersProps {
   analysisId: string;
@@ -15,50 +17,49 @@ interface MetricResultFiltersProps {
 }
 
 export function MetricResultFilters({ analysisId, params }: MetricResultFiltersProps) {
-  const router = useRouter();
   const { data } = useMetricResultFilters(analysisId);
-
-  const update = (change: Partial<Pick<MetricResultListParams, 'metricType' | 'subjectUuid'>>) => {
-    const next = { ...params, ...change };
-    const href = buildHref(`/analyses/${analysisId}/metrics`, {
-      metricType: next.metricType,
-      subjectUuid: next.subjectUuid,
-      ordering: next.ordering,
+  const pathname = `/analyses/${analysisId}/metrics`;
+  const hasFilters = Boolean(params.metricType || params.subjectUuid || params.status);
+  const toHref = (query: Record<string, string | undefined>) => `${buildHref(pathname, query)}#${METRIC_RESULTS_ANCHOR}`;
+  const hrefWith = (key: FilterKey, value: string) =>
+    toHref({
+      metricType: params.metricType,
+      subjectUuid: params.subjectUuid,
+      status: params.status,
+      ordering: params.ordering,
+      [key]: params[key] === value ? undefined : value,
     });
-    router.push(`${href}#${METRIC_RESULTS_ANCHOR}`, { scroll: false });
-  };
-  const toFilter = (value: string) => (value === ALL_FILTER ? undefined : value);
 
   return (
-    <div className="flex flex-wrap gap-3">
-      <Select value={params.metricType ?? ALL_FILTER} onValueChange={(value) => update({ metricType: toFilter(value) as MetricType | undefined })}>
-        <SelectTrigger aria-label="Filter by metric" className="w-56">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL_FILTER}>All metrics</SelectItem>
-          {data?.metricTypes.map((type) => (
-            <SelectItem key={type} value={type}>
-              {METRIC_LABEL[type]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={params.subjectUuid ?? ALL_FILTER} onValueChange={(value) => update({ subjectUuid: toFilter(value) })}>
-        <SelectTrigger aria-label="Filter by endpoint" className="w-72 max-w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent className="max-w-md">
-          <SelectItem value={ALL_FILTER}>All endpoints</SelectItem>
-          {data?.subjects.map((subject) => (
-            <SelectItem key={subject.uuid} value={subject.uuid} title={expandSubject(subject)} className="font-mono text-xs">
-              <span className="truncate">
-                {expandSubject(subject)}
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <FilterSidebar label="Metric result filters" clearHref={hasFilters ? toHref({ ordering: params.ordering }) : undefined} scroll={false}>
+      <FilterSection title="Status" isDefaultOpen>
+        {Object.values(MetricEvaluationStatus).map((status) => (
+          <FilterOption key={status} href={hrefWith('status', status)} isActive={params.status === status} style={GATE_STATUS_STYLE[status]} scroll={false} />
+        ))}
+      </FilterSection>
+      <FilterSection title="Metric" isDefaultOpen isScrollable>
+        {data?.metricTypes.map((type) => (
+          <FilterOption key={type} href={hrefWith('metricType', type)} isActive={params.metricType === type} title={METRIC_LABEL[type]} scroll={false}>
+            {METRIC_LABEL[type]}
+          </FilterOption>
+        ))}
+      </FilterSection>
+      <FilterSection title="Subject" isDefaultOpen={Boolean(params.subjectUuid)} isScrollable>
+        {data?.subjects.map((subject) => {
+          const text = expandSubject(subject);
+          return (
+            <FilterOption
+              key={subject.uuid}
+              href={hrefWith('subjectUuid', subject.uuid)}
+              isActive={params.subjectUuid === subject.uuid}
+              title={text}
+              scroll={false}
+            >
+              <span className="font-mono text-xs">{text}</span>
+            </FilterOption>
+          );
+        })}
+      </FilterSection>
+    </FilterSidebar>
   );
 }

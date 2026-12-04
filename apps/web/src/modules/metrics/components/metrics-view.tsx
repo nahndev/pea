@@ -2,42 +2,38 @@
 
 import type { MetricUnit } from '@tomato/constants';
 import type { MetricResultView } from '@tomato/types';
-import { Skeleton } from '@tomato/ui';
+import { Button, Skeleton } from '@tomato/ui';
+import { ChartLineIcon } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
-import { useAnalysis } from '@/modules/analyses';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { PaginationBar } from '@/shared/components/pagination-bar';
-import { TableSkeleton } from '@/shared/components/table-skeleton';
+import { SortSelect } from '@/shared/components/sort-select';
 import { buildHref } from '@/shared/lib/pagination';
-import { useMetricResults, useMetricSummaries } from '../hooks/use-metrics';
-import { metricSeriesKey } from '../metric-series';
-import { METRIC_RESULTS_ANCHOR } from '../metrics.constants';
+import { SortTable } from '@/shared/lib/sort.constants';
+import { useMetricResults } from '../hooks/use-metrics';
+import { formatSeriesParam, metricSeriesKey, type PickedSeries } from '../metric-series';
+import { METRIC_RESULT_SORT_FIELD_LABEL, METRIC_RESULTS_ANCHOR } from '../metrics.constants';
 import type { MetricResultListParams } from '../metrics.schemas';
 import { MetricResultFilters } from './metric-result-filters';
-import { MetricResultsTable } from './metric-results-table';
-import { MetricSummaryCards } from './metric-summary-cards';
-import { TrendChartBySchema } from './trend-chart.factory';
+import { MetricResultCard } from './metric-result-card';
 
 interface MetricsViewProps {
   analysisId: string;
   params: MetricResultListParams;
 }
 
-interface PickedSeries {
-  key: string;
+interface PickedResult extends PickedSeries {
   unit: MetricUnit;
-  limit?: number;
 }
 
 export function MetricsView({ analysisId, params }: MetricsViewProps) {
-  const { page, metricType, subjectUuid, ordering } = params;
+  const { page, metricType, subjectUuid, status, ordering } = params;
   const { data: results, error, isPending } = useMetricResults(analysisId, params);
-  const { data: summaries } = useMetricSummaries(analysisId);
-  const { data: analysis } = useAnalysis(analysisId);
-  const [picked, setPicked] = useState<PickedSeries[]>([]);
+  const [picked, setPicked] = useState<PickedResult[]>([]);
   const pathname = `/analyses/${analysisId}/metrics`;
-  const hasFilters = Boolean(metricType || subjectUuid);
+  const hasFilters = Boolean(metricType || subjectUuid || status);
 
   const toggle = ({ metric, subject, evaluations }: MetricResultView) => {
     const key = metricSeriesKey(metric.id, subject);
@@ -51,9 +47,10 @@ export function MetricsView({ analysisId, params }: MetricsViewProps) {
   if (error) return <ErrorState error={error} />;
   if (isPending) {
     return (
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-32 w-full" />
-        <TableSkeleton />
+      <div data-wide className="flex flex-col gap-4">
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-36 w-full" />
       </div>
     );
   }
@@ -61,45 +58,72 @@ export function MetricsView({ analysisId, params }: MetricsViewProps) {
     return <EmptyState title="No metrics yet">Metrics appear once the analysis has finished.</EmptyState>;
   }
 
-  const limits: Record<string, number> = {};
-  for (const { key, limit } of picked) if (limit !== undefined) limits[key] = limit;
-
   return (
-    <div className="flex flex-col gap-6">
-      {summaries ? <MetricSummaryCards summaries={summaries} /> : null}
-      {analysis ? (
-        <TrendChartBySchema
-          schema={analysis.schema}
-          repoId={analysis.repo.id}
-          picks={picked.map(({ key }) => key)}
-          limits={limits}
-          onClear={() => setPicked([])}
-        />
-      ) : null}
+    <div data-wide className="flex flex-col gap-6">
       <section className="flex flex-col gap-3" aria-labelledby={METRIC_RESULTS_ANCHOR}>
         <h2 id={METRIC_RESULTS_ANCHOR} className="scroll-mt-4 text-lg font-semibold">
           Results
         </h2>
-        <MetricResultFilters analysisId={analysisId} params={params} />
-        {results.total === 0 ? (
-          <EmptyState title="No result matches these filters">Clear a filter to see more.</EmptyState>
-        ) : (
-          <>
-            <MetricResultsTable
-              results={results.items}
-              pickedKeys={picked.map(({ key }) => key)}
-              pickedUnit={picked[0]?.unit}
-              onToggle={toggle}
-              ordering={ordering}
-              sortHref={(next) => `${buildHref(pathname, { metricType, subjectUuid, ordering: next })}#${METRIC_RESULTS_ANCHOR}`}
-            />
-            <PaginationBar
-              page={page}
-              total={results.total}
-              buildHref={(target) => `${buildHref(pathname, { page: target > 1 ? target : undefined, metricType, subjectUuid, ordering })}#${METRIC_RESULTS_ANCHOR}`}
-            />
-          </>
-        )}
+        <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-4 lg:h-[calc(100svh-2rem)] lg:self-start lg:pr-2">
+            <MetricResultFilters analysisId={analysisId} params={params} />
+          </aside>
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 shadow-card">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground tabular-nums">{results.total}</span> results
+                </p>
+                {picked.length > 0 ? (
+                  <>
+                    <Button asChild size="sm">
+                      <Link href={`/analyses/${analysisId}?${new URLSearchParams({ series: formatSeriesParam(picked) })}`}>
+                        <ChartLineIcon />
+                        Show in trend chart ({picked.length})
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" intent="neutral" size="sm" onClick={() => setPicked([])}>
+                      Clear
+                    </Button>
+                  </>
+                ) : null}
+              </div>
+              <SortSelect
+                labels={METRIC_RESULT_SORT_FIELD_LABEL}
+                cacheKey={SortTable.METRIC_RESULTS}
+                ordering={ordering}
+                href={(next) => `${buildHref(pathname, { metricType, subjectUuid, status, ordering: next })}#${METRIC_RESULTS_ANCHOR}`}
+                scroll={false}
+              />
+            </div>
+            {results.total === 0 ? (
+              <EmptyState title="No result matches these filters">Clear a filter to see more.</EmptyState>
+            ) : (
+              <>
+                {results.items.map((result) => {
+                  const key = metricSeriesKey(result.metric.id, result.subject);
+                  const pickedUnit = picked[0]?.unit;
+                  return (
+                    <MetricResultCard
+                      key={result.id}
+                      result={result}
+                      isPicked={picked.some((item) => item.key === key)}
+                      isOtherUnit={pickedUnit !== undefined && pickedUnit !== result.metric.unit}
+                      onToggle={() => toggle(result)}
+                    />
+                  );
+                })}
+                <PaginationBar
+                  page={page}
+                  total={results.total}
+                  buildHref={(target) =>
+                    `${buildHref(pathname, { page: target > 1 ? target : undefined, metricType, subjectUuid, status, ordering })}#${METRIC_RESULTS_ANCHOR}`
+                  }
+                />
+              </>
+            )}
+          </div>
+        </div>
       </section>
     </div>
   );

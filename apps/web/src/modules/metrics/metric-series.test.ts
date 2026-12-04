@@ -1,7 +1,7 @@
 import { MetricType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import type { SubjectView } from '@tomato/types';
-import { metricSeriesKey, metricSeriesLabel } from './metric-series';
+import { formatSeriesParam, metricSeriesKey, metricSeriesLabel, parseSeriesParam } from './metric-series';
 
 const cart: SubjectView = { uuid: 'su-1', type: 'API', description: 'GET /api/cart', name: 'GET /api/cart', qualifier: '' };
 
@@ -33,5 +33,19 @@ describe('metricSeriesLabel', () => {
 
   it('shows only the metric name for a whole-file result', () => {
     expect(metricSeriesLabel(MetricType.P50, null)).toBe('P50 duration');
+  });
+});
+
+describe('series param', () => {
+  const picked = [{ key: 'm1:s1', limit: 120.5 }, { key: 'm2:' }];
+
+  it('round trips keys and limits', () => {
+    expect(formatSeriesParam(picked)).toBe('m1:s1~120.5,m2:');
+    expect(parseSeriesParam('m1:s1~120.5,m2:')).toEqual(picked);
+  });
+
+  it('drops empty parts and a limit that is not a number', () => {
+    expect(parseSeriesParam(',m1:~abc,')).toEqual([{ key: 'm1:' }]);
+    expect(parseSeriesParam(undefined)).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 export { MetricsView } from './components/metrics-view';
+export { MetricTrendsView } from './components/metric-trends-view';
 export { ApiTrendChart } from './components/api-trend-chart';
 export { BugTrendChart } from './components/bug-trend-chart';
 export { FrontendTrendChart } from './components/frontend-trend-chart';
@@ -9,4 +10,4 @@ export { formatMetricValue } from './format-metric-value';
 export { AGGREGATE_LABEL, METRIC_LABEL, METRIC_UNIT_LABEL, VIOLATION_PHRASE } from './metrics.constants';
 export { MetricDetailView } from './components/metric-detail-view';
 export { MetricListView } from './components/metric-list-view';
-export { metricListParamsSchema, metricPageParamsSchema, metricResultListParamsSchema } from './metrics.schemas';
+export { metricListParamsSchema, metricPageParamsSchema, metricResultListParamsSchema, metricTrendParamsSchema } from './metrics.schemas';

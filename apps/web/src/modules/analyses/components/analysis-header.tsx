@@ -16,9 +16,11 @@ interface AnalysisHeaderProps {
   analysisId: string;
 }
 
+/** `segment` is the path after `/analyses/<id>`; empty for the overview */
 const TABS = [
-  { segment: 'issues', label: 'Issues' },
-  { segment: 'metrics', label: 'Metrics' },
+  { value: 'overview', segment: '', label: 'Overview' },
+  { value: 'issues', segment: 'issues', label: 'Issues' },
+  { value: 'metrics', segment: 'metrics', label: 'Metrics' },
 ] as const;
 
 export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
@@ -26,7 +28,7 @@ export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
   const { data, error } = useAnalysis(analysisId);
   const isRunning = useAnalysisRunning(analysisId);
   const { mutate: rerun, isPending: isRerunning, error: rerunError } = useRerunAnalysis(analysisId);
-  const activeTab = TABS.find(({ segment }) => pathname.split('/').includes(segment))?.segment;
+  const activeTab = TABS.find(({ segment }) => pathname.split('/')[3] === (segment || undefined))?.value;
 
   if (error) return <ErrorState error={error} />;
   if (!data) return <Skeleton className="h-24 w-full max-w-md" />;
@@ -77,9 +79,9 @@ export function AnalysisHeader({ analysisId }: AnalysisHeaderProps) {
       </dl>
       <Tabs value={activeTab}>
         <TabsList aria-label="Analysis sections">
-          {TABS.map(({ segment, label }) => (
-            <TabsTrigger key={segment} value={segment} asChild>
-              <Link href={`/analyses/${analysisId}/${segment}`}>{label}</Link>
+          {TABS.map(({ value, segment, label }) => (
+            <TabsTrigger key={value} value={value} asChild>
+              <Link href={segment ? `/analyses/${analysisId}/${segment}` : `/analyses/${analysisId}`}>{label}</Link>
             </TabsTrigger>
           ))}
         </TabsList>

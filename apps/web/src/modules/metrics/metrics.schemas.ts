@@ -1,4 +1,4 @@
-import { MetricHistorySortField, MetricResultSortField, MetricSortField, MetricType } from '@tomato/constants';
+import { MetricEvaluationStatus, MetricHistorySortField, MetricResultSortField, MetricSortField, MetricType } from '@tomato/constants';
 import { z } from 'zod';
 import { schemaParamsSchema } from '@/shared/lib/schema-params';
 import { orderingParam } from '@/shared/lib/sort';
@@ -27,9 +27,19 @@ export type MetricPageParams = z.infer<typeof metricPageParamsSchema>;
 
 export const metricResultListParamsSchema = z.object({
   page,
-  metricType: z.enum(Object.values(MetricType) as [MetricType, ...MetricType[]]).optional().catch(undefined),
+  metricType: z
+    .enum(Object.values(MetricType) as [MetricType, ...MetricType[]])
+    .optional()
+    .catch(undefined),
   subjectUuid: z.uuid().optional().catch(undefined),
+  status: z.enum(MetricEvaluationStatus).optional().catch(undefined),
   ordering: orderingParam(MetricResultSortField),
 });
 
 export type MetricResultListParams = z.infer<typeof metricResultListParamsSchema>;
+
+export const metricTrendParamsSchema = z.object({
+  series: z.string().optional().catch(undefined),
+});
+
+export type MetricTrendParams = z.infer<typeof metricTrendParamsSchema>;
