@@ -1,8 +1,10 @@
+'use client';
+
 import { IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
 import { Button, cn } from '@tomato/ui';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { StatusBadge, type StatusStyle } from '@/shared/components/status-badge';
 import { buildHref } from '@/shared/lib/pagination';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
@@ -28,8 +30,8 @@ export function IssueFilters({ pathname, params }: IssueFiltersProps) {
     });
 
   return (
-    <nav aria-label="Issue filters" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
+    <nav aria-label="Issue filters" className="flex flex-col gap-4 lg:h-full lg:min-h-0">
+      <div className="flex shrink-0 items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Filters</h2>
         {hasFilters ? (
           <Button asChild variant="outlined" intent="danger" size="xs">
@@ -37,17 +39,17 @@ export function IssueFilters({ pathname, params }: IssueFiltersProps) {
           </Button>
         ) : null}
       </div>
-      <FilterSection title="Status">
+      <FilterSection title="Status" isDefaultOpen={Boolean(params.status)}>
         {Object.values(IssueSubjectStatus).map((status) => (
           <FilterOption key={status} href={hrefWith('status', status)} isActive={params.status === status} style={ISSUE_SUBJECT_STATUS_STYLE[status]} />
         ))}
       </FilterSection>
-      <FilterSection title="Severity">
+      <FilterSection title="Severity" isDefaultOpen>
         {Object.values(Severity).map((severity) => (
           <FilterOption key={severity} href={hrefWith('severity', severity)} isActive={params.severity === severity} style={SEVERITY_STYLE[severity]} />
         ))}
       </FilterSection>
-      <FilterSection title="Rule">
+      <FilterSection title="Rule" isDefaultOpen={Boolean(params.ruleType)} isScrollable>
         {Object.values(RuleType).map((ruleType) => (
           <FilterOption key={ruleType} href={hrefWith('ruleType', ruleType)} isActive={params.ruleType === ruleType} label={RULE_TYPE_LABEL[ruleType]} />
         ))}
@@ -56,15 +58,36 @@ export function IssueFilters({ pathname, params }: IssueFiltersProps) {
   );
 }
 
-function FilterSection({ title, children }: { title: string; children: ReactNode }) {
+interface FilterSectionProps {
+  title: string;
+  isDefaultOpen?: boolean;
+  /** Shrinks to the height left in the sidebar and scrolls its options, under a title that stays in place */
+  isScrollable?: boolean;
+  children: ReactNode;
+}
+
+function FilterSection({ title, isDefaultOpen = false, isScrollable = false, children }: FilterSectionProps) {
+  const [isOpen, setIsOpen] = useState(isDefaultOpen);
+  const listId = useId();
+
   return (
-    <details open className="group border-t pt-3">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-medium focus-ring [&::-webkit-details-marker]:hidden">
-        <ChevronDownIcon aria-hidden className="size-4 -rotate-90 text-muted-foreground transition-transform group-open:rotate-0" />
+    <section className={cn('flex flex-col border-t pt-3', isScrollable ? 'min-h-0' : 'shrink-0')}>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={listId}
+        onClick={() => setIsOpen((value) => !value)}
+        className="flex shrink-0 items-center gap-1.5 rounded-sm text-left text-sm font-medium focus-ring"
+      >
+        <ChevronDownIcon aria-hidden className={cn('size-4 text-muted-foreground transition-transform', !isOpen && '-rotate-90')} />
         {title}
-      </summary>
-      <ul className="mt-2 flex flex-col gap-0.5">{children}</ul>
-    </details>
+      </button>
+      {isOpen ? (
+        <ul id={listId} className={cn('mt-2 flex flex-col gap-0.5', isScrollable && 'min-h-0 overflow-y-auto')}>
+          {children}
+        </ul>
+      ) : null}
+    </section>
   );
 }
 

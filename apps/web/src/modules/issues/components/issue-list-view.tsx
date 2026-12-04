@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, Skeleton } from '@tomato/ui';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { PaginationBar } from '@/shared/components/pagination-bar';
@@ -36,13 +36,18 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
     if (data) refresh(data.items);
   }, [data, refresh]);
 
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: 0 });
+  }, [params.page, params.status, params.severity, params.ruleType, ordering]);
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-2">
+    <div data-full-height data-wide className="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="lg:min-h-0 lg:pr-2">
         <IssueFilters pathname={pathname} params={params} />
       </aside>
-      <section className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 shadow-card">
+      <section className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 shadow-card">
           <div className="flex items-center gap-3">
             <Checkbox
               aria-label="Select all issues on this page"
@@ -66,35 +71,37 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
             <IssueSort ordering={ordering} href={(next) => buildHref(pathname, { ...filters, ordering: next })} />
           </div>
         </div>
-        {isPending ? <IssueListSkeleton /> : null}
-        {error ? <ErrorState error={error} /> : null}
-        {data && data.items.length === 0 ? (
-          <EmptyState title={hasFilters ? 'No issue matches these filters' : 'No issues found'}>
-            {hasFilters ? 'Clear a filter to see more.' : 'This analysis did not raise any issue.'}
-          </EmptyState>
-        ) : null}
-        {data && data.items.length > 0 ? (
-          <>
-            {groupIssuesBySubject(data.items).map((group, index) => (
-              <section key={`${group.subjectId}-${index}`} className="flex flex-col gap-2">
-                {group.issues.map((issue) => (
-                  <IssueCard
-                    key={issue.id}
-                    issue={issue}
-                    href={`${pathname}/${issue.id}`}
-                    isSelected={selected.has(issue.id)}
-                    onSelect={(isSelected) => toggle([issue], isSelected)}
-                  />
-                ))}
-              </section>
-            ))}
-            <PaginationBar
-              page={params.page}
-              total={data.total}
-              buildHref={(target) => buildHref(pathname, { page: target > 1 ? target : undefined, ...filters, ordering })}
-            />
-          </>
-        ) : null}
+        <div ref={listRef} className="flex flex-col gap-4 lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-1">
+          {isPending ? <IssueListSkeleton /> : null}
+          {error ? <ErrorState error={error} /> : null}
+          {data && data.items.length === 0 ? (
+            <EmptyState title={hasFilters ? 'No issue matches these filters' : 'No issues found'}>
+              {hasFilters ? 'Clear a filter to see more.' : 'This analysis did not raise any issue.'}
+            </EmptyState>
+          ) : null}
+          {data && data.items.length > 0 ? (
+            <>
+              {groupIssuesBySubject(data.items).map((group, index) => (
+                <section key={`${group.subjectId}-${index}`} className="flex flex-col gap-2">
+                  {group.issues.map((issue) => (
+                    <IssueCard
+                      key={issue.id}
+                      issue={issue}
+                      href={`${pathname}/${issue.id}`}
+                      isSelected={selected.has(issue.id)}
+                      onSelect={(isSelected) => toggle([issue], isSelected)}
+                    />
+                  ))}
+                </section>
+              ))}
+              <PaginationBar
+                page={params.page}
+                total={data.total}
+                buildHref={(target) => buildHref(pathname, { page: target > 1 ? target : undefined, ...filters, ordering })}
+              />
+            </>
+          ) : null}
+        </div>
       </section>
     </div>
   );
