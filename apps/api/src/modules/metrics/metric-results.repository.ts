@@ -118,7 +118,7 @@ export class MetricResultsRepository {
 
   async findDetailedPage(
     analysisResultId: string,
-    filters: { metricType?: string; subjectUuid?: string },
+    filters: { metricType?: string; subjectUuid?: string; status?: MetricEvaluationStatus },
     limit: number,
     offset: number,
     ordering: Ordering<MetricResultSortField> = [],
@@ -127,6 +127,7 @@ export class MetricResultsRepository {
       analysisResultId,
       metric: filters.metricType ? { type: filters.metricType } : undefined,
       ...(filters.subjectUuid ? { OR: [{ subjectUuid: filters.subjectUuid }, { subject: { parts: { some: { partUuid: filters.subjectUuid } } } }] } : {}),
+      evaluations: filters.status ? evaluationStatusWhere(filters.status) : undefined,
     };
     const defaultOrderBy: MetricResultOrderBy[] = [{ metric: { type: 'asc' } }, { subject: { description: 'asc' } }, { id: 'asc' }];
     const [items, total] = await this.prismaService.$transaction([
@@ -151,3 +152,9 @@ export class MetricResultsRepository {
     });
   }
 }
+
+/** Failed: a condition failed; passed: conditions, none failed. Results without condition match neither */
+const evaluationStatusWhere = (status: MetricEvaluationStatus): Prisma.MetricEvaluationListRelationFilter =>
+  status === MetricEvaluationStatus.FAILED
+    ? { some: { status: MetricEvaluationStatus.FAILED } }
+    : { some: { status: MetricEvaluationStatus.PASSED }, none: { status: MetricEvaluationStatus.FAILED } };

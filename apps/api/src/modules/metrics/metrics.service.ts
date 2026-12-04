@@ -94,7 +94,7 @@ export class MetricsService {
 
   async findResultPage(
     analysisResultId: string,
-    filters: { metricType?: MetricType; subjectUuid?: string },
+    filters: { metricType?: MetricType; subjectUuid?: string; status?: MetricEvaluationStatus },
     limit: number,
     offset: number,
     ordering: Ordering<MetricResultSortField> = [],

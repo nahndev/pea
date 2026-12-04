@@ -49,9 +49,15 @@ describe('ListMetricResultsQueryDto', () => {
     });
   });
 
+  it('accepts a passed or failed status', async () => {
+    await expect(validate({ status: 'PASSED' })).resolves.toMatchObject({ status: 'PASSED' });
+    await expect(validate({ status: 'FAILED' })).resolves.toMatchObject({ status: 'FAILED' });
+  });
+
   it.each([
     ['an unknown metric type', { metricType: 'P99' }],
     ['a subject that is not a uuid', { subjectUuid: 'GET /api/cart' }],
+    ['an unknown status', { status: 'SKIPPED' }],
   ])('rejects %s', async (_, query) => {
     await expect(validate(query)).rejects.toBeInstanceOf(BadRequestException);
   });

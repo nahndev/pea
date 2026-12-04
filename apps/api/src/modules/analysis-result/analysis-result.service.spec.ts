@@ -245,6 +245,7 @@ describe('AnalysisResultService reads', () => {
       offset: 40,
       metricType: 'ENDPOINT_P95',
       subjectUuid: 'su-1',
+      status: 'FAILED',
       ordering: [{ field: 'value', order: SortOrder.DESC }],
     });
     await analysisResultService.listMetricSummaries('an-1');
@@ -252,7 +253,7 @@ describe('AnalysisResultService reads', () => {
 
     expect(metricsService.findResultPage).toHaveBeenCalledWith(
       'res-2',
-      { metricType: 'ENDPOINT_P95', subjectUuid: 'su-1' },
+      { metricType: 'ENDPOINT_P95', subjectUuid: 'su-1', status: 'FAILED' },
       20,
       40,
       [{ field: 'value', order: SortOrder.DESC }],

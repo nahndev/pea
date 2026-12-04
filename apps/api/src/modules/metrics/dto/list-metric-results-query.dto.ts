@@ -1,4 +1,4 @@
-import { MetricResultSortField, MetricType } from '@tomato/constants';
+import { MetricEvaluationStatus, MetricResultSortField, MetricType } from '@tomato/constants';
 import { IsIn, IsOptional, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { IsOrdering } from '../../../common/decorators/is-ordering.decorator';
@@ -12,6 +12,11 @@ export class ListMetricResultsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   subjectUuid?: string;
+
+  /** Failed: a condition failed; passed: every condition passed */
+  @IsOptional()
+  @IsIn(Object.values(MetricEvaluationStatus))
+  status?: MetricEvaluationStatus;
 
   @IsOrdering(MetricResultSortField)
   ordering?: Ordering<MetricResultSortField>;

@@ -262,12 +262,12 @@ describe("MetricsService", () => {
     );
   });
 
-  it("passes the metric type and subject filters to the page", async () => {
+  it("passes the metric type, subject and status filters to the page", async () => {
     metricResultsRepository.findDetailedPage.mockResolvedValue({
       total: 0,
       items: [],
     });
-    const filters = { metricType: "ENDPOINT_P95", subjectUuid: "su-1" } as const;
+    const filters = { metricType: "ENDPOINT_P95", subjectUuid: "su-1", status: "FAILED" } as const;
 
     await metricsService.findResultPage("res-1", filters, 20, 0, [{ field: "value", order: SortOrder.DESC }]);
 
