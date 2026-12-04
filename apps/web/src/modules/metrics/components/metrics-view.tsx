@@ -69,7 +69,7 @@ export function MetricsView({ analysisId, params }: MetricsViewProps) {
             <MetricResultFilters analysisId={analysisId} params={params} />
           </aside>
           <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-transparent px-4">
               <div className="flex flex-wrap items-center gap-3">
                 <p className="text-sm text-muted-foreground">
                   <span className="font-semibold text-foreground tabular-nums">{results.total}</span> results

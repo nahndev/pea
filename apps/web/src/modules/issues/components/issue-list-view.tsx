@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, Skeleton } from '@tomato/ui';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { PaginationBar } from '@/shared/components/pagination-bar';
@@ -38,18 +38,13 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
     if (data) refresh(data.items);
   }, [data, refresh]);
 
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: 0 });
-  }, [params.page, params.status, params.severity, params.ruleType, ordering]);
-
   return (
-    <div data-full-height className="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="lg:min-h-0 lg:pr-2">
+    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="lg:sticky lg:top-4 lg:h-[calc(100svh-2rem)] lg:self-start lg:pr-2">
         <IssueFilters pathname={pathname} params={params} />
       </aside>
-      <section className="flex min-w-0 flex-col gap-4 lg:min-h-0">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-2.5 shadow-card">
+      <section className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-transparent px-4">
           <div className="flex items-center gap-3">
             <Checkbox
               aria-label="Select all issues on this page"
@@ -78,7 +73,7 @@ export function IssueListView({ analysisId, params }: IssueListViewProps) {
             />
           </div>
         </div>
-        <div ref={listRef} className="flex flex-col gap-4 lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-1">
+        <div className="flex flex-col gap-4">
           {isPending ? <IssueListSkeleton /> : null}
           {error ? <ErrorState error={error} /> : null}
           {data && data.items.length === 0 ? (

@@ -24,8 +24,7 @@ export function AppShell({ isSidebarOpen, children }: AppShellProps) {
   return (
     <SidebarProvider defaultOpen={isSidebarOpen}>
       <AppSidebar />
-      {/* A page holding `[data-full-height]` fills the screen on `lg`, and only its own areas scroll */}
-      <SidebarInset className="lg:has-[[data-full-height]]:h-svh lg:has-[[data-full-height]]:overflow-hidden">
+      <SidebarInset>
         <header className="flex h-12 items-center gap-2 border-b bg-card px-4 md:hidden">
           <SidebarTrigger />
           <span className="text-sm font-semibold">Pea</span>
