@@ -1,15 +1,16 @@
 'use client';
 
-import type { PlatformFeature } from '@tomato/constants';
+import { PlatformFeature } from '@tomato/constants';
 import type { JiraPlatformView, JiraProject } from '@tomato/types';
 import { Button, Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch } from '@tomato/ui';
 import { CheckIcon, PlugZapIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
-import { useCheckJiraConnection, useSaveJiraPlatform } from '../hooks/use-platforms';
+import { useCheckJiraConnection, useJiraProjects, useSaveJiraPlatform } from '../hooks/use-platforms';
 import { JIRA_API_TOKEN_URL, JIRA_FIELD_ERRORS, PLATFORM_FEATURE_OPTIONS } from '../platforms.constants';
 import { jiraConnectionSchema, jiraPlatformSchema } from '../platforms.schemas';
+import { JiraTemplatesView } from './jira-templates-view';
 
 interface JiraSettingsFormProps {
   platform: JiraPlatformView;
@@ -29,12 +30,12 @@ export function JiraSettingsForm({ platform }: JiraSettingsFormProps) {
   const [isActive, setIsActive] = useState(platform.isConfigured ? platform.isActive : true);
   const [features, setFeatures] = useState<PlatformFeature[]>(platform.features);
   const [projectKey, setProjectKey] = useState(platform.projectKey);
-  const [issueType, setIssueType] = useState(platform.issueType);
-  const [labels, setLabels] = useState(platform.labels.join(', '));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSaved, setIsSaved] = useState(false);
 
-  const projects: JiraProject[] = check.data?.projects ?? (platform.projectKey ? [{ key: platform.projectKey, name: platform.projectKey, issueTypes: [platform.issueType] }] : []);
+  const savedProjects = useJiraProjects(platform);
+  const projects: JiraProject[] =
+    check.data?.projects ?? savedProjects.data ?? (platform.projectKey ? [{ key: platform.projectKey, name: platform.projectKey, issueTypes: [] }] : []);
   const issueTypes = projects.find(({ key }) => key === projectKey)?.issueTypes ?? [];
   const isLoaded = Boolean(check.data);
 
@@ -56,8 +57,6 @@ export function JiraSettingsForm({ platform }: JiraSettingsFormProps) {
   const pickProject = (key: string) => {
     setIsSaved(false);
     setProjectKey(key);
-    const types = projects.find((project) => project.key === key)?.issueTypes ?? [];
-    if (!types.includes(issueType)) setIssueType(types[0] ?? '');
   };
 
   const toggleFeature = (feature: PlatformFeature, isChecked: boolean) => {
@@ -68,7 +67,7 @@ export function JiraSettingsForm({ platform }: JiraSettingsFormProps) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSaved(false);
-    const parsed = jiraPlatformSchema.safeParse({ url, email, apiToken, isActive, features, projectKey, issueType, labels });
+    const parsed = jiraPlatformSchema.safeParse({ url, email, apiToken, isActive, features, projectKey });
     const errors = parsed.success ? {} : toFieldErrors(parsed.error.issues);
     if (!platform.hasApiToken && !apiToken.trim()) errors.apiToken = JIRA_FIELD_ERRORS.required;
     setFieldErrors(errors);
@@ -160,11 +159,11 @@ export function JiraSettingsForm({ platform }: JiraSettingsFormProps) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
-        <legend className="mb-1 text-sm font-medium">New Jira issues</legend>
-        <p className="text-xs text-muted-foreground">{isLoaded ? 'Pick where exported issues are created.' : 'Test the connection to list the projects and issue types.'}</p>
+        <legend className="mb-1 text-sm font-medium">Project</legend>
+        <p className="text-xs text-muted-foreground">{projects.length > 1 ? 'Where exported issues are created.' : 'Test the connection to list the projects.'}</p>
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="projectKey">Project</Label>
+            <Label htmlFor="projectKey">Jira project</Label>
             <Select value={projectKey} onValueChange={pickProject} disabled={projects.length === 0}>
               <SelectTrigger id="projectKey" className="w-full" aria-invalid={Boolean(fieldErrors.projectKey)} aria-describedby="projectKey-error">
                 <SelectValue placeholder="Pick a project" />
@@ -179,37 +178,6 @@ export function JiraSettingsForm({ platform }: JiraSettingsFormProps) {
             </Select>
             <FieldError id="projectKey-error" message={fieldErrors.projectKey} />
           </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="issueType">Issue type</Label>
-            <Select value={issueType} onValueChange={changed(setIssueType)} disabled={issueTypes.length === 0}>
-              <SelectTrigger id="issueType" className="w-full" aria-invalid={Boolean(fieldErrors.issueType)} aria-describedby="issueType-error">
-                <SelectValue placeholder="Pick an issue type" />
-              </SelectTrigger>
-              <SelectContent>
-                {issueTypes.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {type}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FieldError id="issueType-error" message={fieldErrors.issueType} />
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="labels">Labels</Label>
-          <Input
-            id="labels"
-            value={labels}
-            onChange={(event) => changed(setLabels)(event.target.value)}
-            placeholder="performance, pea"
-            aria-invalid={Boolean(fieldErrors.labels)}
-            aria-describedby="labels-hint labels-error"
-          />
-          <p id="labels-hint" className="text-xs text-muted-foreground">
-            Separated by commas or spaces. Added to every created Jira issue.
-          </p>
-          <FieldError id="labels-error" message={fieldErrors.labels} />
         </div>
       </fieldset>
 
@@ -233,6 +201,7 @@ export function JiraSettingsForm({ platform }: JiraSettingsFormProps) {
             </div>
           </div>
         ))}
+        {features.includes(PlatformFeature.ISSUE_CREATE) ? <JiraTemplatesView issueTypes={issueTypes} /> : null}
       </fieldset>
 
       {save.error ? <ErrorState error={save.error} title="Unable to save Jira" /> : null}

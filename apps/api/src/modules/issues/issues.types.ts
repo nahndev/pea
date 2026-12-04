@@ -10,5 +10,6 @@ export interface NewIssue {
 
 export interface IssueExportTarget {
   issueSubjectId: string;
+  schema: string;
   link: PlatformLinkView | null;
 }

@@ -1,4 +1,4 @@
-import type { IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
+import type { AnalysisSchema, IssueSubjectStatus, RuleType, Severity } from '@tomato/constants';
 import type { SubjectView } from './metric.types';
 import type { PlatformLinkView } from './platform.types';
 
@@ -16,5 +16,5 @@ export interface IssueView {
   issueSubject: IssueSubjectView;
   issueCount: number;
   createdAt: string;
-  rule: { id: string; type: RuleType; description: string };
+  rule: { id: string; schema: AnalysisSchema; type: RuleType; description: string };
 }

@@ -28,3 +28,34 @@ export const MAX_JIRA_DESCRIPTION_LENGTH = 32767;
 
 /** Issues per `Export to Jira` request; the web sends bigger selections in batches */
 export const MAX_JIRA_EXPORT_ISSUES = 10;
+
+export const MAX_JIRA_TEMPLATE_SUMMARY_LENGTH = 1000;
+
+/** A rich text template is stored as editor JSON, longer than the Jira description it gives */
+export const MAX_JIRA_TEMPLATE_DESCRIPTION_LENGTH = 200_000;
+
+/** Markup of an exported Jira description; `WIKI` is sent as is */
+export const JiraDescriptionFormat = {
+  MARKDOWN: 'markdown',
+  WIKI: 'wiki',
+} as const;
+
+export type JiraDescriptionFormat = (typeof JiraDescriptionFormat)[keyof typeof JiraDescriptionFormat];
+
+/** `PROJ-123` */
+export const JIRA_ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9_]*-\d+$/;
+
+/** `{{key}}` tokens of a Jira template, filled from the exported issue */
+export const IssueTemplatePlaceholder = {
+  TITLE: 'title',
+  DETAILS: 'details',
+  RULE: 'rule',
+  SEVERITY: 'severity',
+  STATUS: 'status',
+  COUNT: 'count',
+  RAISED: 'raised',
+  SUBJECT: 'subject',
+  URL: 'url',
+} as const;
+
+export type IssueTemplatePlaceholder = (typeof IssueTemplatePlaceholder)[keyof typeof IssueTemplatePlaceholder];

@@ -1,6 +1,6 @@
 import type { PlatformLinkView } from '@tomato/types';
-import { cn } from '@tomato/ui';
-import { ExternalLinkIcon } from 'lucide-react';
+import { Badge, cn } from '@tomato/ui';
+import { ExternalLinkIcon, TicketIcon } from 'lucide-react';
 import { PLATFORM_LABEL } from '../platforms.constants';
 
 interface PlatformLinksProps {
@@ -8,23 +8,20 @@ interface PlatformLinksProps {
   className?: string;
 }
 
-/** Tickets created on third-party platforms, opened in a new tab */
+/** Tickets created on third-party platforms, as badges opened in a new tab */
 export function PlatformLinks({ links, className }: PlatformLinksProps) {
   if (links.length === 0) return null;
   return (
-    <span className={cn('flex flex-wrap items-center gap-x-3 gap-y-1', className)}>
+    <span className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {links.map(({ platformType, key, url }) => (
-        <a
-          key={platformType}
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-          title={`Open ${key} in ${PLATFORM_LABEL[platformType]}`}
-          className="inline-flex items-center gap-1 font-mono text-xs hover:underline focus-ring rounded-sm"
-        >
-          {key}
-          <ExternalLinkIcon aria-hidden className="size-3" />
-        </a>
+        <Badge key={platformType} variant="outlined" intent="accent" asChild>
+          <a href={url} target="_blank" rel="noreferrer" title={`Open ${key} in ${PLATFORM_LABEL[platformType]}`} className="gap-1 hover:underline focus-ring">
+            <TicketIcon aria-hidden className="size-3" />
+            {PLATFORM_LABEL[platformType]}
+            <span className="font-mono">{key}</span>
+            <ExternalLinkIcon aria-hidden className="size-3" />
+          </a>
+        </Badge>
       ))}
     </span>
   );

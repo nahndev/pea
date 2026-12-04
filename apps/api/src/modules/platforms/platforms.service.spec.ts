@@ -21,17 +21,17 @@ const platform = (overrides: Partial<Platform> = {}): Platform => ({
   apiToken: encryptSecret('saved-token', KEY),
   isActive: true,
   features: [PlatformFeature.ISSUE_CREATE],
-  settings: { projectKey: 'PEA', issueType: 'Bug', labels: ['perf'] },
+  settings: { projectKey: 'PEA' },
   createdAt: new Date('2026-12-01T00:00:00.000Z'),
   updatedAt: new Date('2026-12-01T01:00:00.000Z'),
   ...overrides,
 });
 
-const DTO = { url: URL, email: EMAIL, isActive: true, features: [PlatformFeature.ISSUE_CREATE], projectKey: 'PEA', issueType: 'Bug', labels: ['perf'] };
+const DTO = { url: URL, email: EMAIL, isActive: true, features: [PlatformFeature.ISSUE_CREATE], projectKey: 'PEA' };
 
 describe('PlatformsService', () => {
   let platformsRepository: jest.Mocked<Pick<PlatformsRepository, 'findAll' | 'findByType' | 'upsert'>>;
-  let jiraClient: jest.Mocked<Pick<JiraClient, 'searchProjects'>>;
+  let jiraClient: jest.Mocked<Pick<JiraClient, 'searchProjects' | 'findIssue'>>;
 
   const createService = (secret: string | undefined = SECRET) =>
     new PlatformsService(
@@ -42,7 +42,7 @@ describe('PlatformsService', () => {
 
   beforeEach(() => {
     platformsRepository = { findAll: jest.fn(), findByType: jest.fn(), upsert: jest.fn() };
-    jiraClient = { searchProjects: jest.fn().mockResolvedValue([]) };
+    jiraClient = { searchProjects: jest.fn().mockResolvedValue([]), findIssue: jest.fn() };
   });
 
   it('never returns the API token', async () => {
@@ -59,8 +59,6 @@ describe('PlatformsService', () => {
       email: EMAIL,
       hasApiToken: true,
       projectKey: 'PEA',
-      issueType: 'Bug',
-      labels: ['perf'],
       updatedAt: '2026-12-01T01:00:00.000Z',
     });
   });
@@ -81,7 +79,7 @@ describe('PlatformsService', () => {
       expect(type).toBe(PlatformType.JIRA);
       expect(create.apiToken).not.toContain('new-token');
       expect(decryptSecret(create.apiToken, KEY)).toBe('new-token');
-      expect(create.settings).toEqual({ projectKey: 'PEA', issueType: 'Bug', labels: ['perf'] });
+      expect(create.settings).toEqual({ projectKey: 'PEA' });
     });
 
     it('keeps the saved token for the same URL and email', async () => {
@@ -136,7 +134,7 @@ describe('PlatformsService', () => {
 
       await expect(createService().findJiraFor(PlatformFeature.ISSUE_CREATE)).resolves.toEqual({
         connection: { url: URL, email: EMAIL, apiToken: 'saved-token' },
-        settings: { projectKey: 'PEA', issueType: 'Bug', labels: ['perf'] },
+        settings: { projectKey: 'PEA' },
       });
     });
 
@@ -151,6 +149,22 @@ describe('PlatformsService', () => {
 
       await expect(result).rejects.toBeInstanceOf(UnprocessableEntityException);
       await expect(result).rejects.toMatchObject({ response: { code } });
+    });
+  });
+
+  describe('findJiraIssue', () => {
+    it('finds the issue with the saved connection, even when inactive', async () => {
+      platformsRepository.findByType.mockResolvedValue(platform({ isActive: false }));
+      jiraClient.findIssue.mockResolvedValue({ key: 'PEA-1', summary: 'Performance', issueType: 'Epic' });
+
+      await expect(createService().findJiraIssue('PEA-1')).resolves.toEqual({ key: 'PEA-1', summary: 'Performance', issueType: 'Epic' });
+      expect(jiraClient.findIssue).toHaveBeenCalledWith({ url: URL, email: EMAIL, apiToken: 'saved-token' }, 'PEA-1');
+    });
+
+    it('needs a saved Jira', async () => {
+      platformsRepository.findByType.mockResolvedValue(null);
+
+      await expect(createService().findJiraIssue('PEA-1')).rejects.toMatchObject({ response: { code: ErrorCode.PLATFORM_NOT_CONFIGURED } });
     });
   });
 });

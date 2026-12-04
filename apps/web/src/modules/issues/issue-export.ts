@@ -1,4 +1,6 @@
-import type { IssueView, JiraIssueInput } from '@tomato/types';
+import { IssueTemplatePlaceholder, JiraDescriptionFormat } from '@tomato/constants';
+import type { IssueView, JiraIssueInput, JiraTemplateView } from '@tomato/types';
+import { jiraTemplateToWiki } from '@/modules/platforms';
 import { formatDateTime } from '@/shared/lib/format';
 import { expandSubject } from '@/shared/lib/subject';
 import { SEVERITY_STYLE } from '@/shared/lib/severity.constants';
@@ -53,17 +55,33 @@ const issueToMarkdown = (row: IssueExportRow, fields: readonly IssueExportField[
     .join('\n\n');
 };
 
-/** The title is the Jira summary; the other picked fields are the description */
-export const toJiraIssueInput = (issue: IssueView, fields: readonly IssueExportField[]): JiraIssueInput => {
+const PLACEHOLDER_TOKEN = /\{\{\s*(\w+)\s*\}\}/g;
+
+/** Replaces `{{key}}` tokens; unknown ones stay as typed */
+export const fillTemplate = (text: string, values: Readonly<Record<string, string>>): string =>
+  text.replace(PLACEHOLDER_TOKEN, (token, key: string) => (Object.hasOwn(values, key) ? values[key] : token));
+
+const toPlaceholderValues = (row: IssueExportRow, url: string): Record<IssueTemplatePlaceholder, string> => ({
+  [IssueTemplatePlaceholder.TITLE]: row.title,
+  [IssueTemplatePlaceholder.DETAILS]: row.detail,
+  [IssueTemplatePlaceholder.RULE]: row.rule,
+  [IssueTemplatePlaceholder.SEVERITY]: row.severity,
+  [IssueTemplatePlaceholder.STATUS]: row.status,
+  [IssueTemplatePlaceholder.COUNT]: String(row.count),
+  [IssueTemplatePlaceholder.RAISED]: row.raised,
+  [IssueTemplatePlaceholder.SUBJECT]: row.subject,
+  [IssueTemplatePlaceholder.URL]: url,
+});
+
+/** From the schema template: rich text as Jira markup, Markdown text as Markdown; linked to the issue page `url` */
+export const toJiraIssueInput = (issue: IssueView, template: Pick<JiraTemplateView, 'summary' | 'description'>, url: string): JiraIssueInput => {
   const row = toIssueExportRow(issue);
-  return {
-    issueId: issue.id,
-    summary: row.title,
-    description: issueToMarkdown(
-      row,
-      fields.filter((field) => field !== IssueExportField.TITLE),
-    ),
-  };
+  const values = toPlaceholderValues(row, url);
+  const summary = fillTemplate(template.summary, values).trim() || row.title;
+  const wiki = jiraTemplateToWiki(template.description, values);
+  return wiki === null
+    ? { issueId: issue.id, summary, description: fillTemplate(template.description, values), url }
+    : { issueId: issue.id, summary, description: wiki, descriptionFormat: JiraDescriptionFormat.WIKI, url };
 };
 
 /** One section per issue; split by a rule when there is no title */

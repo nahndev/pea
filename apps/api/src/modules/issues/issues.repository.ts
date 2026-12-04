@@ -25,6 +25,7 @@ export type IssueWithRelations = Prisma.IssueGetPayload<{ include: typeof ISSUE_
 
 export interface IssueWithPlatformLink {
   id: string;
+  rule: { schema: string };
   issueSubject: { id: string; links: IssueSubjectLink[] };
 }
 
@@ -56,7 +57,7 @@ export class IssuesRepository {
   findWithLinks(ids: string[], platformType: string): Promise<IssueWithPlatformLink[]> {
     return this.prismaService.issue.findMany({
       where: { id: { in: ids } },
-      select: { id: true, issueSubject: { select: { id: true, links: { where: { platformType } } } } },
+      select: { id: true, rule: { select: { schema: true } }, issueSubject: { select: { id: true, links: { where: { platformType } } } } },
     });
   }
 

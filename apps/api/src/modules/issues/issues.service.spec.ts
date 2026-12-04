@@ -95,7 +95,7 @@ describe('IssuesService', () => {
             links: [{ platformType: 'JIRA', key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' }],
           },
           createdAt: new Date('2026-10-02T10:00:00.000Z'),
-          rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
+          rule: { id: 'r-1', schema: 'API', type: 'P90_FAILURE', description: 'P90 failure' },
         },
         {
           id: 'i-2',
@@ -106,7 +106,7 @@ describe('IssuesService', () => {
           subject: { ...DEFAULT_SUBJECT, createdAt: new Date() },
           issueSubject: { id: 'is-2', ruleId: 'r-2', subjectUuid: DEFAULT_SUBJECT.uuid, status: 'FIXED', links: [] },
           createdAt: new Date('2026-10-02T10:00:00.000Z'),
-          rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
+          rule: { id: 'r-1', schema: 'API', type: 'P90_FAILURE', description: 'P90 failure' },
         },
       ] as never,
       total: 2,
@@ -167,7 +167,7 @@ describe('IssuesService', () => {
         subject: { ...DEFAULT_SUBJECT, createdAt: new Date() },
         issueSubject: { id: 'is-1', ruleId: 'r-1', subjectUuid: DEFAULT_SUBJECT.uuid, status: 'PLANNING', links: [] },
         createdAt: new Date('2026-10-02T10:00:00.000Z'),
-        rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
+        rule: { id: 'r-1', schema: 'API', type: 'P90_FAILURE', description: 'P90 failure' },
       } as never);
       issuesRepository.countByKeys.mockResolvedValue([{ ruleId: 'r-1', subjectUuid: DEFAULT_SUBJECT.uuid, count: 3 }]);
 
@@ -178,7 +178,7 @@ describe('IssuesService', () => {
         subject: DEFAULT_SUBJECT,
         issueSubject: { id: 'is-1', status: IssueSubjectStatus.PLANNING, links: [] },
         createdAt: '2026-10-02T10:00:00.000Z',
-        rule: { id: 'r-1', type: 'P90_FAILURE', description: 'P90 failure' },
+        rule: { id: 'r-1', schema: 'API', type: 'P90_FAILURE', description: 'P90 failure' },
         issueCount: 3,
       });
       expect(issuesRepository.countByKeys).toHaveBeenCalledWith([{ ruleId: 'r-1', subjectUuid: DEFAULT_SUBJECT.uuid }]);
@@ -216,10 +216,10 @@ describe('IssuesService', () => {
   });
 
   describe('findExportTargets', () => {
-    it('gives the issue subject and its link of each issue', async () => {
+    it('gives the issue subject, schema and link of each issue', async () => {
       issuesRepository.findWithLinks.mockResolvedValue([
-        { id: 'i-1', issueSubject: { id: 'is-1', links: [{ platformType: 'JIRA', key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' }] } },
-        { id: 'i-2', issueSubject: { id: 'is-2', links: [] } },
+        { id: 'i-1', rule: { schema: 'API' }, issueSubject: { id: 'is-1', links: [{ platformType: 'JIRA', key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' }] } },
+        { id: 'i-2', rule: { schema: 'BUG' }, issueSubject: { id: 'is-2', links: [] } },
       ] as never);
 
       const targets = await issuesService.findExportTargets(['i-1', 'i-2'], PlatformType.JIRA);
@@ -227,13 +227,14 @@ describe('IssuesService', () => {
       expect(issuesRepository.findWithLinks).toHaveBeenCalledWith(['i-1', 'i-2'], PlatformType.JIRA);
       expect(targets.get('i-1')).toEqual({
         issueSubjectId: 'is-1',
+        schema: 'API',
         link: { platformType: PlatformType.JIRA, key: 'PEA-1', url: 'https://pea.atlassian.net/browse/PEA-1' },
       });
-      expect(targets.get('i-2')).toEqual({ issueSubjectId: 'is-2', link: null });
+      expect(targets.get('i-2')).toEqual({ issueSubjectId: 'is-2', schema: 'BUG', link: null });
     });
 
     it('throws ISSUE_NOT_FOUND when an issue is missing', async () => {
-      issuesRepository.findWithLinks.mockResolvedValue([{ id: 'i-1', issueSubject: { id: 'is-1', links: [] } }] as never);
+      issuesRepository.findWithLinks.mockResolvedValue([{ id: 'i-1', rule: { schema: 'API' }, issueSubject: { id: 'is-1', links: [] } }] as never);
 
       await expect(issuesService.findExportTargets(['i-1', 'missing'], PlatformType.JIRA)).rejects.toBeInstanceOf(NotFoundException);
     });

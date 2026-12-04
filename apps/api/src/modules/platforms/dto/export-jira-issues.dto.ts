@@ -1,6 +1,6 @@
-import { MAX_JIRA_EXPORT_ISSUES } from '@tomato/constants';
+import { JiraDescriptionFormat, MAX_JIRA_EXPORT_ISSUES, MAX_PLATFORM_URL_LENGTH } from '@tomato/constants';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsNotEmpty, IsString, IsUUID, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, IsUrl, IsUUID, MaxLength, ValidateNested } from 'class-validator';
 
 export class JiraIssueInputDto {
   @IsUUID()
@@ -11,9 +11,18 @@ export class JiraIssueInputDto {
   @IsNotEmpty()
   summary: string;
 
-  /** Markdown of the issue export, cut to the Jira limit */
+  /** Markdown of the issue export, or Jira markup with `WIKI`; cut to the Jira limit */
   @IsString()
   description: string;
+
+  @IsOptional()
+  @IsIn(Object.values(JiraDescriptionFormat))
+  descriptionFormat?: JiraDescriptionFormat;
+
+  /** The issue page, linked from the Jira issue */
+  @IsUrl({ require_tld: false, protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(MAX_PLATFORM_URL_LENGTH)
+  url: string;
 }
 
 export class ExportJiraIssuesDto {

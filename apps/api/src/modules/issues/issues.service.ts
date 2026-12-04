@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import {
+  type AnalysisSchema,
   ErrorCode,
   type IssueSubjectStatus,
   type PlatformType,
@@ -105,9 +106,9 @@ export class IssuesService {
     if (issues.length !== new Set(ids).size)
       throw new NotFoundException({ code: ErrorCode.ISSUE_NOT_FOUND });
     return new Map(
-      issues.map(({ id, issueSubject }) => {
+      issues.map(({ id, rule, issueSubject }) => {
         const [link] = issueSubject.links;
-        return [id, { issueSubjectId: issueSubject.id, link: link ? this.toLinkView(link) : null }];
+        return [id, { issueSubjectId: issueSubject.id, schema: rule.schema, link: link ? this.toLinkView(link) : null }];
       }),
     );
   }
@@ -135,6 +136,7 @@ export class IssuesService {
       createdAt: issue.createdAt.toISOString(),
       rule: {
         id: issue.rule.id,
+        schema: issue.rule.schema as AnalysisSchema,
         type: issue.rule.type as RuleType,
         description: issue.rule.description,
       },

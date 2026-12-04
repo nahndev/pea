@@ -11,6 +11,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lexical/code-core": "0.53.0",
+    "@lexical/list": "0.53.0",
+    "@lexical/markdown": "0.53.0",
+    "@lexical/plain-text": "0.53.0",
+    "@lexical/react": "0.53.0",
+    "@lexical/rich-text": "0.53.0",
+    "@lexical/selection": "0.53.0",
+    "@lexical/utils": "0.53.0",
     "@next/eslint-plugin-next": "16.4.3",
     "@tanstack/react-query": "5.105.0",
     "@tomato/constants": "workspace:*",
@@ -18,6 +26,7 @@
     "@tomato/types": "workspace:*",
     "@tomato/ui": "workspace:*",
     "axios": "1.21.0",
+    "lexical": "0.53.0",
     "lucide-react": "1.62.0",
     "next": "16.4.3",
     "prismjs": "1.30.0",

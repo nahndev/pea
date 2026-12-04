@@ -372,6 +372,22 @@ model Platform {
   @@map("platforms")
 }
 
+/// The Jira issue layout of an analysis schema. `summary` and `description` hold `{{placeholder}}` tokens.
+/// `settings` overrides the platform's: Jira `projectKey`, `issueType`, `labels` (added), `parentKey` (epic).
+model PlatformTemplate {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  platformType String   @map("platform_type") @db.VarChar(20)
+  schema       String   @db.VarChar(20)
+  summary      String   @db.VarChar(1000)
+  description  String
+  settings     Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([platformType, schema])
+  @@map("platform_templates")
+}
+
 // Access
 
 model Group {

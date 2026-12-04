@@ -1,9 +1,9 @@
-import { IssueSubjectStatus, RuleType, Severity, SubjectType } from '@tomato/constants';
+import { AnalysisSchema, IssueSubjectStatus, RuleType, Severity, SubjectType } from '@tomato/constants';
 import type { IssueView } from '@tomato/types';
 import { describe, expect, it } from 'vitest';
 import { ISSUE_EXPORT_FIELDS, IssueExportField } from './issues.constants';
 import { issueDetails } from './issue-details';
-import { type IssueExportRow, issuesToCsv, issuesToMarkdown, toJiraIssueInput } from './issue-export';
+import { fillTemplate, type IssueExportRow, issuesToCsv, issuesToMarkdown, toJiraIssueInput } from './issue-export';
 
 const row: IssueExportRow = {
   title: '[Frequent N+1 query] users - GET /users',
@@ -72,14 +72,57 @@ describe('toJiraIssueInput', () => {
     issueSubject: { id: 'is-1', status: IssueSubjectStatus.TO_REVIEW, links: [] },
     issueCount: 3,
     createdAt: '2026-12-01T03:00:00.000Z',
-    rule: { id: 'r-1', type: RuleType.N_PLUS_ONE_QUERY, description: 'N+1' },
+    rule: { id: 'r-1', schema: AnalysisSchema.N_PLUS_ONE, type: RuleType.N_PLUS_ONE_QUERY, description: 'N+1' },
   };
 
-  it('uses the title as summary and the other picked fields as description', () => {
-    expect(toJiraIssueInput(issue, [IssueExportField.TITLE, IssueExportField.DETAILS, IssueExportField.SUBJECT])).toEqual({
+  const url = 'https://pea.test/analyses/a-1/issues/i-1';
+
+  it('fills a Markdown template and links the issue page', () => {
+    const template = { summary: '[N+1] {{ subject }}', description: '{{details}} ({{count}}x, {{severity}})\n\n{{url}}' };
+
+    expect(toJiraIssueInput(issue, template, url)).toEqual({
       issueId: 'i-1',
-      summary: '[Frequent N+1 query] users - GET /users',
-      description: 'The same query runs 12 times in one request\n\n**Subject**\n\n```\nSELECT * FROM users WHERE id = ?\n```',
+      summary: '[N+1] SELECT * FROM users WHERE id = ?',
+      description: `The same query runs 12 times in one request (3x, High)\n\n${url}`,
+      url,
     });
+  });
+
+  it('sends a rich text template as Jira markup', () => {
+    const paragraph = (children: object[]) => ({ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, textFormat: 0, textStyle: '', children });
+    const description = JSON.stringify({
+      root: {
+        type: 'root',
+        version: 1,
+        direction: null,
+        format: '',
+        indent: 0,
+        children: [
+          paragraph([
+            { type: 'text', version: 1, text: 'Count', format: 1, style: '', mode: 'normal', detail: 0 },
+            { type: 'text', version: 1, text: ' ', format: 0, style: '', mode: 'normal', detail: 0 },
+            { type: 'template-placeholder', version: 1, placeholder: 'count' },
+          ]),
+        ],
+      },
+    });
+
+    expect(toJiraIssueInput(issue, { summary: '{{rule}}', description }, url)).toEqual({
+      issueId: 'i-1',
+      summary: 'Frequent N+1 query',
+      description: '*Count* 3',
+      descriptionFormat: 'wiki',
+      url,
+    });
+  });
+
+  it('falls back to the title when the filled summary is empty', () => {
+    expect(toJiraIssueInput(issue, { summary: '  ', description: '' }, url).summary).toBe('[Frequent N+1 query] users - GET /users');
+  });
+});
+
+describe('fillTemplate', () => {
+  it('keeps unknown tokens and inserts values as typed', () => {
+    expect(fillTemplate('{{title}} {{nope}} {{constructor}}', { title: 'Cost $& $1' })).toBe('Cost $& $1 {{nope}} {{constructor}}');
   });
 });

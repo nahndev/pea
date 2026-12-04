@@ -1,8 +1,8 @@
-import { BadGatewayException, Injectable, Logger, UnprocessableEntityException } from '@nestjs/common';
+import { BadGatewayException, Injectable, Logger, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { ErrorCode } from '@tomato/constants';
-import type { JiraProject } from '@tomato/types';
+import type { JiraIssueSummary, JiraProject } from '@tomato/types';
 import { JIRA_PROJECT_PAGE_SIZE, JIRA_REQUEST_TIMEOUT_MS, MAX_JIRA_PROJECT_PAGES } from './platforms.constants';
-import type { JiraConnection, JiraCreatedIssue, JiraIssueFields } from './platforms.types';
+import type { JiraConnection, JiraCreatedIssue, JiraIssueFields, JiraRemoteLink } from './platforms.types';
 
 interface JiraProjectPage {
   values: { key: string; name: string; issueTypes?: { name: string; subtask: boolean }[] }[];
@@ -31,15 +31,47 @@ export class JiraClient {
     return projects;
   }
 
-  async createIssue(connection: JiraConnection, { projectKey, issueType, labels, summary, description }: JiraIssueFields): Promise<JiraCreatedIssue> {
-    const { key } = await this.request<{ key: string }>(connection, '/rest/api/2/issue', {
-      method: 'POST',
-      body: JSON.stringify({ fields: { project: { key: projectKey }, issuetype: { name: issueType }, summary, description, labels } }),
-    });
-    return { key, url: `${connection.url}/browse/${encodeURIComponent(key)}` };
+  async createIssue(connection: JiraConnection, { projectKey, issueType, labels, summary, description, parentKey }: JiraIssueFields): Promise<JiraCreatedIssue> {
+    const fields = { project: { key: projectKey }, issuetype: { name: issueType }, summary, description, labels, ...(parentKey ? { parent: { key: parentKey } } : {}) };
+    const { key } = await this.request<{ key: string }>(connection, '/rest/api/2/issue', { method: 'POST', body: JSON.stringify({ fields }) });
+    return { key, url: this.browseUrl(connection, key) };
   }
 
-  private async request<T>({ url, email, apiToken }: JiraConnection, path: string, init: RequestInit = {}): Promise<T> {
+  /** `PLATFORM_ISSUE_NOT_FOUND` when missing or hidden from the account */
+  async findIssue(connection: JiraConnection, key: string): Promise<JiraIssueSummary> {
+    const { key: foundKey, fields } = await this.request<{ key: string; fields: { summary: string; issuetype: { name: string } } }>(
+      connection,
+      `/rest/api/2/issue/${encodeURIComponent(key)}?fields=summary,issuetype`,
+      {},
+      ErrorCode.PLATFORM_ISSUE_NOT_FOUND,
+    );
+    return { key: foundKey, summary: fields.summary, issueType: fields.issuetype.name };
+  }
+
+  /** Shows `url` under the issue's links; the same `globalId` updates the link */
+  async createRemoteLink(connection: JiraConnection, key: string, { globalId, url, title }: JiraRemoteLink): Promise<void> {
+    await this.request(connection, `/rest/api/2/issue/${encodeURIComponent(key)}/remotelink`, {
+      method: 'POST',
+      body: JSON.stringify({ globalId, object: { url, title } }),
+    });
+  }
+
+  /** The Jira issue with a remote link of one of `globalIds`, null when none */
+  async findIssueByRemoteLink(connection: JiraConnection, globalIds: string[]): Promise<JiraCreatedIssue | null> {
+    const ids = globalIds.map((id) => `"${id.replace(/["\\]/g, '\\$&')}"`).join(', ');
+    const { issues } = await this.request<{ issues: { key: string }[] }>(connection, '/rest/api/3/search/jql', {
+      method: 'POST',
+      body: JSON.stringify({ jql: `issue in issuesWithRemoteLinksByGlobalId(${ids})`, fields: ['summary'], maxResults: 1 }),
+    });
+    const [issue] = issues;
+    return issue ? { key: issue.key, url: this.browseUrl(connection, issue.key) } : null;
+  }
+
+  private browseUrl({ url }: JiraConnection, key: string): string {
+    return `${url}/browse/${encodeURIComponent(key)}`;
+  }
+
+  private async request<T>({ url, email, apiToken }: JiraConnection, path: string, init: RequestInit = {}, notFoundCode?: string): Promise<T> {
     const method = init.method ?? 'GET';
     let response: Response;
     try {
@@ -58,6 +90,7 @@ export class JiraClient {
       throw new BadGatewayException({ code: ErrorCode.PLATFORM_UNREACHABLE });
     }
     if (response.status === 401 || response.status === 403) throw new UnprocessableEntityException({ code: ErrorCode.PLATFORM_AUTH_FAILED });
+    if (response.status === 404 && notFoundCode) throw new NotFoundException({ code: notFoundCode });
     try {
       if (response.ok) return (await response.json()) as T;
       this.logger.warn(`Jira ${method} ${path} failed with ${response.status}: ${await response.text()}`);

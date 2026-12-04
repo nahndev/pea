@@ -16,8 +16,9 @@ import {
 } from '@tomato/ui';
 import { CheckIcon, CopyIcon, DownloadIcon, TicketIcon } from 'lucide-react';
 import { useState } from 'react';
-import { JiraExportResults, useExportToJira, useHasJiraFeature } from '@/modules/platforms';
+import { JiraExportResults, useExportToJira, useHasJiraFeature, useJiraTemplates } from '@/modules/platforms';
 import { ErrorState } from '@/shared/components/error-state';
+import { ANALYSIS_SCHEMA_LABEL } from '@/shared/lib/analysis-schema.constants';
 import { downloadFile } from '@/shared/lib/download';
 import {
   DEFAULT_ISSUE_EXPORT_FIELDS,
@@ -43,6 +44,10 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
   const [error, setError] = useState<unknown>(null);
   const hasJira = useHasJiraFeature(PlatformFeature.ISSUE_CREATE);
   const jiraExport = useExportToJira();
+  const isJiraShown = hasJira && jiraExport.canExport;
+  const templates = useJiraTemplates(isOpen && isJiraShown);
+  const templateOf = (issue: IssueView) => templates.data?.find(({ schema }) => schema === issue.rule.schema);
+  const missingSchemas = templates.data ? [...new Set(selected.filter((issue) => !templateOf(issue)).map((issue) => issue.rule.schema))] : [];
 
   const changeOpen = (isNextOpen: boolean) => {
     if (isNextOpen) {
@@ -86,11 +91,18 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
   const handleJiraExport = () => {
     setIsCopied(false);
     setError(null);
-    jiraExport.mutate(selected.map((issue) => toJiraIssueInput(issue, fields)));
+    jiraExport.mutate(
+      selected.flatMap((issue) => {
+        const template = templateOf(issue);
+        return template ? [toJiraIssueInput(issue, template, `${window.location.origin}/analyses/${analysisId}/issues/${issue.id}`)] : [];
+      }),
+    );
   };
 
   const isAllChecked = fields.length === ISSUE_EXPORT_FIELDS.length;
-  const canExport = selected.length > 0 && fields.length > 0 && !isCopying && !jiraExport.isPending;
+  const isBusy = isCopying || jiraExport.isPending;
+  const canExport = selected.length > 0 && fields.length > 0 && !isBusy;
+  const canExportToJira = selected.length > 0 && missingSchemas.length === 0 && !isBusy && !templates.isPending && !templates.error;
 
   return (
     <Dialog open={isOpen} onOpenChange={changeOpen}>
@@ -104,7 +116,7 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
         <DialogHeader>
           <DialogTitle>Export issues</DialogTitle>
           <DialogDescription>
-            Export the <span className="tabular-nums">{selected.length}</span> selected issues with the fields below, as Markdown{hasJira && jiraExport.canExport ? ', to Jira' : ''} or as a CSV file.
+            Export the <span className="tabular-nums">{selected.length}</span> selected issues with the fields below, as Markdown{isJiraShown ? ', to Jira' : ''} or as a CSV file.
           </DialogDescription>
         </DialogHeader>
         <fieldset className="flex flex-col gap-3">
@@ -132,6 +144,14 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
             ))}
           </div>
         </fieldset>
+        {isJiraShown ? (
+          <p className="text-xs text-muted-foreground">
+            {missingSchemas.length > 0
+              ? `Export to Jira needs a Jira template for ${missingSchemas.map((schema) => ANALYSIS_SCHEMA_LABEL[schema]).join(', ')}: set it up in Third-party platform → Jira.`
+              : 'Export to Jira uses the Jira template of each issue schema; the fields apply to the clipboard and CSV.'}
+          </p>
+        ) : null}
+        {templates.error ? <ErrorState error={templates.error} title="Unable to load the Jira templates" /> : null}
         {error ? <ErrorState error={error} title="Unable to export issues" /> : null}
         {jiraExport.error ? <ErrorState error={jiraExport.error} title="Unable to export to Jira" /> : null}
         {jiraExport.data ? <JiraExportResults results={jiraExport.data} /> : null}
@@ -140,14 +160,14 @@ export function IssueExportDialog({ analysisId, selected }: IssueExportDialogPro
             {isCopied ? <CheckIcon /> : <CopyIcon />}
             {isCopying ? 'Copying…' : isCopied ? 'Copied' : 'Export to clipboard'}
           </Button>
-          {hasJira && jiraExport.canExport ? (
+          {isJiraShown ? (
             <Button
               type="button"
               variant="outlined"
               intent="neutral"
               onClick={handleJiraExport}
-              disabled={!canExport}
-              title="Creates one Jira issue per selected issue, with the title as summary; issues already exported keep their Jira issue"
+              disabled={!canExportToJira}
+              title="Creates one Jira issue per selected issue, from the Jira template of its schema; issues already exported keep their Jira issue"
             >
               <TicketIcon />
               {jiraExport.isPending ? (

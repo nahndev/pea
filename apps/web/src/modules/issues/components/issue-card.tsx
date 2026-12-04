@@ -28,9 +28,12 @@ export function IssueCard({ issue, href, isSelected, onSelect }: IssueCardProps)
     <article className="flex gap-3 rounded-lg border bg-card p-4 shadow-card transition-colors hover:border-primary/40">
       <Checkbox aria-label={`Select issue ${ruleLabel}`} checked={isSelected} onCheckedChange={(checked) => onSelect(checked === true)} className="mt-1" />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <Link href={href} className="mb-1 rounded-sm text-sm font-medium text-foreground focus-ring">
-          <RichText text={details} />
-        </Link>
+        <div className="mb-1 flex items-start justify-between gap-3">
+          <Link href={href} className="min-w-0 rounded-sm text-sm font-medium text-foreground focus-ring">
+            <RichText text={details} />
+          </Link>
+          <PlatformLinks links={issue.issueSubject.links} className="shrink-0 justify-end" />
+        </div>
         <SubjectContent subject={issue.subject} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <IssueSubjectStatusSelect issueSubject={issue.issueSubject} size="sm" isBorderless />
@@ -42,7 +45,6 @@ export function IssueCard({ issue, href, isSelected, onSelect }: IssueCardProps)
           <time dateTime={issue.createdAt} title={formatDateTime(issue.createdAt)}>
             Last seen {formatRelativeTime(issue.createdAt)}
           </time>
-          <PlatformLinks links={issue.issueSubject.links} />
         </div>
       </div>
     </article>

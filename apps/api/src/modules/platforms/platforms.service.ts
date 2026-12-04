@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, UnprocessableEntityException } from '@
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '@tomato/config';
 import { ErrorCode, type PlatformFeature, PlatformType } from '@tomato/constants';
-import type { JiraConnectionCheck, JiraPlatformView, PlatformSummary } from '@tomato/types';
+import type { JiraConnectionCheck, JiraIssueSummary, JiraPlatformView, PlatformSummary } from '@tomato/types';
 import type { Platform } from '../../generated/client';
 import { decryptSecret, encryptSecret, toSecretKey } from '../../common/crypto/secret';
 import { CheckJiraConnectionDto } from './dto/check-jira-connection.dto';
@@ -11,7 +11,7 @@ import { JiraClient } from './jira.client';
 import { PlatformsRepository } from './platforms.repository';
 import type { JiraConnection, JiraSettings } from './platforms.types';
 
-const EMPTY_JIRA_SETTINGS: JiraSettings = { projectKey: '', issueType: '', labels: [] };
+const EMPTY_JIRA_SETTINGS: JiraSettings = { projectKey: '' };
 
 @Injectable()
 export class PlatformsService {
@@ -34,9 +34,9 @@ export class PlatformsService {
     return this.toJiraView(await this.platformsRepository.findByType(PlatformType.JIRA));
   }
 
-  async saveJira({ apiToken, isActive, features, projectKey, issueType, labels, ...target }: SaveJiraPlatformDto): Promise<JiraPlatformView> {
+  async saveJira({ apiToken, isActive, features, projectKey, ...target }: SaveJiraPlatformDto): Promise<JiraPlatformView> {
     const encrypted = apiToken ? this.encrypt(apiToken) : this.savedToken(await this.platformsRepository.findByType(PlatformType.JIRA), target);
-    const data = { ...target, apiToken: encrypted, isActive, features, settings: { projectKey, issueType, labels } satisfies JiraSettings };
+    const data = { ...target, apiToken: encrypted, isActive, features, settings: { projectKey } satisfies JiraSettings };
     return this.toJiraView(await this.platformsRepository.upsert(PlatformType.JIRA, data, data));
   }
 
@@ -50,8 +50,18 @@ export class PlatformsService {
     const platform = await this.platformsRepository.findByType(PlatformType.JIRA);
     if (!platform?.isActive) throw new UnprocessableEntityException({ code: ErrorCode.PLATFORM_NOT_CONFIGURED });
     if (!platform.features.includes(feature)) throw new UnprocessableEntityException({ code: ErrorCode.PLATFORM_FEATURE_DISABLED });
-    const { url, email, apiToken } = platform;
-    return { connection: { url, email, apiToken: this.decrypt(apiToken) }, settings: this.toJiraSettings(platform) };
+    return { connection: this.toConnection(platform), settings: this.toJiraSettings(platform) };
+  }
+
+  /** A Jira issue of the saved connection, active or not */
+  async findJiraIssue(key: string): Promise<JiraIssueSummary> {
+    const platform = await this.platformsRepository.findByType(PlatformType.JIRA);
+    if (!platform) throw new UnprocessableEntityException({ code: ErrorCode.PLATFORM_NOT_CONFIGURED });
+    return this.jiraClient.findIssue(this.toConnection(platform), key);
+  }
+
+  private toConnection({ url, email, apiToken }: Platform): JiraConnection {
+    return { url, email, apiToken: this.decrypt(apiToken) };
   }
 
   /** The saved token is reused only for the same URL and email, so it is never sent elsewhere */
@@ -84,7 +94,7 @@ export class PlatformsService {
   }
 
   private toJiraSettings({ settings }: Platform): JiraSettings {
-    return { ...EMPTY_JIRA_SETTINGS, ...(settings as Partial<JiraSettings>) };
+    return { projectKey: (settings as Partial<JiraSettings>).projectKey ?? EMPTY_JIRA_SETTINGS.projectKey };
   }
 
   private toJiraView(platform: Platform | null): JiraPlatformView {

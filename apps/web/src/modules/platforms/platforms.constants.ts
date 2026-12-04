@@ -1,4 +1,4 @@
-import { PlatformFeature, PlatformType } from '@tomato/constants';
+import { AnalysisSchema, IssueTemplatePlaceholder, PlatformFeature, PlatformType } from '@tomato/constants';
 
 export const PLATFORM_LABEL: Record<PlatformType, string> = {
   [PlatformType.JIRA]: 'Jira',
@@ -20,6 +20,134 @@ export const JIRA_FIELD_ERRORS: Record<string, string> = {
   required_project: 'Pick a project.',
   required_issue_type: 'Pick an issue type.',
   too_long_label: 'Each label must be at most 255 characters.',
+  invalid_label: 'Labels cannot contain spaces.',
   too_many_labels: 'Use at most 20 labels.',
+  required_summary: 'Enter a summary.',
+  too_long_summary: 'Must be at most 1000 characters.',
+  too_long_description: 'The description is too long.',
+  invalid_parent_key: 'Use a Jira issue key, e.g. PROJ-123.',
   invalid: 'This value is not valid.',
+};
+
+export const ISSUE_TEMPLATE_PLACEHOLDER_OPTIONS: { value: IssueTemplatePlaceholder; label: string; description: string }[] = [
+  { value: IssueTemplatePlaceholder.TITLE, label: 'Title', description: 'Copy as title: rule and subject' },
+  { value: IssueTemplatePlaceholder.DETAILS, label: 'Details', description: 'What the issue found' },
+  { value: IssueTemplatePlaceholder.RULE, label: 'Rule', description: 'The rule name' },
+  { value: IssueTemplatePlaceholder.SEVERITY, label: 'Severity', description: 'Low to critical' },
+  { value: IssueTemplatePlaceholder.STATUS, label: 'Status', description: 'The review status' },
+  { value: IssueTemplatePlaceholder.COUNT, label: 'Count', description: 'Times raised for this subject' },
+  { value: IssueTemplatePlaceholder.RAISED, label: 'Raised', description: 'Date and time raised' },
+  { value: IssueTemplatePlaceholder.SUBJECT, label: 'Subject', description: 'Endpoint, query, page or error' },
+  { value: IssueTemplatePlaceholder.URL, label: 'Link', description: 'The issue page in this app' },
+];
+
+/** Same content as the default export, as a starting point */
+export const DEFAULT_JIRA_TEMPLATE = {
+  summary: '{{title}}',
+  description: [
+    '{{details}}',
+    '- **Rule:** {{rule}}\n- **Severity:** {{severity}}\n- **Status:** {{status}}\n- **Count:** {{count}}\n- **Raised:** {{raised}}',
+    '**Subject**\n\n```\n{{subject}}\n```',
+    '**Issue:** {{url}}',
+  ].join('\n\n'),
+};
+
+/** Select value for "use the platform's" */
+export const PLATFORM_DEFAULT_OPTION = 'platform-default';
+
+/** Jira's text colors */
+export const JIRA_TEXT_COLORS: { label: string; value: string }[] = [
+  { label: 'Red', value: '#de350b' },
+  { label: 'Orange', value: '#ff991f' },
+  { label: 'Green', value: '#00875a' },
+  { label: 'Teal', value: '#00a3bf' },
+  { label: 'Blue', value: '#0052cc' },
+  { label: 'Purple', value: '#5243aa' },
+  { label: 'Gray', value: '#6b778c' },
+];
+
+/** Select value for "no color" */
+export const DEFAULT_TEXT_COLOR_OPTION = 'default-color';
+
+export const TemplateBlockType = {
+  PARAGRAPH: 'paragraph',
+  H1: 'h1',
+  H2: 'h2',
+  H3: 'h3',
+  QUOTE: 'quote',
+  CODE: 'code',
+  BULLET: 'bullet',
+  NUMBER: 'number',
+} as const;
+
+export type TemplateBlockType = (typeof TemplateBlockType)[keyof typeof TemplateBlockType];
+
+export const TEMPLATE_BLOCK_TYPE_LABEL: Record<TemplateBlockType, string> = {
+  [TemplateBlockType.PARAGRAPH]: 'Text',
+  [TemplateBlockType.H1]: 'Heading 1',
+  [TemplateBlockType.H2]: 'Heading 2',
+  [TemplateBlockType.H3]: 'Heading 3',
+  [TemplateBlockType.QUOTE]: 'Quote',
+  [TemplateBlockType.CODE]: 'Code block',
+  [TemplateBlockType.BULLET]: 'Bulleted list',
+  [TemplateBlockType.NUMBER]: 'Numbered list',
+};
+
+/** What each placeholder gives for an issue of the schema, in the export format; `url` is a path on this app */
+export const ISSUE_TEMPLATE_PLACEHOLDER_EXAMPLES: Record<AnalysisSchema, Record<IssueTemplatePlaceholder, string>> = {
+  [AnalysisSchema.API]: {
+    [IssueTemplatePlaceholder.TITLE]: '[P95 failure] GET /api/clients/:id',
+    [IssueTemplatePlaceholder.DETAILS]: 'P95 2840.0ms exceeds threshold 1000ms',
+    [IssueTemplatePlaceholder.RULE]: 'P95 failure',
+    [IssueTemplatePlaceholder.SEVERITY]: 'High',
+    [IssueTemplatePlaceholder.STATUS]: 'To review',
+    [IssueTemplatePlaceholder.COUNT]: '12',
+    [IssueTemplatePlaceholder.RAISED]: '4 Dec 2026, 09:30',
+    [IssueTemplatePlaceholder.SUBJECT]: 'GET /api/clients/:id',
+    [IssueTemplatePlaceholder.URL]: '/analyses/0193a1f2-7c4e-7b10-9f3a-2d5e8c1b4a60/issues/0193a1f3-0d2b-7c55-8e91-6f4a3b2c1d70',
+  },
+  [AnalysisSchema.QUERY]: {
+    [IssueTemplatePlaceholder.TITLE]: '[P95 failure] SELECT client',
+    [IssueTemplatePlaceholder.DETAILS]: 'P95 1250.0ms exceeds threshold 500ms',
+    [IssueTemplatePlaceholder.RULE]: 'P95 failure',
+    [IssueTemplatePlaceholder.SEVERITY]: 'High',
+    [IssueTemplatePlaceholder.STATUS]: 'To review',
+    [IssueTemplatePlaceholder.COUNT]: '7',
+    [IssueTemplatePlaceholder.RAISED]: '4 Dec 2026, 09:30',
+    [IssueTemplatePlaceholder.SUBJECT]: 'SELECT t0.id AS id_1, t0.nom AS nom_2 FROM client t0 WHERE t0.id = ?',
+    [IssueTemplatePlaceholder.URL]: '/analyses/0193a1f2-7c4e-7b10-9f3a-2d5e8c1b4a61/issues/0193a1f3-0d2b-7c55-8e91-6f4a3b2c1d71',
+  },
+  [AnalysisSchema.BUG]: {
+    [IssueTemplatePlaceholder.TITLE]: '[Frequent error] ErrorException - src/Repository/MetriqueRepository.php:380',
+    [IssueTemplatePlaceholder.DETAILS]: 'Raised 115 times: fopen(/srv/app/var/cache/prod/pools/system/5BU5ocEp): Failed to open stream: Permission denied',
+    [IssueTemplatePlaceholder.RULE]: 'Frequent error',
+    [IssueTemplatePlaceholder.SEVERITY]: 'Medium',
+    [IssueTemplatePlaceholder.STATUS]: 'To review',
+    [IssueTemplatePlaceholder.COUNT]: '115',
+    [IssueTemplatePlaceholder.RAISED]: '4 Dec 2026, 09:30',
+    [IssueTemplatePlaceholder.SUBJECT]: 'ErrorException at src/Repository/MetriqueRepository.php:380',
+    [IssueTemplatePlaceholder.URL]: '/analyses/0193a1f2-7c4e-7b10-9f3a-2d5e8c1b4a62/issues/0193a1f3-0d2b-7c55-8e91-6f4a3b2c1d72',
+  },
+  [AnalysisSchema.FRONTEND]: {
+    [IssueTemplatePlaceholder.TITLE]: '[Slow page] /synthese/:id?',
+    [IssueTemplatePlaceholder.DETAILS]: 'P95 load 27137.5ms exceeds threshold 5000ms',
+    [IssueTemplatePlaceholder.RULE]: 'Slow page',
+    [IssueTemplatePlaceholder.SEVERITY]: 'Medium',
+    [IssueTemplatePlaceholder.STATUS]: 'To review',
+    [IssueTemplatePlaceholder.COUNT]: '8',
+    [IssueTemplatePlaceholder.RAISED]: '4 Dec 2026, 09:30',
+    [IssueTemplatePlaceholder.SUBJECT]: '[page-load][route] /synthese/:id?',
+    [IssueTemplatePlaceholder.URL]: '/analyses/0193a1f2-7c4e-7b10-9f3a-2d5e8c1b4a63/issues/0193a1f3-0d2b-7c55-8e91-6f4a3b2c1d73',
+  },
+  [AnalysisSchema.N_PLUS_ONE]: {
+    [IssueTemplatePlaceholder.TITLE]: '[Frequent N+1 query] SELECT propriete',
+    [IssueTemplatePlaceholder.DETAILS]: 'Repeated in 11 requests on 1 endpoint, up to 10 times per request',
+    [IssueTemplatePlaceholder.RULE]: 'Frequent N+1 query',
+    [IssueTemplatePlaceholder.SEVERITY]: 'Medium',
+    [IssueTemplatePlaceholder.STATUS]: 'To review',
+    [IssueTemplatePlaceholder.COUNT]: '11',
+    [IssueTemplatePlaceholder.RAISED]: '4 Dec 2026, 09:30',
+    [IssueTemplatePlaceholder.SUBJECT]: 'SELECT t0.id AS id_1, t0.nom AS nom_2, t0.type AS type_3 FROM propriete t0 WHERE t0.nom = ? AND t0.type = ? LIMIT ?',
+    [IssueTemplatePlaceholder.URL]: '/analyses/0193a1f2-7c4e-7b10-9f3a-2d5e8c1b4a64/issues/0193a1f3-0d2b-7c55-8e91-6f4a3b2c1d74',
+  },
 };
