@@ -15,6 +15,7 @@ import type { AnalysisSchema } from '@tomato/constants';
 import { useState } from 'react';
 import { $importMarkdownTemplate, parseTemplateState, TEMPLATE_MARKDOWN_TRANSFORMERS, TEMPLATE_NODES } from './jira-template-nodes';
 import { RichTemplateToolbar } from './rich-template-toolbar';
+import { TemplateAiBar } from './template-ai-bar';
 import { PlaceholderMenuPlugin, PlaceholderTransformPlugin } from './template-placeholder-plugins';
 import { TemplateSchemaContext } from './template-schema-context';
 
@@ -60,26 +61,31 @@ export function RichTemplateField({ id, schema, value, onChange, isInvalid = fal
     };
   });
 
+  const [isAiOpen, setIsAiOpen] = useState(false);
+
   const change = (editorState: EditorState) => onChange(JSON.stringify(editorState.toJSON()));
 
   return (
     <TemplateSchemaContext value={schema}>
     <LexicalComposer initialConfig={initialConfig}>
       <div className="rounded-md border border-input shadow-xs focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--c-focus) has-[[aria-invalid=true]]:border-danger">
-        <RichTemplateToolbar />
-        <RichTextPlugin
-          contentEditable={
-            <ContentEditable
-              id={id}
-              ariaLabelledBy={labelledBy}
-              ariaDescribedBy={describedBy}
-              ariaInvalid={isInvalid}
-              spellCheck={false}
-              className="min-h-56 px-5 py-4 text-base leading-7 outline-none md:text-sm [&>*+*]:mt-3"
-            />
-          }
-          ErrorBoundary={LexicalErrorBoundary}
-        />
+        {isAiOpen ? <TemplateAiBar onClose={() => setIsAiOpen(false)} /> : <RichTemplateToolbar onAiOpen={() => setIsAiOpen(true)} />}
+        <div className="relative">
+          <RichTextPlugin
+            contentEditable={
+              <ContentEditable
+                id={id}
+                ariaLabelledBy={labelledBy}
+                ariaDescribedBy={describedBy}
+                ariaInvalid={isInvalid}
+                spellCheck={false}
+                className="min-h-56 px-5 py-4 text-base leading-7 outline-none md:text-sm [&>*+*]:mt-3"
+              />
+            }
+            ErrorBoundary={LexicalErrorBoundary}
+          />
+          {isAiOpen ? <div aria-hidden className="absolute inset-0 rounded-b-md bg-background/60" /> : null}
+        </div>
         <HistoryPlugin />
         <ListPlugin />
         <MarkdownShortcutPlugin transformers={TEMPLATE_MARKDOWN_TRANSFORMERS} />

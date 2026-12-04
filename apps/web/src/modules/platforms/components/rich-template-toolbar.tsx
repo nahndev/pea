@@ -5,23 +5,18 @@ import { INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND, ListNode, R
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $createHeadingNode, $createQuoteNode, $isHeadingNode, $isQuoteNode } from '@lexical/rich-text';
 import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection';
-import { $getNearestNodeOfType, mergeRegister } from '@lexical/utils';
+import { $getNearestNodeOfType } from '@lexical/utils';
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from '@tomato/ui';
 import {
   $createParagraphNode,
   $getSelection,
   $isRangeSelection,
   $isRootNode,
-  CAN_REDO_COMMAND,
-  CAN_UNDO_COMMAND,
-  COMMAND_PRIORITY_LOW,
   FORMAT_TEXT_COMMAND,
   type LexicalNode,
-  REDO_COMMAND,
   type TextFormatType,
-  UNDO_COMMAND,
 } from 'lexical';
-import { BoldIcon, CodeIcon, ItalicIcon, Redo2Icon, StrikethroughIcon, UnderlineIcon, Undo2Icon, type LucideIcon } from 'lucide-react';
+import { BoldIcon, CodeIcon, ItalicIcon, SparklesIcon, StrikethroughIcon, UnderlineIcon, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_TEXT_COLOR_OPTION, JIRA_TEXT_COLORS, TEMPLATE_BLOCK_TYPE_LABEL, TemplateBlockType } from '../platforms.constants';
 
@@ -63,7 +58,7 @@ const createBlock = (type: TemplateBlockType) => {
   }
 };
 
-function ToolbarButton({ label, isActive, isDisabled, onClick, children }: { label: string; isActive?: boolean; isDisabled?: boolean; onClick: () => void; children: ReactNode }) {
+function ToolbarButton({ label, isActive, onClick, children }: { label: string; isActive?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <Button
       type="button"
@@ -73,7 +68,7 @@ function ToolbarButton({ label, isActive, isDisabled, onClick, children }: { lab
       aria-label={label}
       aria-pressed={isActive}
       title={label}
-      disabled={isDisabled}
+      className="rounded-full"
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >
@@ -82,14 +77,16 @@ function ToolbarButton({ label, isActive, isDisabled, onClick, children }: { lab
   );
 }
 
+interface RichTemplateToolbarProps {
+  onAiOpen: () => void;
+}
+
 /** Block type, text formats and color of the rich text template */
-export function RichTemplateToolbar() {
+export function RichTemplateToolbar({ onAiOpen }: RichTemplateToolbarProps) {
   const [editor] = useLexicalComposerContext();
   const [formats, setFormats] = useState<TextFormatType[]>([]);
   const [color, setColor] = useState('');
   const [blockType, setBlockType] = useState<TemplateBlockType>(TemplateBlockType.PARAGRAPH);
-  const [canUndo, setCanUndo] = useState(false);
-  const [canRedo, setCanRedo] = useState(false);
 
   const $refresh = useCallback(() => {
     const selection = $getSelection();
@@ -99,29 +96,10 @@ export function RichTemplateToolbar() {
     setBlockType($blockTypeOf(selection.anchor.getNode()));
   }, []);
 
-  useEffect(
-    () =>
-      mergeRegister(
-        editor.registerUpdateListener(({ editorState }) => editorState.read($refresh)),
-        editor.registerCommand(
-          CAN_UNDO_COMMAND,
-          (payload) => {
-            setCanUndo(payload);
-            return false;
-          },
-          COMMAND_PRIORITY_LOW,
-        ),
-        editor.registerCommand(
-          CAN_REDO_COMMAND,
-          (payload) => {
-            setCanRedo(payload);
-            return false;
-          },
-          COMMAND_PRIORITY_LOW,
-        ),
-      ),
-    [editor, $refresh],
-  );
+  useEffect(() => {
+    editor.getEditorState().read($refresh);
+    return editor.registerUpdateListener(({ editorState }) => editorState.read($refresh));
+  }, [editor, $refresh]);
 
   const changeBlock = (value: string) => {
     const type = value as TemplateBlockType;
@@ -147,9 +125,9 @@ export function RichTemplateToolbar() {
   };
 
   return (
-    <div role="toolbar" aria-label="Formatting" className="flex flex-wrap items-center gap-1 px-2 pt-2">
+    <div role="toolbar" aria-label="Formatting" className="m-2 flex items-center gap-1 overflow-x-auto rounded-full bg-primary-soft p-1">
       <Select value={blockType} onValueChange={changeBlock}>
-        <SelectTrigger size="sm" className="w-36" aria-label="Block type">
+        <SelectTrigger size="sm" className="gap-1.5 rounded-full border-transparent bg-transparent pl-4 shadow-none hover:bg-primary-soft-hover" aria-label="Block type">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -160,36 +138,34 @@ export function RichTemplateToolbar() {
           ))}
         </SelectContent>
       </Select>
-      <Separator orientation="vertical" className="mx-1 h-5" />
+      <Separator orientation="vertical" className="mx-2 h-5" />
       {TEXT_FORMATS.map(({ format, label, icon: Icon }) => (
         <ToolbarButton key={format} label={label} isActive={formats.includes(format)} onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)}>
           <Icon />
         </ToolbarButton>
       ))}
+      <Separator orientation="vertical" className="mx-2 h-5" />
       <Select value={color || DEFAULT_TEXT_COLOR_OPTION} onValueChange={changeColor}>
-        <SelectTrigger size="sm" className="w-32" aria-label="Text color">
+        <SelectTrigger size="sm" className="gap-1.5 rounded-full border-transparent bg-transparent shadow-none hover:bg-primary-soft-hover" aria-label="Text color">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={DEFAULT_TEXT_COLOR_OPTION}>
-            <span aria-hidden className="size-3 rounded-sm border" />
+            <span aria-hidden className="size-3.5 rounded-full border border-foreground" />
             Default
           </SelectItem>
           {JIRA_TEXT_COLORS.map(({ label, value }) => (
             <SelectItem key={value} value={value}>
-              <span aria-hidden className="size-3 rounded-sm" style={{ backgroundColor: value }} />
+              <span aria-hidden className="size-3.5 rounded-full" style={{ backgroundColor: value }} />
               {label}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      <Separator orientation="vertical" className="mx-1 h-5" />
-      <ToolbarButton label="Undo (Ctrl+Z)" isDisabled={!canUndo} onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}>
-        <Undo2Icon />
-      </ToolbarButton>
-      <ToolbarButton label="Redo (Ctrl+Shift+Z)" isDisabled={!canRedo} onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}>
-        <Redo2Icon />
-      </ToolbarButton>
+      <Button type="button" size="sm" className="ml-auto rounded-full" onClick={onAiOpen}>
+        <SparklesIcon />
+        AI
+      </Button>
     </div>
   );
 }
