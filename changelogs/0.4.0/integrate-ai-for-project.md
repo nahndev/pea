@@ -11,14 +11,18 @@ x`# Integrate AI for project
 
 ## Acceptance Criteria
 
-- [ ] Install library `copilotkit`
-- [ ] Add gateway for `copilotkit`
-- [ ] The `copilotkit` using gemini with api key
-- [ ] Integrate `copilotkit` to `template-editor` with custom chat
-- [ ]
+- [x] Install library `copilotkit`
+- [x] Add gateway for `copilotkit`
+- [x] The `copilotkit` using gemini with api key
+- [x] Integrate `copilotkit` to `template-editor` with custom chat
 
 ## Solutions
 
-- [ ]
-- [ ]
-- [ ]
+- [x] Libraries (CopilotKit v2 API): `@copilotkit/runtime` `1.91.0` in the API, `@copilotkit/react-core` `1.91.0` (headless hooks, no CopilotKit UI) in web
+- [x] Env: optional `GEMINI_API_KEY` and `GEMINI_MODEL` (default `gemini-3.5-flash`) ([env.schema.ts](../../packages/config/src/env.schema.ts), [.env.example](../../apps/api/.env.example), [docker-compose.prod.yml](../../docker-compose.prod.yml), [DEPLOY.md](../../DEPLOY.md)); AI is off without it
+- [x] `@tomato/constants`: `AiAgent` (`template-editor`), error codes `AI_NOT_CONFIGURED`, `AI_REQUEST_FAILED`
+- [x] API [ai module](../../apps/api/src/modules/ai/): gateway `ALL /rest/ai/copilotkit/*` (`manager:platform`, session auth like every route) passed to the CopilotKit Express handler; `CopilotRuntime` with a `BuiltInAgent` per `AiAgent` on `google/<GEMINI_MODEL>` + the key; `422 AI_NOT_CONFIGURED` without the key
+- [x] Web: [AiProvider](../../apps/web/src/shared/components/ai-provider.tsx) (`CopilotKitProvider`, runtime URL `AI_RUNTIME_URL` in [api-client.ts](../../apps/web/src/shared/lib/api-client.ts)), mounted only while the AI bar is open
+- [x] [template-ai-bar.tsx](../../apps/web/src/modules/platforms/components/template-ai-bar.tsx) custom chat: sends the prompt with `useAgent` + `copilotkit.runAgent`; the template (Markdown) and placeholders go as agent context; the `replaceTemplate` frontend tool imports the new Markdown into the editor (undo with Ctrl+Z); the status pill shows `Thinking…`, the last reply, or the error
+- [x] Docs: [platforms.md](../../docs/platforms.md)
+- Risks: text colors are lost when AI rewrites (Markdown has none); `@ag-ui/client` is installed twice (zod 3 / 4 peers), hence one cast in the AI bar

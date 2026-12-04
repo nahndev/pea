@@ -40,6 +40,8 @@ The summary (plain text) and description (rich text with a toolbar and Markdown 
 `{{details}}`, `{{rule}}`, `{{severity}}`, `{{status}}`, `{{count}}`, `{{raised}}`, `{{subject}}`, `{{url}}` (the
 issue page); a typed or pasted `{{key}}` becomes a block. Unknown placeholders are kept as typed. **Remove template** goes back to the default export.
 
+**AI** on the description toolbar (needs `GEMINI_API_KEY` on the API) swaps the toolbar for a prompt; the content stays editable and is read only, under a light overlay, only while AI is changing it. The `template-editor` agent (CopilotKit + Gemini `GEMINI_MODEL`, default `gemini-3.5-flash`) gets the template as Markdown and the placeholders, and replaces the whole description through the `replaceTemplate` frontend tool; its one-line answer shows in the status pill. Text colors are not sent, so a template rewritten by AI loses them. Ctrl+Z undoes the change after closing AI.
+
 ## Export to Jira
 
 Issues page → select issues → **Export** → **Export to Jira** (permission `repo:analysis`, shown only when Jira is
@@ -81,6 +83,7 @@ active with `issue:create`).
 | `GET /rest/platforms/jira/templates` | `repo:analysis` or `manager:platform` | Saved templates                                         |
 | `PUT /rest/platforms/jira/templates/:schema` | `manager:platform`         | Creates or updates the template of `schema`                |
 | `DELETE /rest/platforms/jira/templates/:schema` | `manager:platform`      | Removes it (`204`)                                         |
+| `* /rest/ai/copilotkit/*`            | `manager:platform`                 | CopilotKit runtime of the AI agents; `422 AI_NOT_CONFIGURED` without `GEMINI_API_KEY` |
 
 Jira errors: `401`/`403` → `422 PLATFORM_AUTH_FAILED`; other refusals → `502 PLATFORM_REQUEST_FAILED` (the Jira
 body is logged); network errors and the 15 s timeout → `502 PLATFORM_UNREACHABLE`. Jira not saved or turned off:

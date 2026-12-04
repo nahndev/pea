@@ -62,6 +62,7 @@ export function RichTemplateField({ id, schema, value, onChange, isInvalid = fal
   });
 
   const [isAiOpen, setIsAiOpen] = useState(false);
+  const [isAiRunning, setIsAiRunning] = useState(false);
 
   const change = (editorState: EditorState) => onChange(JSON.stringify(editorState.toJSON()));
 
@@ -69,7 +70,7 @@ export function RichTemplateField({ id, schema, value, onChange, isInvalid = fal
     <TemplateSchemaContext value={schema}>
     <LexicalComposer initialConfig={initialConfig}>
       <div className="rounded-md border border-input shadow-xs focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--c-focus) has-[[aria-invalid=true]]:border-danger">
-        {isAiOpen ? <TemplateAiBar onClose={() => setIsAiOpen(false)} /> : <RichTemplateToolbar onAiOpen={() => setIsAiOpen(true)} />}
+        {isAiOpen ? <TemplateAiBar onClose={() => setIsAiOpen(false)} onRunningChange={setIsAiRunning} /> : <RichTemplateToolbar onAiOpen={() => setIsAiOpen(true)} />}
         <div className="relative">
           <RichTextPlugin
             contentEditable={
@@ -84,7 +85,7 @@ export function RichTemplateField({ id, schema, value, onChange, isInvalid = fal
             }
             ErrorBoundary={LexicalErrorBoundary}
           />
-          {isAiOpen ? <div aria-hidden className="absolute inset-0 rounded-b-md bg-background/60" /> : null}
+          {isAiRunning ? <div aria-hidden className="absolute inset-0 rounded-b-md bg-background/30" /> : null}
         </div>
         <HistoryPlugin />
         <ListPlugin />

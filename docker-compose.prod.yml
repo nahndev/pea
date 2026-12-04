@@ -28,6 +28,8 @@ services:
       SHARE_STORAGE_DIR: /storage
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SECRET_KEY: ${SECRET_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
       TZ: ${TZ:-UTC}
     volumes:
       - uploads:/data/uploads

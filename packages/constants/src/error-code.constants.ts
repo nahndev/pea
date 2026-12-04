@@ -56,6 +56,8 @@ export const ErrorCode = {
   PLATFORM_ISSUE_NOT_FOUND: 'PLATFORM_ISSUE_NOT_FOUND',
   SECRET_KEY_MISSING: 'SECRET_KEY_MISSING',
   IDENTITY_NOT_FOUND: 'IDENTITY_NOT_FOUND',
+  AI_NOT_CONFIGURED: 'AI_NOT_CONFIGURED',
+  AI_REQUEST_FAILED: 'AI_REQUEST_FAILED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

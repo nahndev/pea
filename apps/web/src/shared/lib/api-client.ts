@@ -7,6 +7,9 @@ const UNAUTHORIZED_STATUS = 401;
 
 export const apiClient = axios.create({ baseURL: '/rest' });
 
+/** CopilotKit gateway; CopilotKit sends its own requests */
+export const AI_RUNTIME_URL = '/rest/ai/copilotkit';
+
 /** An expired session sends the user to the login page, back here once signed in */
 apiClient.interceptors.response.use(undefined, (error: unknown) => {
   const { pathname, search } = window.location;

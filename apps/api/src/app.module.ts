@@ -3,6 +3,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AppConfigModule } from '@tomato/config';
 import { HealthController } from './health/health.controller';
+import { AiModule } from './modules/ai/ai.module';
 import { ReposModule } from './modules/repos/repos.module';
 import { AnalysisResultModule } from './modules/analysis-result/analysis-result.module';
 import { AddOnsModule } from './modules/add-ons/add-ons.module';
@@ -43,6 +44,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PlatformsModule,
     IdentitiesModule,
     AnalysisResultModule,
+    AiModule,
   ],
   controllers: [HealthController],
 })
