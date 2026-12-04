@@ -10,15 +10,16 @@ import { ISSUE_SUBJECT_STATUS_STYLE } from '../issues.constants';
 
 interface IssueSubjectStatusSelectProps {
   issueSubject: IssueSubjectView;
+  size?: 'sm' | 'default';
 }
 
-export function IssueSubjectStatusSelect({ issueSubject }: IssueSubjectStatusSelectProps) {
+export function IssueSubjectStatusSelect({ issueSubject, size }: IssueSubjectStatusSelectProps) {
   const { mutate, isPending, error } = useUpdateIssueSubject(issueSubject.id);
 
   return (
     <div className="flex flex-col gap-1">
       <Select value={issueSubject.status} onValueChange={(status) => mutate(status as IssueSubjectStatus)} disabled={isPending}>
-        <SelectTrigger aria-label="Status" className="w-36">
+        <SelectTrigger aria-label="Status" size={size} className="w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
