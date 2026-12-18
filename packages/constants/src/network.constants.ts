@@ -1,6 +1,5 @@
 /** Servers the speed test downloads from */
 export const NetworkLocation = {
-  HETZNER_NUREMBERG: 'hetzner-nuremberg',
   OVH_FRANCE: 'ovh-france',
   CLOUDFLARE: 'cloudflare',
 } as const;

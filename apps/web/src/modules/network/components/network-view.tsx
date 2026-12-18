@@ -46,7 +46,7 @@ export function NetworkView({ page }: NetworkParams) {
           </div>
         </div>
         {error ? <ErrorState error={error} title="Unable to run the speed test" /> : null}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {NETWORK_LOCATIONS.map((location) => {
             const result = live ? live.results[location] : latest?.results.find((item) => item.location === location);
             const isTesting = live?.current === location;

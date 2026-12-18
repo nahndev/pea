@@ -3,9 +3,8 @@ import { NetworkLocation } from '@tomato/constants';
 /** Cloudflare refuses 100,000,000 bytes or more */
 export const CLOUDFLARE_MAX_BYTES = 99_999_999;
 
-/** File of each location for `bytes`; Hetzner and OVH serve 100 MB files, read only up to the size */
+/** File of each location for `bytes`; OVH serves a 100 MB file, read only up to the size */
 export const SPEED_TEST_URLS: Record<NetworkLocation, (bytes: number) => string> = {
-  [NetworkLocation.HETZNER_NUREMBERG]: () => 'https://nbg1-speed.hetzner.com/100MB.bin',
   [NetworkLocation.OVH_FRANCE]: () => 'https://proof.ovh.net/files/100Mb.dat',
   [NetworkLocation.CLOUDFLARE]: (bytes) => `https://speed.cloudflare.com/__down?bytes=${Math.min(bytes, CLOUDFLARE_MAX_BYTES)}`,
 };

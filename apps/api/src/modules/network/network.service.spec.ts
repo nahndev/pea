@@ -64,14 +64,12 @@ describe('NetworkService', () => {
 
     expect(events.filter(({ type }) => type !== SpeedTestEventType.PROGRESS).map((event) => (event.type === SpeedTestEventType.RESULT ? event.result.location : event.type))).toEqual([
       SpeedTestEventType.START,
-      NetworkLocation.HETZNER_NUREMBERG,
-      SpeedTestEventType.START,
       NetworkLocation.OVH_FRANCE,
       SpeedTestEventType.START,
       NetworkLocation.CLOUDFLARE,
       SpeedTestEventType.DONE,
     ]);
-    expect(networkRepository.saveResult).toHaveBeenCalledTimes(3);
+    expect(networkRepository.saveResult).toHaveBeenCalledTimes(2);
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect((init.headers as Record<string, string>).Range).toBe(`bytes=0-${10 * BYTES_PER_MB - 1}`);
   });
@@ -91,16 +89,16 @@ describe('NetworkService', () => {
   });
 
   it('saves a failed download with its error code and goes on', async () => {
-    fetchMock.mockImplementationOnce(async () => new Response('', { status: 503 })).mockImplementationOnce(async () => {
+    fetchMock.mockImplementationOnce(async () => {
       throw new TypeError('fetch failed');
     });
 
     await networkService.createRun(user, { sizeMb: 10 });
     const results = dataOf(await eventsOf('r-1')).flatMap((event) => (event.type === SpeedTestEventType.RESULT ? [event.result] : []));
 
-    expect(results.map(({ errorCode }) => errorCode)).toEqual([ErrorCode.NETWORK_UNREACHABLE, ErrorCode.NETWORK_UNREACHABLE, null]);
+    expect(results.map(({ errorCode }) => errorCode)).toEqual([ErrorCode.NETWORK_UNREACHABLE, null]);
     expect(results[0]).toMatchObject({ bytes: null, bytesPerSecond: null, steadyBytesPerSecond: null });
-    expect(results[2].steadyBytesPerSecond).toBeGreaterThan(0);
+    expect(results[1].steadyBytesPerSecond).toBeGreaterThan(0);
   });
 
   it('runs one test at a time', async () => {
