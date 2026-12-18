@@ -30,8 +30,8 @@ describe('LargeResponseHandler', () => {
     await writeLog([
       { durationMs: 10, route: '/api/cart', responseBytes: 600 * KB },
       { durationMs: 10, route: '/api/cart', responseBytes: 2 * KB },
-      { durationMs: 10, route: '/api/export', responseBytes: 2048 * KB },
-      { durationMs: 10, route: '/api/export', responseBytes: 800 * KB },
+      { durationMs: 10, route: '/api/export', responseBytes: 2000 * KB },
+      { durationMs: 10, route: '/api/export', responseBytes: Math.round(11503.3 * KB) },
       { durationMs: 10, route: '/api/orders', responseBytes: 500 * KB },
       { durationMs: 10, route: '/api/unknown' },
     ]);
@@ -39,12 +39,12 @@ describe('LargeResponseHandler', () => {
     await expect(largeResponseHandler.handle(rule(), context())).resolves.toEqual([
       {
         ruleId: 'r-1',
-        description: 'Expected at most 500 KB, current max is 2048.0 KB (2 responses above)',
+        description: 'Expected at most 500 KB, current max is 11.5 MB',
         subject: createSubject(SubjectType.API, 'GET /api/export'),
       },
       {
         ruleId: 'r-1',
-        description: 'Expected at most 500 KB, current max is 600.0 KB (1 response above)',
+        description: 'Expected at most 500 KB, current max is 600.0 KB',
         subject: createSubject(SubjectType.API, 'GET /api/cart'),
       },
     ]);

@@ -144,7 +144,7 @@ Issue examples:
 - `GET /api/cart P95 1594.7ms exceeds threshold 1500ms`
 - `GET /api/cart 5xx error rate 6.1% exceeds threshold 5%`
 - `GET /api/cart expected less than 2000ms, current max is 3372.5ms`
-- `GET /api/export expected at most 500 KB, current max is 2048.0 KB (2 responses above)`
+- `GET /api/export expected at most 500 KB, current max is 11.5 MB`
 
 ## Bug errors
 
