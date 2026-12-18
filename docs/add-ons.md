@@ -48,20 +48,37 @@ are opaque ids (`extractIdentities`, see [identities.md](identities.md)); emails
 
 ### `slow-api`
 
-Converts a `slow_api.log` file to the NDJSON format of the `api_metric` log ([api_metric.md](api_metric.md)),
-for the `API` and `QUERY` schemas.
+Converts a `slow_api.log` file, or a log of the `api_performance` channel (`API performance log`, since LE-17793),
+to the NDJSON format of the `api_metric` log ([api_metric.md](api_metric.md)), for the `API` and `QUERY` schemas.
 
 #### Input
 
-One JSON record per line:
+One JSON record per line, `slow_api.log`:
 
 ```json
 {"message": "API response time", "context": {"request": {"url": "/api/activite_equipement/gets", "method": "GET"}, "IPs": ["172.71.232.3"], "user": "someone@example.com", "requestTime: ": 1793216768.344719, "responseTime": 1793216775.601549, "elapsedMilleSecond": 7257}, "level": 500, "level_name": "CRITICAL", "datetime": "2026-10-28T19:46:15.601578+00:00"}
 ```
 
+or `API performance log`:
+
+```json
+{"message": "API performance log", "context": {"method": "GET", "route": "api_export_get", "path": "/api/export/12345", "status": 200, "duration": 812.5, "memory_peak_bytes": 62914560, "request_bytes": null, "response_bytes": 734003, "response_gzip": false, "user_uuid": "0b7c…", "session_hash": "3f9a1c2b4d5e6f70", "IPs": ["172.69.222.4"], "spans": []}, "level_name": "INFO", "channel": "api_performance", "datetime": "2026-12-18T09:12:03.418204+00:00"}
+```
+
 #### Mapping
 
-One line in, one `api_metric` line out.
+One line in, one `api_metric` line out. `API performance log` lines:
+
+| api_metric | Source                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `ms`       | `context.duration`                                                                          |
+| `method`   | `context.method`, upper-cased                                                               |
+| `route`    | `context.path`, numeric and UUID segments replaced by `{id}`                                |
+| `status`   | `context.status`                                                                            |
+| `bytes`    | `context.response_bytes`, used by the response size rules                                   |
+| `ts`       | `datetime` in epoch milliseconds                                                            |
+
+`slow_api.log` lines:
 
 | api_metric | Source                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------- |
@@ -70,11 +87,12 @@ One line in, one `api_metric` line out.
 | `route`    | `context.request.url` without query string, numeric and UUID segments replaced by `{id}`    |
 | `ts`       | `context.responseTime` in epoch milliseconds, else `datetime`                               |
 
-Not carried over: `user`, `IPs`, the request time and the free-form fields, so no personal data ends up in the analysis file.
-`status` is not written because the slow log has no HTTP status (`level` is the log severity); the status-based rules
-(`ERROR_RATE`, `CLIENT_ERROR_RATE`, `ROUTE_ERROR_RATE`) never match on it.
+Not carried over: `user`, `user_uuid`, `session_hash`, `IPs`, the request time and the free-form fields, so no personal data ends up in the analysis file.
+For `slow_api.log`, `status` and `bytes` are not written because the slow log has neither (`level` is the log severity); the status-based rules
+(`ERROR_RATE`, `CLIENT_ERROR_RATE`, `ROUTE_ERROR_RATE`) and the response size rules never match on it.
 
-Lines that are blank, not valid JSON, or missing the url, method, duration or a response time are skipped and counted.
+Lines that are blank, not valid JSON, or missing the url (path), method, duration or a time are skipped and counted.
+A `status` or `response_bytes` that is not an integer is left out.
 
 #### Example
 

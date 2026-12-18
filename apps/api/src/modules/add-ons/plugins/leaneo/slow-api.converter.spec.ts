@@ -24,6 +24,30 @@ const slowLine = (overrides: Record<string, unknown> = {}, request: Record<strin
     datetime: '2026-10-27T21:47:51.493638+00:00',
   });
 
+const performanceLine = (context: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    message: 'API performance log',
+    context: {
+      method: 'GET',
+      route: 'api_export_get',
+      path: '/api/export/12345',
+      status: 200,
+      duration: 812.5,
+      memory_peak_bytes: 62914560,
+      request_bytes: null,
+      response_bytes: 734003,
+      response_gzip: false,
+      user_uuid: '0b7c1a52-5e3f-4c4a-9d1e-3f2a6b8c9d01',
+      session_hash: '3f9a1c2b4d5e6f70',
+      IPs: ['172.69.222.4'],
+      spans: [],
+      ...context,
+    },
+    level_name: 'INFO',
+    channel: 'api_performance',
+    datetime: '2026-12-18T09:12:03.418204+00:00',
+  });
+
 const convert = (lines: string[]) => convertWith(perLine(convertSlowApiLine), lines.join('\n'));
 
 const lineOf = (content: string, index = 0) => JSON.parse(content.trim().split('\n')[index]);
@@ -72,6 +96,25 @@ describe('convertSlowApiLine', () => {
   it('writes only ts, method, route and ms', async () => {
     const { content } = await convert([slowLine()]);
     expect(Object.keys(lineOf(content)).sort()).toEqual(['method', 'ms', 'route', 'ts']);
+  });
+
+  it('converts an API performance line with its status and response size, without the user', async () => {
+    const { content, converted } = await convert([performanceLine()]);
+
+    expect(converted).toBe(1);
+    expect(lineOf(content)).toEqual({ ts: 1797585123418, method: 'GET', route: '/api/export/{id}', status: 200, ms: 812.5, bytes: 734003 });
+    expect(content).not.toContain('0b7c1a52');
+    expect(content).not.toContain('172.69.222.4');
+  });
+
+  it('keeps an API performance line without a valid size or status', async () => {
+    const { content } = await convert([performanceLine({ response_bytes: null, status: '200' })]);
+    expect(lineOf(content)).toEqual({ ts: 1797585123418, method: 'GET', route: '/api/export/{id}', ms: 812.5 });
+  });
+
+  it('skips an API performance line without path or duration', async () => {
+    const { converted, skipped } = await convert([performanceLine({ path: undefined }), performanceLine({ duration: -1 })]);
+    expect({ converted, skipped }).toEqual({ converted: 0, skipped: 2 });
   });
 
   it('does not leak the user or ip addresses', async () => {

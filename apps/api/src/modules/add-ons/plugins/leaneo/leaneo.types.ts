@@ -17,6 +17,8 @@ export interface SlowApiRecord {
   method: string;
   durationMs: number;
   endSeconds: number;
+  statusCode?: number;
+  responseBytes?: number;
 }
 
 /** One line of a frontend_metric file (docs/frontend_metric.md) */

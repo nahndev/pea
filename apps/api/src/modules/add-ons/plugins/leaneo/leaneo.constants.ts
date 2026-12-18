@@ -61,6 +61,9 @@ export const ID_PLACEHOLDER = '{id}';
 
 export const MS_PER_SECOND = 1000;
 
+/** Message of the `api_performance` channel, with `context.status` and `context.response_bytes` */
+export const API_PERFORMANCE_MESSAGE = 'API performance log';
+
 /** Monolog `LineFormatter` line: `[datetime] channel.LEVEL: message {context} [extra]` */
 export const MONOLOG_LINE = /^\[(?<datetime>[^\]]+)\]\s+[\w.-]+\.[A-Z]+:\s.*?\s(?<context>\{.*\})\s+(?:\[.*\]|\{.*\})\s*$/;
 

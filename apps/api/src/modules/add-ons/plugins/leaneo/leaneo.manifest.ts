@@ -22,7 +22,7 @@ export const LEANEO_MANIFEST: AddOnManifest = {
       id: LeaneoConverter.SLOW_API,
       schemas: [AnalysisSchema.API, AnalysisSchema.QUERY],
       input: "slow_api.log",
-      hint: "JSON Lines with context.request.url, context.request.method and context.elapsedMilleSecond.",
+      hint: "JSON Lines of slow_api.log (context.request, context.elapsedMilleSecond) or \"API performance log\" (context method, path, status, duration, response_bytes).",
     },
     {
       id: LeaneoConverter.EXCEPTIONS,
