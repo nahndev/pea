@@ -36,4 +36,9 @@ export class RuleConfigDto {
   @IsInt()
   @Min(1)
   maxRepeats?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxKb?: number;
 }

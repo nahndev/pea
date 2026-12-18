@@ -52,6 +52,13 @@ describe('RateHandler', () => {
     ]);
   });
 
+  it('flags a large response rate above the threshold', async () => {
+    await writeLog([{ durationMs: 10, responseBytes: 501 * 1024 }, { durationMs: 10, responseBytes: 500 * 1024 }, { durationMs: 10 }, { durationMs: 10 }]);
+    await expect(rateHandler.handle(rule(RuleType.LARGE_RESPONSE_RATE, { maxKb: 500, maxPercent: 1 }), context())).resolves.toEqual([
+      { ruleId: 'r-1', description: 'Large response rate (>500 KB) 25.0% exceeds threshold 1%' },
+    ]);
+  });
+
   it('returns no issue when the rate is within the threshold', async () => {
     await writeLog([{ durationMs: 10 }, { durationMs: 10, statusCode: 500 }]);
     await expect(rateHandler.handle(rule(RuleType.ERROR_RATE, { maxPercent: 50 }), context())).resolves.toEqual([]);

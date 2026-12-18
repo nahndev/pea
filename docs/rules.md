@@ -31,8 +31,8 @@ so changing a rule never rewrites past results. Issues can be filtered by severi
 | --------- | ------------------------------------------------------------- |
 | `BLOCKER` | `ERROR_RATE`                                                  |
 | `HIGH`    | `P90_FAILURE`, `P95_FAILURE`, `P99_FAILURE`, `ROUTE_ERROR_RATE` |
-| `MEDIUM`  | `P50_FAILURE`, `AVG_LATENCY`, `SLOW_REQUEST_RATE`, `SLOW_ROUTE` |
-| `LOW`     | `MAX_LATENCY`, `CLIENT_ERROR_RATE`, `SLOW_API`                |
+| `MEDIUM`  | `P50_FAILURE`, `AVG_LATENCY`, `SLOW_REQUEST_RATE`, `SLOW_ROUTE`, `LARGE_RESPONSE` |
+| `LOW`     | `MAX_LATENCY`, `CLIENT_ERROR_RATE`, `SLOW_API`, `LARGE_RESPONSE_RATE` |
 
 ### Issue count metrics
 
@@ -88,6 +88,7 @@ so rows of another unit are disabled; `Reset` goes back to P50/P90/P95.
 | `minLoads`    | Frontend page rules only: skip pages with fewer loads        |
 | `maxRequests` | `CHATTY_PAGE` only: maximum requests per page load           |
 | `maxRepeats`  | `HEAVY_N_PLUS_ONE` only: maximum runs of a statement in one request |
+| `maxKb`       | Response size rules only: maximum response body size in KB (1 KB = 1024 bytes) |
 
 A rule with a missing or non-numeric required field produces no issue.
 
@@ -115,11 +116,13 @@ One issue per analysis. Handler: `RateHandler`.
 | `SLOW_REQUEST_RATE` | share of requests slower than `thresholdMs` > `maxPercent` | `thresholdMs`, `maxPercent`  | `1000` ms, `5` %                  |
 | `ERROR_RATE`        | share of 5xx responses > `maxPercent`           | `maxPercent`                 | `1` %                             |
 | `CLIENT_ERROR_RATE` | share of 4xx responses > `maxPercent`           | `maxPercent`                 | `5` %                             |
+| `LARGE_RESPONSE_RATE` | share of responses larger than `maxKb` > `maxPercent` | `maxKb`, `maxPercent` | `500` KB, `1` % |
 
 Issue examples:
 
 - `Slow request rate (>1000ms) 15.0% exceeds threshold 5%`
 - `5xx error rate 1.5% exceeds threshold 1%`
+- `Large response rate (>500 KB) 2.5% exceeds threshold 1%`
 
 ## Per-route
 
@@ -131,14 +134,17 @@ e.g. `GET /api/cart`. Endpoints with fewer than `minRequests` requests are ignor
 | `SLOW_ROUTE`       | endpoint P95 > `thresholdMs`           | `SlowRouteHandler`      | `thresholdMs`, `minRequests` | `1500` ms, `10`          |
 | `ROUTE_ERROR_RATE` | endpoint 5xx share > `maxPercent`      | `RouteErrorRateHandler` | `maxPercent`, `minRequests`  | `5` %, `10`              |
 | `SLOW_API`         | any request of the endpoint > `thresholdMs` | `SlowApiHandler`   | `thresholdMs`                | `2000` ms                |
+| `LARGE_RESPONSE`   | any response of the endpoint > `maxKb`  | `LargeResponseHandler`  | `maxKb`                      | `500` KB                 |
 
-`SLOW_API` ignores `minRequests`: one request over the limit is enough. Issues are ordered by the slowest request.
+`SLOW_API` and `LARGE_RESPONSE` ignore `minRequests`: one request over the limit is enough. Issues are ordered by the slowest request, or the largest response.
+The response size rules read `bytes` of the log ([api_metric.md](api_metric.md)); a log without it creates no issue.
 
 Issue examples:
 
 - `GET /api/cart P95 1594.7ms exceeds threshold 1500ms`
 - `GET /api/cart 5xx error rate 6.1% exceeds threshold 5%`
 - `GET /api/cart expected less than 2000ms, current max is 3372.5ms`
+- `GET /api/export expected at most 500 KB, current max is 2048.0 KB (2 responses above)`
 
 ## Bug errors
 

@@ -1,5 +1,5 @@
 import { RuleType } from '@tomato/constants';
-import { API_METRIC_DURATION_COLUMN, API_METRIC_STATUS_CODE_COLUMN } from '../files/api-metric-requests';
+import { API_METRIC_DURATION_COLUMN, API_METRIC_RESPONSE_BYTES_COLUMN, API_METRIC_STATUS_CODE_COLUMN } from '../files/api-metric-requests';
 import { BUG_LOG_IS_CRITICAL_COLUMN } from '../files/bug-log-events';
 import {
   FRONTEND_DURATION_COLUMN,
@@ -19,6 +19,7 @@ export const MAX_FRONTEND_ISSUES = 100;
 /** Issues created per N+1 rule, worst first */
 export const MAX_N_PLUS_ONE_ISSUES = 100;
 export const MAX_ISSUE_MESSAGE_LENGTH = 200;
+export const BYTES_PER_KB = 1024;
 
 export const SERVER_ERROR_CONDITION = `${API_METRIC_STATUS_CODE_COLUMN} BETWEEN 500 AND 599`;
 const CLIENT_ERROR_CONDITION = `${API_METRIC_STATUS_CODE_COLUMN} BETWEEN 400 AND 499`;
@@ -43,6 +44,14 @@ export const RATE_BY_RULE_TYPE: ReadonlyMap<string, RateDefinition> = new Map([
   ],
   [RuleType.ERROR_RATE, { label: () => '5xx error rate', condition: () => SERVER_ERROR_CONDITION }],
   [RuleType.CLIENT_ERROR_RATE, { label: () => '4xx error rate', condition: () => CLIENT_ERROR_CONDITION }],
+  [
+    RuleType.LARGE_RESPONSE_RATE,
+    {
+      label: ({ maxKb }: { maxKb?: number }) => `Large response rate (>${maxKb} KB)`,
+      condition: ({ maxKb }: { maxKb?: number }) =>
+        typeof maxKb === 'number' ? `${API_METRIC_RESPONSE_BYTES_COLUMN} > ${maxKb * BYTES_PER_KB}` : null,
+    },
+  ],
 ]);
 
 export const ERROR_GROUP_RULE_BY_TYPE: ReadonlyMap<string, ErrorGroupRule> = new Map([
@@ -114,6 +123,8 @@ export const CONFIG_FIELDS_BY_RULE_TYPE: Readonly<Record<RuleType, readonly (key
   [RuleType.SLOW_ROUTE]: ['thresholdMs', 'minRequests'],
   [RuleType.SLOW_API]: ['thresholdMs'],
   [RuleType.ROUTE_ERROR_RATE]: ['maxPercent', 'minRequests'],
+  [RuleType.LARGE_RESPONSE]: ['maxKb'],
+  [RuleType.LARGE_RESPONSE_RATE]: ['maxKb', 'maxPercent'],
   [RuleType.CRITICAL_ERROR]: ['minCount'],
   [RuleType.FREQUENT_ERROR]: ['minCount'],
   [RuleType.ERROR_ENDPOINT]: ['minCount'],

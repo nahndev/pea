@@ -4,7 +4,7 @@ The **API metric log** of an analysis (upload field `api_metric`, required, max 
 It is NDJSON: one JSON object per line, one line per HTTP request.
 
 ```json
-{"ts":1793181603523,"method":"GET","route":"/api/products","status":200,"ms":3522.9}
+{"ts":1793181603523,"method":"GET","route":"/api/products","status":200,"ms":3522.9,"bytes":734003}
 ```
 
 ## Fields
@@ -16,19 +16,21 @@ It is NDJSON: one JSON object per line, one line per HTTP request.
 | `route`  | string  | no       | Route template without query string, ids as `{id}` (`/api/orders/{id}`) |
 | `status` | integer | no       | HTTP response status code                                            |
 | `ts`     | integer | no       | When the request ended, Unix epoch in milliseconds (UTC)             |
+| `bytes`  | integer | no       | Size of the response body in **bytes**                               |
 
 - An **endpoint** is `<method> <route>` (`GET /api/cart`). It is what per-endpoint rules and metrics group by.
   Without `route` the endpoint is just the method, without both it is empty.
 - A line without `ms` is ignored. Other fields it may carry are ignored too.
 - `ts` is stored for time based analysis but not used yet.
 - Without `status` the status based rules (`ERROR_RATE`, `CLIENT_ERROR_RATE`, `ROUTE_ERROR_RATE`) never match.
+- Without `bytes` the response size rules (`LARGE_RESPONSE`, `LARGE_RESPONSE_RATE`) never match.
 - A line that is not valid JSON makes the whole file unreadable.
 - Do not put personal data in the file (user, ip, ...): nothing reads it.
 
 ## What reads it
 
 `apiMetricRequests` in `apps/api/src/modules/files/api-metric-requests.ts` is the only reader. It exposes the columns
-`duration_ms`, `endpoint` and `status_code` to DuckDB, so every rule and metric handler works on the same view:
+`duration_ms`, `endpoint`, `status_code` and `response_bytes` to DuckDB, so every rule and metric handler works on the same view:
 
 | Consumer                                                   | Uses                          |
 | ---------------------------------------------------------- | ----------------------------- |
@@ -36,6 +38,7 @@ It is NDJSON: one JSON object per line, one line per HTTP request.
 | `SLOW_REQUEST_RATE`, `ERROR_RATE`, `CLIENT_ERROR_RATE`     | `duration_ms`, `status_code`  |
 | `SLOW_ROUTE`, `SLOW_API`, `ENDPOINT_P95`                   | `endpoint`, `duration_ms`     |
 | `ROUTE_ERROR_RATE`                                         | `endpoint`, `status_code`     |
+| `LARGE_RESPONSE`, `LARGE_RESPONSE_RATE`                    | `endpoint`, `response_bytes`  |
 
 ## Producing the file
 

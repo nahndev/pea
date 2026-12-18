@@ -21,6 +21,8 @@ export const RULE_TYPE_LABEL: Record<RuleType, string> = {
   [RuleType.SLOW_ROUTE]: 'Slow route',
   [RuleType.SLOW_API]: 'Slow API',
   [RuleType.ROUTE_ERROR_RATE]: 'Route 5xx error rate',
+  [RuleType.LARGE_RESPONSE]: 'Large response',
+  [RuleType.LARGE_RESPONSE_RATE]: 'Large response rate',
   [RuleType.CRITICAL_ERROR]: 'Critical error',
   [RuleType.FREQUENT_ERROR]: 'Frequent error',
   [RuleType.ERROR_ENDPOINT]: 'Endpoint raising errors',

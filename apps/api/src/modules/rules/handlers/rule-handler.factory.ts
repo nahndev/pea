@@ -4,6 +4,7 @@ import { LatencyHandler } from './api/latency.handler';
 import { RateHandler } from './api/rate.handler';
 import { RouteErrorRateHandler } from './api/route-error-rate.handler';
 import type { RuleHandler } from './rule-handler.types';
+import { LargeResponseHandler } from './api/large-response.handler';
 import { SlowApiHandler } from './api/slow-api.handler';
 import { SlowRouteHandler } from './api/slow-route.handler';
 import { ErrorGroupHandler } from './bug/error-group.handler';
@@ -22,6 +23,7 @@ export class RuleHandlerFactory {
     slowRouteHandler: SlowRouteHandler,
     routeErrorRateHandler: RouteErrorRateHandler,
     slowApiHandler: SlowApiHandler,
+    largeResponseHandler: LargeResponseHandler,
     errorGroupHandler: ErrorGroupHandler,
     errorEndpointHandler: ErrorEndpointHandler,
     pageRuleHandler: PageRuleHandler,
@@ -41,6 +43,8 @@ export class RuleHandlerFactory {
       [RuleType.SLOW_ROUTE, slowRouteHandler],
       [RuleType.SLOW_API, slowApiHandler],
       [RuleType.ROUTE_ERROR_RATE, routeErrorRateHandler],
+      [RuleType.LARGE_RESPONSE, largeResponseHandler],
+      [RuleType.LARGE_RESPONSE_RATE, rateHandler],
       [RuleType.CRITICAL_ERROR, errorGroupHandler],
       [RuleType.FREQUENT_ERROR, errorGroupHandler],
       [RuleType.ERROR_ENDPOINT, errorEndpointHandler],

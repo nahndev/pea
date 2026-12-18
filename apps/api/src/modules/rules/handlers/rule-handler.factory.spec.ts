@@ -4,6 +4,7 @@ import { LatencyHandler } from './api/latency.handler';
 import { RateHandler } from './api/rate.handler';
 import { RouteErrorRateHandler } from './api/route-error-rate.handler';
 import { RuleHandlerFactory } from './rule-handler.factory';
+import { LargeResponseHandler } from './api/large-response.handler';
 import { SlowApiHandler } from './api/slow-api.handler';
 import { SlowRouteHandler } from './api/slow-route.handler';
 import { ErrorGroupHandler } from './bug/error-group.handler';
@@ -18,6 +19,7 @@ describe('RuleHandlerFactory', () => {
   const slowRouteHandler = {} as SlowRouteHandler;
   const routeErrorRateHandler = {} as RouteErrorRateHandler;
   const slowApiHandler = {} as SlowApiHandler;
+  const largeResponseHandler = {} as LargeResponseHandler;
   const errorGroupHandler = {} as ErrorGroupHandler;
   const errorEndpointHandler = {} as ErrorEndpointHandler;
   const pageRuleHandler = {} as PageRuleHandler;
@@ -29,6 +31,7 @@ describe('RuleHandlerFactory', () => {
     slowRouteHandler,
     routeErrorRateHandler,
     slowApiHandler,
+    largeResponseHandler,
     errorGroupHandler,
     errorEndpointHandler,
     pageRuleHandler,
@@ -49,6 +52,8 @@ describe('RuleHandlerFactory', () => {
     [RuleType.SLOW_ROUTE, slowRouteHandler],
     [RuleType.SLOW_API, slowApiHandler],
     [RuleType.ROUTE_ERROR_RATE, routeErrorRateHandler],
+    [RuleType.LARGE_RESPONSE, largeResponseHandler],
+    [RuleType.LARGE_RESPONSE_RATE, rateHandler],
     [RuleType.CRITICAL_ERROR, errorGroupHandler],
     [RuleType.FREQUENT_ERROR, errorGroupHandler],
     [RuleType.ERROR_ENDPOINT, errorEndpointHandler],

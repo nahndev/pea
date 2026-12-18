@@ -18,6 +18,8 @@ const RULES = [
   { schema: AnalysisSchema.API, type: RuleType.SLOW_ROUTE, description: 'Slow route', severity: Severity.MEDIUM, config: { thresholdMs: 1500, minRequests: 10 } },
   { schema: AnalysisSchema.API, type: RuleType.SLOW_API, description: 'Slow API', severity: Severity.LOW, config: { thresholdMs: 2000 } },
   { schema: AnalysisSchema.API, type: RuleType.ROUTE_ERROR_RATE, description: 'Route 5xx error rate', severity: Severity.HIGH, config: { maxPercent: 5, minRequests: 10 } },
+  { schema: AnalysisSchema.API, type: RuleType.LARGE_RESPONSE, description: 'Large response', severity: Severity.MEDIUM, config: { maxKb: 500 } },
+  { schema: AnalysisSchema.API, type: RuleType.LARGE_RESPONSE_RATE, description: 'Large response rate', severity: Severity.LOW, config: { maxKb: 500, maxPercent: 1 } },
   { schema: AnalysisSchema.BUG, type: RuleType.CRITICAL_ERROR, description: 'Critical error', severity: Severity.HIGH, config: { minCount: 1 } },
   { schema: AnalysisSchema.BUG, type: RuleType.FREQUENT_ERROR, description: 'Frequent error', severity: Severity.MEDIUM, config: { minCount: 100 } },
   { schema: AnalysisSchema.BUG, type: RuleType.ERROR_ENDPOINT, description: 'Endpoint raising errors', severity: Severity.LOW, config: { minCount: 20 } },

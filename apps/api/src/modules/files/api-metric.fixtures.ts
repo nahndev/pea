@@ -3,6 +3,7 @@ export interface ApiRequestFixture {
   method?: string;
   route?: string;
   statusCode?: number;
+  responseBytes?: number;
 }
 
 export const apiRequestLine = ({
@@ -10,5 +11,6 @@ export const apiRequestLine = ({
   method = 'GET',
   route = '/api/products',
   statusCode = 200,
+  responseBytes,
 }: ApiRequestFixture): string =>
-  JSON.stringify({ ts: 1793174400000, method, route, status: statusCode, ms: durationMs });
+  JSON.stringify({ ts: 1793174400000, method, route, status: statusCode, ms: durationMs, bytes: responseBytes });

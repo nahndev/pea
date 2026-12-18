@@ -5,6 +5,8 @@ import type { RuleConfigProps } from '../../rules.types';
 import { ErrorRateRuleConfig } from './error-rate-rule-config';
 import { LatencyRuleConfig } from './latency-rule-config';
 import { RouteErrorRateRuleConfig } from './route-error-rate-rule-config';
+import { LargeResponseRateRuleConfig } from './large-response-rate-rule-config';
+import { LargeResponseRuleConfig } from './large-response-rule-config';
 import { SlowApiRuleConfig } from './slow-api-rule-config';
 import { SlowRequestRateRuleConfig } from './slow-request-rate-rule-config';
 import { SlowRouteRuleConfig } from './slow-route-rule-config';
@@ -30,6 +32,8 @@ const RULE_CONFIG_BY_TYPE: Partial<Record<RuleType, ComponentType<RuleConfigProp
   [RuleType.SLOW_ROUTE]: SlowRouteRuleConfig,
   [RuleType.ROUTE_ERROR_RATE]: RouteErrorRateRuleConfig,
   [RuleType.SLOW_API]: SlowApiRuleConfig,
+  [RuleType.LARGE_RESPONSE]: LargeResponseRuleConfig,
+  [RuleType.LARGE_RESPONSE_RATE]: LargeResponseRateRuleConfig,
   [RuleType.CRITICAL_ERROR]: CriticalErrorRuleConfig,
   [RuleType.FREQUENT_ERROR]: FrequentErrorRuleConfig,
   [RuleType.ERROR_ENDPOINT]: ErrorEndpointRuleConfig,

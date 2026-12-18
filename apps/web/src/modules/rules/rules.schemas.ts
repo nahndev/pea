@@ -14,6 +14,7 @@ const FIELD_SCHEMAS = {
   minLoads: numeric.pipe(z.number('invalid').int('invalid').min(1, 'invalid')),
   maxRequests: numeric.pipe(z.number('invalid').int('invalid').min(1, 'invalid')),
   maxRepeats: numeric.pipe(z.number('invalid').int('invalid').min(1, 'invalid')),
+  maxKb: numeric.pipe(z.number('invalid').int('invalid').min(1, 'invalid')),
 } satisfies Record<RuleConfigField, z.ZodType>;
 
 export const buildRuleConfigSchema = (fields: string[]) =>

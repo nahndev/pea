@@ -6,6 +6,7 @@ export interface RuleConfig {
   minLoads?: number;
   maxRequests?: number;
   maxRepeats?: number;
+  maxKb?: number;
 }
 
 export interface LatencyStat {
