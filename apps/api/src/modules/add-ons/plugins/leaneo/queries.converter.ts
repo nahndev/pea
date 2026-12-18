@@ -1,4 +1,4 @@
-import type { LineConverter } from '../../add-ons.types';
+import type { LogConverterFactory } from '../../add-ons.types';
 import { MAX_QUERY_LENGTH, MONOLOG_LINE, SQL_REPLACEMENTS } from './leaneo.constants';
 import type { RepeatedQuery } from './leaneo.types';
 import { toRoute } from './to-route';
@@ -27,20 +27,29 @@ const parseEntry = (line: string): { datetime?: string; context?: Record<string,
 export const normalizeSql = (sql: string): string =>
   SQL_REPLACEMENTS.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), sql).trim().slice(0, MAX_QUERY_LENGTH);
 
-/** `queries.log` line → `n_plus_one_log` line (docs/n_plus_one_log.md); values in the SQL and ids in the path are dropped */
-export const convertQueryLine: LineConverter = (line) => {
-  const entry = parseEntry(line);
-  const sql = asText(entry?.context?.sql);
-  const count = entry?.context?.count;
-  if (!sql || typeof count !== 'number' || !Number.isInteger(count) || count < 1) return null;
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 1;
 
-  const path = asText(entry?.context?.path);
-  const query: RepeatedQuery = {
-    '@timestamp': toTimestamp(entry?.datetime),
-    'http.request.method': asText(entry?.context?.method)?.toUpperCase(),
-    'url.path': path ? toRoute(path) : undefined,
-    'db.query.text': normalizeSql(sql),
-    'db.query.count': count,
-  };
-  return query;
+/** `context.repeated_queries` (one line per request) or `context.sql` and `context.count` (one line per statement, before LE-17793) */
+const repeatedQueriesOf = (context: Record<string, unknown>): [string, unknown][] => {
+  const repeated = asRecord(context.repeated_queries);
+  return repeated ? Object.entries(repeated) : [[typeof context.sql === 'string' ? context.sql : '', context.count]];
 };
+
+/** `queries.log` line → one `n_plus_one_log` line per repeated statement (docs/n_plus_one_log.md); values in the SQL, ids in the path and the user are dropped */
+export const convertQueryLine = (line: string): RepeatedQuery[] | null => {
+  const entry = parseEntry(line);
+  if (!entry?.context) return null;
+
+  const path = asText(entry.context.path);
+  const request = {
+    '@timestamp': toTimestamp(entry.datetime),
+    'http.request.method': asText(entry.context.method)?.toUpperCase(),
+    'url.path': path ? toRoute(path) : undefined,
+  };
+  const queries = repeatedQueriesOf(entry.context).flatMap(([sql, count]): RepeatedQuery[] =>
+    sql.trim() && isCount(count) ? [{ ...request, 'db.query.text': normalizeSql(sql), 'db.query.count': count }] : [],
+  );
+  return queries.length ? queries : null;
+};
+
+export const createQueryConverter: LogConverterFactory = () => ({ convert: convertQueryLine, flush: () => [] });

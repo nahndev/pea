@@ -7,7 +7,7 @@ add-on is a folder that declares what it contributes in a manifest, and the API 
 apps/api/src/modules/add-ons/plugins/<id>/
   index.ts             default export: AddOnPlugin = { manifest, converters }
   <id>.manifest.ts     AddOnManifest (@tomato/types): id, version, label, description, converters[]
-  *.converter.ts       one LineConverter per manifest converter
+  *.converter.ts       one converter per manifest converter (LineConverter or LogConverterFactory)
 ```
 
 - `AddOnRegistry` loads every `plugins/*/index` and checks each manifest: unique id, at most one converter per schema,
@@ -146,36 +146,43 @@ format of the N+1 query log ([n_plus_one_log.md](n_plus_one_log.md)), for the `N
 
 #### Input
 
-One Monolog line per statement repeated in one request, written by the `LineFormatter`:
+One Monolog line per request with a statement run 5 times or more, written by the `JsonFormatter` (since LE-17793):
+
+```json
+{"message":"Potential N+1 query detected","context":{"method":"GET","route":"api_process_get","path":"/api/v3/process/12345","user_uuid":"0b7c…","session_hash":"3f9a1c2b4d5e6f70","total_queries":140,"threshold":5,"repeated_queries":{"SELECT t0.id FROM etape t0 WHERE t0.id = ?":51}},"level_name":"WARNING","channel":"query","datetime":"2026-12-18T09:12:03.418204+00:00"}
+```
+
+Older logs, one line per statement with `context.count` and `context.sql`, are read too, in both the `LineFormatter`
+and the `JsonFormatter`:
 
 ```
 [2026-11-27T02:43:49.519419+00:00] query.WARNING: Potential N+1 query detected {"method":"POST","path":"/api/prestataire/create_prestataire","count":51,"sql":"SELECT t0.id AS id_1, t0.name AS name_2 FROM menu_item t0 WHERE t0.id = ?"} []
 ```
 
-Lines of the `JsonFormatter` (`{"message":…,"context":{…},"datetime":…}`) are read too.
-
 #### Mapping
 
-One line in, one `n_plus_one_log` line out.
+One `n_plus_one_log` line out per entry of `context.repeated_queries` (or per old line).
 
 | n_plus_one_log        | Source                                                                           |
 | --------------------- | -------------------------------------------------------------------------------- |
 | `@timestamp`          | `datetime`, ISO 8601 in UTC (milliseconds)                                       |
 | `http.request.method` | `context.method`, upper-cased                                                    |
 | `url.path`            | `context.path` without query string, numeric and UUID segments replaced by `{id}` |
-| `db.query.text`       | `context.sql`, normalised (see below), 4000 characters                           |
-| `db.query.count`      | `context.count`                                                                  |
+| `db.query.text`       | key of `context.repeated_queries` (old: `context.sql`), normalised (see below), 4000 characters |
+| `db.query.count`      | value of `context.repeated_queries` (old: `context.count`)                       |
+
+`route` (Symfony route name), `user_uuid`, `session_hash`, `total_queries` and `threshold` are dropped.
 
 Normalising replaces string literals (`'…'`) and numbers by `?`, a list of placeholders `IN (?, ?, ?)` by `IN (?)`,
 and collapses whitespace. Identifiers (`t0`, `id_1`, `"col1"`) and placeholders (`?`, `$1`) are kept. So one query
 keeps one text whatever its parameters and no value is copied; a JSON key in raw SQL (`->>'type'`) becomes `?` too.
 
-Lines that are blank, not a Monolog line, or have no `context.sql` or no positive integer `context.count` are
-skipped and counted.
+A statement without text or without a positive integer count is left out. Lines that are blank, not a Monolog line,
+or have no statement left are skipped and counted.
 
 #### Example
 
-The 2026-11-27 test log: 43063 lines converted, 0 skipped; 67 statements on 33 endpoints (1584 paths before ids are
+The 2026-11-27 test log (old format): 43063 lines converted, 0 skipped; 67 statements on 33 endpoints (1584 paths before ids are
 replaced); 1.29 million repeated runs, up to 1000 in one request.
 
 ## Adding an add-on

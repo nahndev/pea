@@ -4,8 +4,7 @@ import { join } from 'node:path';
 import { queryRows } from '../../../files/duckdb-query';
 import { nPlusOneQueries } from '../../../files/n-plus-one-queries';
 import { convertWith } from '../../add-ons.testing';
-import { perLine } from '../../convert-lines';
-import { convertQueryLine, normalizeSql } from './queries.converter';
+import { createQueryConverter, normalizeSql } from './queries.converter';
 
 const queryLine = (context: Record<string, unknown> = {}, datetime = '2026-11-27T02:43:49.140193+00:00') =>
   `[${datetime}] query.WARNING: Potential N+1 query detected ${JSON.stringify({
@@ -16,9 +15,62 @@ const queryLine = (context: Record<string, unknown> = {}, datetime = '2026-11-27
     ...context,
   })} []`;
 
-const convert = (lines: string[]) => convertWith(perLine(convertQueryLine), lines.join('\n'));
+/** Line of the LE-17793 subscriber: one per request, written by the `JsonFormatter` */
+const requestLine = (context: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    message: 'Potential N+1 query detected',
+    context: {
+      method: 'GET',
+      route: 'api_process_get',
+      path: '/api/v3/process/12345',
+      user_uuid: '0b7c1a52-5e3f-4c4a-9d1e-3f2a6b8c9d01',
+      session_hash: '3f9a1c2b4d5e6f70',
+      total_queries: 140,
+      threshold: 5,
+      repeated_queries: { 'SELECT t0.id FROM etape t0 WHERE t0.id = ?': 51, "SELECT * FROM menu_item WHERE code = 'x'": 6 },
+      ...context,
+    },
+    level_name: 'WARNING',
+    channel: 'query',
+    datetime: '2026-12-18T09:12:03.418204+00:00',
+  });
+
+const convert = (lines: string[]) => convertWith(createQueryConverter, lines.join('\n'));
 
 describe('convertQueryLine', () => {
+  it('writes one line per repeated statement of a request, without the user', async () => {
+    const { content, converted, skipped } = await convert([requestLine()]);
+
+    expect({ converted, skipped }).toEqual({ converted: 2, skipped: 0 });
+    expect(content.trim().split('\n').map((line) => JSON.parse(line))).toEqual([
+      {
+        '@timestamp': '2026-12-18T09:12:03.418Z',
+        'http.request.method': 'GET',
+        'url.path': '/api/v3/process/{id}',
+        'db.query.text': 'SELECT t0.id FROM etape t0 WHERE t0.id = ?',
+        'db.query.count': 51,
+      },
+      {
+        '@timestamp': '2026-12-18T09:12:03.418Z',
+        'http.request.method': 'GET',
+        'url.path': '/api/v3/process/{id}',
+        'db.query.text': 'SELECT * FROM menu_item WHERE code = ?',
+        'db.query.count': 6,
+      },
+    ]);
+  });
+
+  it('keeps the valid statements of a request and skips a request without any', async () => {
+    const { content, converted, skipped } = await convert([
+      requestLine({ repeated_queries: { ' ': 7, 'SELECT 1': 0, 'SELECT 2': '9', 'SELECT 3': 5 } }),
+      requestLine({ repeated_queries: { 'SELECT 1': 0 } }),
+    ]);
+
+    expect({ converted, skipped }).toEqual({ converted: 1, skipped: 1 });
+    expect(JSON.parse(content)).toMatchObject({ 'db.query.text': 'SELECT ?', 'db.query.count': 5 });
+  });
+
+
   it('converts a Monolog line to an n_plus_one_log line', async () => {
     const { content, converted, skipped } = await convert([queryLine()]);
 

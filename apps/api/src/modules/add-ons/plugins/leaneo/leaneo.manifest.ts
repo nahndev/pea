@@ -13,7 +13,7 @@ export type LeaneoConverter =
 
 export const LEANEO_MANIFEST: AddOnManifest = {
   id: "leaneo",
-  version: "1.0.0",
+  version: "1.1.0",
   label: "Leaneo",
   description:
     "Upload Leaneo logs as they are; they are converted to the analysis format on upload.",
@@ -40,7 +40,7 @@ export const LEANEO_MANIFEST: AddOnManifest = {
       id: LeaneoConverter.QUERIES,
       schemas: [AnalysisSchema.N_PLUS_ONE],
       input: "queries.log",
-      hint: "Monolog lines \"Potential N+1 query detected\" with context method, path, count and sql. Values in the SQL are replaced by ?.",
+      hint: "Monolog lines \"Potential N+1 query detected\" with context method, path and repeated_queries (or count and sql). Values in the SQL are replaced by ?, the user is dropped.",
     },
   ],
 };
