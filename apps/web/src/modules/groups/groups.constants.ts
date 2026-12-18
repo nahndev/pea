@@ -36,6 +36,10 @@ export const PERMISSION_SECTIONS: { title: string; permissions: { value: Permiss
     permissions: [{ value: Permission.MANAGER_PLATFORM, description: 'Set up Jira: connection, API token, project, issue type, labels and features.' }],
   },
   {
+    title: 'System',
+    permissions: [{ value: Permission.MANAGER_NETWORK, description: 'See the network speed of the system to other locations.' }],
+  },
+  {
     title: 'Administration',
     permissions: [{ value: Permission.MANAGER_USER, description: 'Manage users and groups, including their permissions.' }],
   },

@@ -8,6 +8,7 @@ import {
   FolderIcon,
   GitBranchIcon,
   ListChecksIcon,
+  NetworkIcon,
   TicketIcon,
   type LucideIcon,
   PlugIcon,
@@ -64,6 +65,10 @@ export const NAV_SECTIONS: NavSection[] = [
         children: [{ href: '/platforms/jira', label: 'Jira', icon: TicketIcon, permission: Permission.MANAGER_PLATFORM }],
       },
     ],
+  },
+  {
+    title: 'System',
+    items: [{ href: '/network', label: 'Network', icon: NetworkIcon, permission: Permission.MANAGER_NETWORK }],
   },
   {
     title: 'Access',

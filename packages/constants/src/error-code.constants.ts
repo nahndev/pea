@@ -58,6 +58,8 @@ export const ErrorCode = {
   IDENTITY_NOT_FOUND: 'IDENTITY_NOT_FOUND',
   AI_NOT_CONFIGURED: 'AI_NOT_CONFIGURED',
   AI_REQUEST_FAILED: 'AI_REQUEST_FAILED',
+  NETWORK_UNREACHABLE: 'NETWORK_UNREACHABLE',
+  NETWORK_TIMEOUT: 'NETWORK_TIMEOUT',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

@@ -22,3 +22,4 @@ export * from './job.constants';
 export * from './platform.constants';
 export * from './identity.constants';
 export * from './ai.constants';
+export * from './network.constants';

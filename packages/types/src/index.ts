@@ -13,3 +13,4 @@ export * from './resource.types';
 export * from './job.types';
 export * from './platform.types';
 export * from './identity.types';
+export * from './network.types';

@@ -16,6 +16,7 @@ import { JobHistoriesModule } from './modules/job-histories/job-histories.module
 import { JobsModule } from './modules/jobs/jobs.module';
 import { ResourcesModule } from './modules/resources/resources.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
+import { NetworkModule } from './modules/network/network.module';
 import { PlatformsModule } from './modules/platforms/platforms.module';
 import { IdentitiesModule } from './modules/identities/identities.module';
 import { RulesModule } from './modules/rules/rules.module';
@@ -45,6 +46,7 @@ import { PrismaModule } from './prisma/prisma.module';
     IdentitiesModule,
     AnalysisResultModule,
     AiModule,
+    NetworkModule,
   ],
   controllers: [HealthController],
 })

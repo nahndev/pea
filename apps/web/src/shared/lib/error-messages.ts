@@ -55,6 +55,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.PLATFORM_ISSUE_NOT_FOUND]: 'This Jira issue does not exist or the account cannot see it.',
   [ErrorCode.AI_NOT_CONFIGURED]: 'Set GEMINI_API_KEY on the API server to use AI.',
   [ErrorCode.AI_REQUEST_FAILED]: 'AI could not answer. Check GEMINI_API_KEY on the API server, then try again.',
+  [ErrorCode.NETWORK_UNREACHABLE]: 'The speed test server could not be reached.',
+  [ErrorCode.NETWORK_TIMEOUT]: 'The speed test took too long. Try a smaller size.',
   [ErrorCode.SECRET_KEY_MISSING]: 'Set SECRET_KEY on the API server to save or use an API token.',
   [ErrorCode.LOG_FILE_NOT_FOUND]: 'The log file does not exist.',
   [ErrorCode.IDENTITY_NOT_FOUND]: 'This identity does not exist.',
