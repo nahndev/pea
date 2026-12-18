@@ -22,3 +22,6 @@ export * from './components/sheet';
 export * from './components/sidebar';
 export * from './components/tooltip';
 export * from './hooks/use-mobile';
+export * from './components/popover';
+export * from './components/sonner';
+export * from './components/spinner';
