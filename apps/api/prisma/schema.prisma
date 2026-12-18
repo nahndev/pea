@@ -122,6 +122,8 @@ model IssueSubjectLink {
   platformType   String       @map("platform_type") @db.VarChar(20)
   key            String       @db.VarChar(255)
   url            String       @db.VarChar(1024)
+  /// Data center that answered, e.g. the Cloudflare one from `CF-RAY` (`HKG`)
+  server         String?      @db.VarChar(50)
   createdAt      DateTime     @default(now()) @map("created_at")
   issueSubject   IssueSubject @relation(fields: [issueSubjectId], references: [id], onDelete: Cascade)
 
@@ -403,18 +405,19 @@ model Group {
 }
 
 model User {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  name         String    @db.VarChar(255)
-  username     String    @unique @db.VarChar(255)
+  id            String         @id @default(uuid(7)) @db.Uuid
+  name          String         @db.VarChar(255)
+  username      String         @unique @db.VarChar(255)
   /// scrypt `salt:hash`
-  passwordHash String    @map("password_hash") @db.VarChar(255)
-  groupId      String    @map("group_id") @db.Uuid
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  group        Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  sessions     Session[]
-  todos        Todo[]
-  todoTags     TodoTag[]
+  passwordHash  String         @map("password_hash") @db.VarChar(255)
+  groupId       String         @map("group_id") @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  group         Group          @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  sessions      Session[]
+  todos         Todo[]
+  todoTags      TodoTag[]
+  speedTestRuns SpeedTestRun[]
 
   @@index([groupId])
   @@map("users")
@@ -464,4 +467,44 @@ model TodoTag {
 
   @@unique([ownerId, name])
   @@map("todo_tags")
+}
+
+// Network
+
+/// One click of `Run test`: the locations are measured one after another
+model SpeedTestRun {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  sizeMb    Int               @map("size_mb")
+  /// Who ran it; kept without user when the user is deleted
+  userId    String?           @map("user_id") @db.Uuid
+  createdAt DateTime          @default(now()) @map("created_at")
+  user      User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  results   SpeedTestResult[]
+
+  @@index([createdAt])
+  @@map("speed_test_runs")
+}
+
+/// A failed download keeps its `error_code` and no measures
+model SpeedTestResult {
+  id                   String       @id @default(uuid(7)) @db.Uuid
+  runId                String       @map("run_id") @db.Uuid
+  /// Values of `NetworkLocation`
+  location             String       @db.VarChar(50)
+  url                  String       @db.VarChar(1024)
+  /// Data center that answered, e.g. the Cloudflare one from `CF-RAY` (`HKG`)
+  server               String?      @db.VarChar(50)
+  bytes                BigInt?
+  latencyMs            Int?         @map("latency_ms")
+  durationMs           Int?         @map("duration_ms")
+  bytesPerSecond       BigInt?      @map("bytes_per_second")
+  /// Without the connection ramp-up (first 2 s of the transfer, at most half)
+  steadyBytesPerSecond BigInt?      @map("steady_bytes_per_second")
+  /// Values of `ErrorCode`
+  errorCode            String?      @map("error_code") @db.VarChar(50)
+  createdAt            DateTime     @default(now()) @map("created_at")
+  run                  SpeedTestRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, location])
+  @@map("speed_test_results")
 }

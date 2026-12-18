@@ -57,6 +57,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.AI_REQUEST_FAILED]: 'AI could not answer. Check GEMINI_API_KEY on the API server, then try again.',
   [ErrorCode.NETWORK_UNREACHABLE]: 'The speed test server could not be reached.',
   [ErrorCode.NETWORK_TIMEOUT]: 'The speed test took too long. Try a smaller size.',
+  [ErrorCode.SPEED_TEST_RUN_NOT_FOUND]: 'This speed test does not exist.',
+  [ErrorCode.SPEED_TEST_RUN_IN_PROGRESS]: 'A speed test is already running. Wait for it to finish.',
   [ErrorCode.TODO_NOT_FOUND]: 'This todo does not exist.',
   [ErrorCode.TODO_COMPLETED]: 'Reopen this todo to edit it.',
   [ErrorCode.TODO_TAG_NOT_FOUND]: 'This tag does not exist.',

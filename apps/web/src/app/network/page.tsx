@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
-import { NetworkView } from '@/modules/network';
+import { NetworkView, networkParamsSchema } from '@/modules/network';
 import { PageHeader } from '@/shared/components/page-header';
 import { navSectionOf } from '@/shared/lib/navigation';
 
 export const metadata: Metadata = { title: 'Network' };
 
-export default function NetworkPage() {
+interface NetworkPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function NetworkPage({ searchParams }: NetworkPageProps) {
+  const { page } = networkParamsSchema.parse(await searchParams);
+
   return (
     <>
       <PageHeader eyebrow={navSectionOf('/network')} title="Network" description="Download speed of the system to servers in other locations." />
-      <NetworkView />
+      <NetworkView page={page} />
     </>
   );
 }

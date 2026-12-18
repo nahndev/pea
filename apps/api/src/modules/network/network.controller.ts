@@ -1,8 +1,11 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { ApiBadGatewayResponse, ApiBadRequestResponse, ApiGatewayTimeoutResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Sse } from '@nestjs/common';
+import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Permission } from '@tomato/constants';
+import type { CurrentUser } from '@tomato/types';
+import { AuthUser } from '../../common/decorators/auth-user.decorator';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator';
-import { RunSpeedTestDto } from './dto/run-speed-test.dto';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { CreateSpeedTestRunDto } from './dto/create-speed-test-run.dto';
 import { NetworkService } from './network.service';
 
 @ApiTags('network')
@@ -11,13 +14,23 @@ import { NetworkService } from './network.service';
 export class NetworkController {
   constructor(private readonly networkService: NetworkService) {}
 
-  @Post('speed-tests')
-  @HttpCode(HttpStatus.OK)
-  @ApiOkResponse({ description: 'Download speed from the API server to the location' })
+  @Get('speed-test-runs')
+  @ApiOkResponse({ description: 'Speed test runs with their results, latest first' })
+  findRunPage(@Query() { limit, offset }: PaginationQueryDto) {
+    return this.networkService.findRunPage(limit, offset);
+  }
+
+  @Post('speed-test-runs')
+  @ApiCreatedResponse({ description: 'The run, started in the background' })
   @ApiBadRequestResponse()
-  @ApiBadGatewayResponse()
-  @ApiGatewayTimeoutResponse()
-  runSpeedTest(@Body() dto: RunSpeedTestDto) {
-    return this.networkService.runSpeedTest(dto);
+  @ApiConflictResponse({ description: 'Another run is going on' })
+  createRun(@AuthUser() user: CurrentUser, @Body() dto: CreateSpeedTestRunDto) {
+    return this.networkService.createRun(user, dto);
+  }
+
+  @Sse('speed-test-runs/:id/events')
+  @ApiOkResponse({ description: 'SSE of `SpeedTestEvent`, ending with `done`' })
+  events(@Param('id', ParseUUIDPipe) id: string) {
+    return this.networkService.events(id);
   }
 }

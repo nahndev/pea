@@ -1,10 +1,23 @@
-import type { NetworkLocation, SpeedTestSizeMb } from '@tomato/constants';
-import type { SpeedTestResult } from '@tomato/types';
+import type { SpeedTestSizeMb } from '@tomato/constants';
+import type { Paginated, SpeedTestRunView } from '@tomato/types';
 import { apiClient } from '@/shared/lib/api-client';
+import { toOffset } from '@/shared/lib/pagination';
+import { PAGE_SIZE } from '@/shared/lib/pagination.constants';
 
 export const networkService = {
-  async runSpeedTest(input: { location: NetworkLocation; sizeMb: SpeedTestSizeMb }, signal?: AbortSignal) {
-    const { data } = await apiClient.post<SpeedTestResult>('/network/speed-tests', input, { signal });
+  async listRuns(page: number) {
+    const { data } = await apiClient.get<Paginated<SpeedTestRunView>>('/network/speed-test-runs', { params: { limit: PAGE_SIZE, offset: toOffset(page) } });
     return data;
+  },
+
+  /** Returns at once; follow it with `events` */
+  async createRun(sizeMb: SpeedTestSizeMb) {
+    const { data } = await apiClient.post<SpeedTestRunView>('/network/speed-test-runs', { sizeMb });
+    return data;
+  },
+
+  /** SSE of `SpeedTestEvent`; the caller closes it */
+  events(runId: string) {
+    return new EventSource(`${apiClient.defaults.baseURL}/network/speed-test-runs/${runId}/events`);
   },
 };

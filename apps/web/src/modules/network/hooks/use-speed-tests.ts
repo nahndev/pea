@@ -1,27 +1,58 @@
-import type { NetworkLocation, SpeedTestSizeMb } from '@tomato/constants';
-import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { NETWORK_LOCATIONS } from '../network.constants';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type NetworkLocation, SpeedTestEventType, type SpeedTestSizeMb } from '@tomato/constants';
+import type { SpeedTestEvent, SpeedTestResultView } from '@tomato/types';
+import { useEffect, useState } from 'react';
 import { networkService } from '../services/network.service';
 
-const speedTestKey = (location: NetworkLocation, sizeMb: SpeedTestSizeMb, run: number) => ['network', 'speed-tests', location, sizeMb, run] as const;
+export type SpeedTestProgress = Extract<SpeedTestEvent, { type: typeof SpeedTestEventType.PROGRESS }>;
 
-/** One location at a time, so the tests do not share the bandwidth; a new `run` tests again */
-export function useSpeedTests(sizeMb: SpeedTestSizeMb, run: number) {
+interface LiveRun {
+  runId: string;
+  results: Partial<Record<NetworkLocation, SpeedTestResultView>>;
+  current: NetworkLocation | null;
+  progress: SpeedTestProgress | null;
+  isDone: boolean;
+}
+
+const emptyRun = (runId: string): LiveRun => ({ runId, results: {}, current: null, progress: null, isDone: false });
+
+const applyEvent = (run: LiveRun, event: SpeedTestEvent): LiveRun => {
+  switch (event.type) {
+    case SpeedTestEventType.START:
+      return { ...run, current: event.location, progress: null };
+    case SpeedTestEventType.PROGRESS:
+      return { ...run, progress: event };
+    case SpeedTestEventType.RESULT:
+      return { ...run, results: { ...run.results, [event.result.location]: event.result }, current: null, progress: null };
+    case SpeedTestEventType.DONE:
+      return { ...run, current: null, progress: null, isDone: true };
+  }
+};
+
+export const useSpeedTestRuns = (page: number) =>
+  useQuery({ queryKey: ['network', 'runs', page], queryFn: () => networkService.listRuns(page), placeholderData: keepPreviousData });
+
+export const useCreateSpeedTestRun = () => {
   const queryClient = useQueryClient();
-  const isSettled = (location: NetworkLocation) => {
-    const status = queryClient.getQueryState(speedTestKey(location, sizeMb, run))?.status;
-    return status === 'success' || status === 'error';
-  };
+  return useMutation({ mutationFn: (sizeMb: SpeedTestSizeMb) => networkService.createRun(sizeMb), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['network', 'runs'] }) });
+};
 
-  return useQueries({
-    queries: NETWORK_LOCATIONS.map((location, index) => ({
-      queryKey: speedTestKey(location, sizeMb, run),
-      queryFn: ({ signal }: { signal: AbortSignal }) => networkService.runSpeedTest({ location, sizeMb }, signal),
-      enabled: index === 0 || isSettled(NETWORK_LOCATIONS[index - 1]),
-      staleTime: Infinity,
-      gcTime: 0,
-      retry: false,
-      refetchOnWindowFocus: false,
-    })),
-  });
+/** Live state of a run from its SSE; a replayed event after a reconnect changes nothing */
+export function useSpeedTestEvents(runId: string | null) {
+  const queryClient = useQueryClient();
+  const [live, setLive] = useState<LiveRun | null>(null);
+
+  useEffect(() => {
+    if (!runId) return;
+    const source = networkService.events(runId);
+    source.onmessage = (message: MessageEvent<string>) => {
+      const event = JSON.parse(message.data) as SpeedTestEvent;
+      setLive((previous) => applyEvent(previous?.runId === runId ? previous : emptyRun(runId), event));
+      if (event.type === SpeedTestEventType.RESULT || event.type === SpeedTestEventType.DONE) void queryClient.invalidateQueries({ queryKey: ['network', 'runs'] });
+      if (event.type === SpeedTestEventType.DONE) source.close();
+    };
+    return () => source.close();
+  }, [runId, queryClient]);
+
+  return live?.runId === runId ? live : null;
 }
