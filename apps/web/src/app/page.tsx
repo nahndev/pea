@@ -1,5 +1,11 @@
-import { HomeRedirect } from '@/shared/components/home-redirect';
+import { networkParamsSchema } from '@/modules/network';
+import { Dashboard } from '@/shared/components/dashboard';
 
-export default function HomePage() {
-  return <HomeRedirect />;
+interface HomePageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { page } = networkParamsSchema.parse(await searchParams);
+  return <Dashboard networkPage={page} />;
 }

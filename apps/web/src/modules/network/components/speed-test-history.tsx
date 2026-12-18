@@ -64,7 +64,7 @@ export function SpeedTestHistory({ page }: { page: number }) {
               </TableBody>
             </Table>
           </div>
-          <PaginationBar page={page} total={data.total} buildHref={(next) => buildHref('/network', { page: next > 1 ? next : undefined })} />
+          <PaginationBar page={page} total={data.total} buildHref={(next) => buildHref('/', { page: next > 1 ? next : undefined })} />
         </>
       ) : null}
     </section>

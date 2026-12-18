@@ -9,7 +9,6 @@ import {
   GitBranchIcon,
   ListChecksIcon,
   ListTodoIcon,
-  NetworkIcon,
   TicketIcon,
   type LucideIcon,
   PlugIcon,
@@ -72,10 +71,6 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'System',
-    items: [{ href: '/network', label: 'Network', icon: NetworkIcon, permission: Permission.MANAGER_NETWORK }],
-  },
-  {
     title: 'Access',
     items: [
       { href: '/users', label: 'Users', icon: UserIcon, permission: Permission.MANAGER_USER },
@@ -83,5 +78,3 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
 ];
-
-export const NAV_ITEMS = NAV_SECTIONS.flatMap(({ items }) => items);

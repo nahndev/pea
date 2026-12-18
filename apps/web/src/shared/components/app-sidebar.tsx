@@ -21,7 +21,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@tomato/ui';
-import { MoonIcon, SunIcon } from 'lucide-react';
+import { LayoutDashboardIcon, MoonIcon, SunIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType } from 'react';
@@ -83,6 +83,20 @@ export function AppSidebar() {
         <SidebarTrigger className="hidden md:inline-flex" />
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname === '/'} tooltip="Dashboard">
+                  <Link href="/" onClick={closeMobile}>
+                    <LayoutDashboardIcon />
+                    <span>Dashboard</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
         {hasPermission(user, Permission.REPO_VIEW) ? <RepoNavGroup pathname={pathname} onNavigate={closeMobile} /> : null}
         {sections.map(({ title, items }) => (
           <SidebarGroup key={title}>
