@@ -21,6 +21,7 @@ what the user can do.
 | `manager:platform`   | Third-party platform → Jira menu                                                    |
 | `manager:identity`  | Identities menu (aliases of the ids seen in the logs)                               |
 | `manager:network`    | System → Network menu (speed test, [network.md](network.md))                        |
+| `manager:todo`       | Personal → Todos menu (own todo list, [todos.md](todos.md))                          |
 
 A new permission is added to `Permission`, to `PERMISSION_SECTIONS` (web, `groups.constants.ts`) for its switch,
 and to the routes that need it. The seed grants it to `Administrators`.

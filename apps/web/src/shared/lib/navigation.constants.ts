@@ -8,6 +8,7 @@ import {
   FolderIcon,
   GitBranchIcon,
   ListChecksIcon,
+  ListTodoIcon,
   NetworkIcon,
   TicketIcon,
   type LucideIcon,
@@ -33,6 +34,10 @@ export interface NavSection {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'Personal',
+    items: [{ href: '/todos', label: 'Todos', icon: ListTodoIcon, permission: Permission.MANAGER_TODO }],
+  },
   {
     title: 'Sources',
     items: [

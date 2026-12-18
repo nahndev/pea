@@ -19,6 +19,7 @@ import { MetricsModule } from './modules/metrics/metrics.module';
 import { NetworkModule } from './modules/network/network.module';
 import { PlatformsModule } from './modules/platforms/platforms.module';
 import { IdentitiesModule } from './modules/identities/identities.module';
+import { TodosModule } from './modules/todos/todos.module';
 import { RulesModule } from './modules/rules/rules.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -47,6 +48,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AnalysisResultModule,
     AiModule,
     NetworkModule,
+    TodosModule,
   ],
   controllers: [HealthController],
 })

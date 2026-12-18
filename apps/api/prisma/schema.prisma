@@ -413,6 +413,8 @@ model User {
   updatedAt    DateTime  @updatedAt @map("updated_at")
   group        Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
   sessions     Session[]
+  todos        Todo[]
+  todoTags     TodoTag[]
 
   @@index([groupId])
   @@map("users")
@@ -428,4 +430,38 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+// Todos
+
+/// Personal: only its owner sees it
+model Todo {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  ownerId     String    @map("owner_id") @db.Uuid
+  /// The line as typed; `title` and `startAt` are parsed from it by the web
+  raw         String    @db.VarChar(500)
+  title       String    @db.VarChar(500)
+  startAt     DateTime? @map("start_at")
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, startAt])
+  @@index([ownerId, completedAt])
+  @@map("todos")
+}
+
+model TodoTag {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  /// Lowercase, without `#`; todo titles refer to it as `#<name>`
+  name      String   @db.VarChar(50)
+  color     String   @default("#64748b") @db.VarChar(7)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, name])
+  @@map("todo_tags")
 }
