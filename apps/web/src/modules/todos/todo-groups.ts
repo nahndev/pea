@@ -5,11 +5,11 @@ import type { TodoSummary } from './todos.types';
 
 export const isStarted = (todo: TodoView, now = new Date()) => !todo.completedAt && todo.startAt !== null && new Date(todo.startAt).getTime() <= now.getTime();
 
-/** Open, starting later today */
-export const isPending = (todo: TodoView, now = new Date()) => {
-  if (todo.completedAt || !todo.startAt) return false;
-  const startAt = new Date(todo.startAt);
-  return startAt > now && startAt < addDays(startOfDay(now), 1);
+/** Started before the latest started one */
+export const findStaleIds = (todos: TodoView[], now = new Date()) => {
+  const started = todos.filter((todo) => isStarted(todo, now)).map((todo) => ({ id: todo.id, time: new Date(todo.startAt as string).getTime() }));
+  const latest = Math.max(...started.map(({ time }) => time));
+  return new Set(started.filter(({ time }) => time < latest).map(({ id }) => id));
 };
 
 const findSection = (todo: TodoView, now: Date): TodoSection | null => {

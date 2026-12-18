@@ -6,7 +6,7 @@ import { Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { useRelativeDayTime, useTimeAgo } from '../hooks/use-relative-time';
 import { formatTime } from '../todo-dates';
-import { isPending, isStarted } from '../todo-groups';
+import { isStarted } from '../todo-groups';
 import type { TodoHandlers } from '../todos.types';
 import { DeleteTodoDialog } from './delete-todo-dialog';
 import { TodoItemEditor } from './todo-item-editor';
@@ -15,14 +15,17 @@ import { TodoTitleText } from './todo-title-text';
 interface TodoItemProps extends TodoHandlers {
   todo: TodoView;
   now: Date;
+  /** Started before another started todo */
+  isStale?: boolean;
 }
 
 /** Double click an open todo to edit it */
-export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProps) {
+export function TodoItem({ todo, now, isStale = false, onToggle, onDelete, onEdit }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const isCompleted = Boolean(todo.completedAt);
-  const startedAgo = useTimeAgo(isStarted(todo, now) ? todo.startAt : null);
+  const isInProgress = isStarted(todo, now);
+  const startedAgo = useTimeAgo(isInProgress ? todo.startAt : null);
   const startAt = useRelativeDayTime(todo.startAt);
 
   return (
@@ -39,11 +42,19 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
         </div>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col gap-0.5" onDoubleClick={isCompleted ? undefined : () => setIsEditing(true)}>
-          <p title={todo.title} className={cn('truncate text-sm', isCompleted && 'text-muted-foreground line-through')}>
+          <p
+            title={todo.title}
+            className={cn('truncate text-sm', isCompleted && 'text-muted-foreground line-through', isStale ? 'font-medium text-danger' : isInProgress && 'font-medium text-accent')}
+          >
             <TodoTitleText title={todo.title} />
           </p>
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-            {isPending(todo, now) ? <Spinner aria-label="Pending" className="size-3" /> : null}
+          <p
+            className={cn(
+              'flex items-center gap-1.5 text-xs tabular-nums',
+              isStale ? 'text-danger' : isInProgress ? 'text-accent' : 'text-muted-foreground',
+            )}
+          >
+            {isInProgress ? <Spinner aria-label="In progress" className="size-3" /> : null}
             {todo.completedAt ? `Done at ${formatTime(new Date(todo.completedAt))}` : startedAgo ? `Started ${startedAgo}` : (startAt ?? 'No start time')}
           </p>
         </div>

@@ -1,6 +1,6 @@
 import type { TodoView } from '@tomato/types';
 import { describe, expect, it } from 'vitest';
-import { findDoneToday, groupByCompletedDay, groupBySection, isPending, isStarted, summarizeTodos } from './todo-groups';
+import { findDoneToday, groupByCompletedDay, findStaleIds, groupBySection, isStarted, summarizeTodos } from './todo-groups';
 
 const now = new Date(2026, 11, 3, 11, 40);
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes);
@@ -10,13 +10,23 @@ const makeTodo = (id: string, startAt: Date | null, completedAt: Date | null = n
   return { id, raw: id, title: id, startAt: startAt?.toISOString() ?? null, completedAt: completedAt?.toISOString() ?? null, createdAt, updatedAt: createdAt };
 };
 
-describe('isStarted / isPending', () => {
-  it('is started once its start time has come, pending when it starts later today', () => {
+describe('isStarted', () => {
+  it('is started once its start time has come and while open', () => {
     expect(isStarted(makeTodo('a', at(3, 11)), now)).toBe(true);
     expect(isStarted(makeTodo('a', at(3, 11), at(3, 11, 30)), now)).toBe(false);
-    expect(isPending(makeTodo('a', at(3, 23, 59)), now)).toBe(true);
-    expect(isPending(makeTodo('a', at(4, 0)), now)).toBe(false);
-    expect(isPending(makeTodo('a', null), now)).toBe(false);
+    expect(isStarted(makeTodo('a', at(3, 23, 59)), now)).toBe(false);
+  });
+});
+
+describe('findStaleIds', () => {
+  it('marks started todos older than the latest started one', () => {
+    const todos = [makeTodo('oldest', at(3, 9)), makeTodo('older', at(3, 10)), makeTodo('latest', at(3, 11)), makeTodo('later', at(3, 16)), makeTodo('done', at(2, 9), at(3, 10))];
+    expect([...findStaleIds(todos, now)]).toEqual(['oldest', 'older']);
+  });
+
+  it('marks nothing when at most one todo started', () => {
+    expect(findStaleIds([makeTodo('only', at(3, 9)), makeTodo('later', at(3, 16))], now).size).toBe(0);
+    expect(findStaleIds([], now).size).toBe(0);
   });
 });
 

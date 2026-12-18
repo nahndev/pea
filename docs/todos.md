@@ -38,7 +38,8 @@ Errors: `400 BAD_REQUEST` (`to` not after `from`), `404 TODO_NOT_FOUND` / `TODO_
 - Header: `Today`, the date, `done of total` for today. `N` (outside a field) focuses the quick add.
 - Board (`TodoBoard`): open todos in `In progress` (start time has come), `Today` (later today or no start time) and
   `Upcoming` (from tomorrow), then the quick add (`Enter` saves; the parsed start time is shown before the hint). A
-  row shows `Started 5 minutes ago`, the start time or `No start time`; a todo starting later today has a spinner.
+  row shows `Started 5 minutes ago`, the start time or `No start time`. A started todo is highlighted with a spinner;
+  when several are started, the ones started earlier turn red.
 - Double click an open todo to edit it in place (`Enter` / blur saves, `Esc` cancels; relative words keep the meaning
   they had at creation). The delete button asks for confirmation. Completed todos can only be reopened or deleted.
 - History (`TodoHistory`): completed todos by day, latest first; today's come from the board query, older ones from
