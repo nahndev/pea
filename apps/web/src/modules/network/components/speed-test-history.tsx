@@ -15,7 +15,7 @@ import { formatMbps, speedOf } from '../network.format';
 
 function ResultCell({ run, location }: { run: SpeedTestRunView; location: (typeof NETWORK_LOCATIONS)[number] }) {
   const result = run.results.find((item) => item.location === location);
-  if (!result) return <span className="text-muted-foreground">{run.isRunning ? 'Testing…' : '—'}</span>;
+  if (!result) return <span className="text-muted-foreground">{run.isRunning && run.locations.includes(location) ? 'Testing…' : '—'}</span>;
   if (result.errorCode) return <span className="text-danger" title={getErrorMessage(result.errorCode)}>Failed</span>;
   return (
     <span className="tabular-nums" title={[`Average ${formatMbps(result.bytesPerSecond ?? 0)}`, result.server].filter(Boolean).join(' · ')}>

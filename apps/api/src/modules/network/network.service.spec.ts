@@ -74,6 +74,16 @@ describe('NetworkService', () => {
     expect((init.headers as Record<string, string>).Range).toBe(`bytes=0-${10 * BYTES_PER_MB - 1}`);
   });
 
+  it('tests only the locations asked', async () => {
+    const created = await networkService.createRun(user, { sizeMb: 10, locations: [NetworkLocation.CLOUDFLARE] });
+    expect(created.locations).toEqual([NetworkLocation.CLOUDFLARE]);
+
+    const events = dataOf(await eventsOf('r-1'));
+
+    expect(events.filter(({ type }) => type === SpeedTestEventType.START)).toEqual([{ type: SpeedTestEventType.START, location: NetworkLocation.CLOUDFLARE }]);
+    expect(networkRepository.saveResult).toHaveBeenCalledTimes(1);
+  });
+
   it('asks Cloudflare for the size, at most its limit, and keeps the data center', async () => {
     networkRepository.createRun.mockResolvedValue({ ...run, sizeMb: 100 });
     fetchMock.mockImplementation(async () => new Response(streamOf(1024, 2), { status: 200, headers: { 'CF-RAY': 'a6badae32bdb75cb-HKG' } }));

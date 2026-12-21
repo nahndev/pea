@@ -1,4 +1,4 @@
-import type { SpeedTestSizeMb } from '@tomato/constants';
+import type { NetworkLocation, SpeedTestSizeMb } from '@tomato/constants';
 import type { Paginated, SpeedTestRunView } from '@tomato/types';
 import { apiClient } from '@/shared/lib/api-client';
 import { toOffset } from '@/shared/lib/pagination';
@@ -10,9 +10,9 @@ export const networkService = {
     return data;
   },
 
-  /** Returns at once; follow it with `events` */
-  async createRun(sizeMb: SpeedTestSizeMb) {
-    const { data } = await apiClient.post<SpeedTestRunView>('/network/speed-test-runs', { sizeMb });
+  /** Returns at once; follow it with `events`. All locations when `locations` is left out */
+  async createRun(body: { sizeMb: SpeedTestSizeMb; locations?: NetworkLocation[] }) {
+    const { data } = await apiClient.post<SpeedTestRunView>('/network/speed-test-runs', body);
     return data;
   },
 

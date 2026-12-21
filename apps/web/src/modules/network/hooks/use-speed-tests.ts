@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type NetworkLocation, SpeedTestEventType, type SpeedTestSizeMb } from '@tomato/constants';
+import { type NetworkLocation, SpeedTestEventType } from '@tomato/constants';
 import type { SpeedTestEvent, SpeedTestResultView } from '@tomato/types';
 import { useEffect, useState } from 'react';
 import { networkService } from '../services/network.service';
@@ -34,7 +34,7 @@ export const useSpeedTestRuns = (page: number) =>
 
 export const useCreateSpeedTestRun = () => {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: (sizeMb: SpeedTestSizeMb) => networkService.createRun(sizeMb), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['network', 'runs'] }) });
+  return useMutation({ mutationFn: (body: Parameters<typeof networkService.createRun>[0]) => networkService.createRun(body), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['network', 'runs'] }) });
 };
 
 /** Live state of a run from its SSE; a replayed event after a reconnect changes nothing */

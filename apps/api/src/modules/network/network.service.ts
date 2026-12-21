@@ -41,13 +41,14 @@ export class NetworkService {
     return { items: items.map((run) => this.toRunView(run)), total };
   }
 
-  /** Returns at once; the locations are tested in the background, followed with `events` */
-  async createRun(user: CurrentUser, { sizeMb }: CreateSpeedTestRunDto): Promise<SpeedTestRunView> {
+  /** Returns at once; the locations asked (all by default) are tested in the background, followed with `events` */
+  async createRun(user: CurrentUser, { sizeMb, locations: asked }: CreateSpeedTestRunDto): Promise<SpeedTestRunView> {
+    const locations = Object.values(NetworkLocation).filter((location) => !asked || asked.includes(location));
     if (!this.speedTestRunner.reserve()) throw new ConflictException({ code: ErrorCode.SPEED_TEST_RUN_IN_PROGRESS });
     try {
       const run = await this.networkRepository.createRun({ sizeMb, userId: user.id });
-      this.speedTestRunner.begin(run.id);
-      void this.execute(run.id, sizeMb);
+      this.speedTestRunner.begin(run.id, locations);
+      void this.execute(run.id, sizeMb, locations);
       return this.toRunView(run);
     } catch (error) {
       this.speedTestRunner.release();
@@ -67,10 +68,10 @@ export class NetworkService {
   }
 
   /** One location after another; each result is saved, a failure too */
-  private async execute(runId: string, sizeMb: number) {
+  private async execute(runId: string, sizeMb: number, locations: NetworkLocation[]) {
     const limit = sizeMb * BYTES_PER_MB;
     try {
-      for (const location of Object.values(NetworkLocation)) {
+      for (const location of locations) {
         this.speedTestRunner.emit(runId, { type: SpeedTestEventType.START, location });
         const url = SPEED_TEST_URLS[location](limit);
         const measure = await this.measure(url, limit, (progress) => this.speedTestRunner.emit(runId, { type: SpeedTestEventType.PROGRESS, location, ...progress })).catch(
@@ -139,7 +140,10 @@ export class NetworkService {
   }
 
   private toRunView({ id, sizeMb, user, createdAt, results }: SpeedTestRunWithResults): SpeedTestRunView {
-    return { id, sizeMb, user, createdAt: createdAt.toISOString(), isRunning: this.speedTestRunner.isRunning(id), results: results.map(toResultView) };
+    const views = results.map(toResultView);
+    const running = this.speedTestRunner.locationsOf(id);
+    const locations = running ?? Object.values(NetworkLocation).filter((location) => views.some((result) => result.location === location));
+    return { id, sizeMb, user, createdAt: createdAt.toISOString(), isRunning: running !== null, locations, results: views };
   }
 }
 

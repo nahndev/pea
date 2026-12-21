@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { SpeedTestEventType } from '@tomato/constants';
+import { type NetworkLocation, SpeedTestEventType } from '@tomato/constants';
 import type { SpeedTestEvent } from '@tomato/types';
 import { Subject } from 'rxjs';
 
 interface ActiveRun {
+  locations: NetworkLocation[];
   events: Subject<SpeedTestEvent>;
   /** Replayed to a late subscriber: the saved results and the location being tested */
   snapshot: SpeedTestEvent[];
@@ -26,12 +27,17 @@ export class SpeedTestRunner {
     this.isReserved = false;
   }
 
-  begin(runId: string) {
-    this.runs.set(runId, { events: new Subject(), snapshot: [] });
+  begin(runId: string, locations: NetworkLocation[]) {
+    this.runs.set(runId, { locations, events: new Subject(), snapshot: [] });
   }
 
   isRunning(runId: string) {
     return this.runs.has(runId);
+  }
+
+  /** `null` once the run is over */
+  locationsOf(runId: string) {
+    return this.runs.get(runId)?.locations ?? null;
   }
 
   emit(runId: string, event: SpeedTestEvent) {

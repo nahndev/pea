@@ -2,8 +2,8 @@
 
 import type { NetworkLocation } from '@tomato/constants';
 import type { SpeedTestResultView } from '@tomato/types';
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@tomato/ui';
-import { MapPinIcon } from 'lucide-react';
+import { Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@tomato/ui';
+import { MapPinIcon, PlayIcon } from 'lucide-react';
 import { StatusBadge, type StatusStyle } from '@/shared/components/status-badge';
 import { getErrorMessage } from '@/shared/lib/error-messages';
 import { formatDateTime, formatDuration, formatFileSize } from '@/shared/lib/format';
@@ -20,6 +20,9 @@ interface SpeedTestCardProps {
   isWaiting: boolean;
   /** While testing */
   progress: SpeedTestProgress | null;
+  /** Tests this location alone; off while a run is going on */
+  onRun: () => void;
+  canRun: boolean;
 }
 
 const statusOf = ({ result, isTesting, isWaiting }: Pick<SpeedTestCardProps, 'result' | 'isTesting' | 'isWaiting'>): StatusStyle => {
@@ -45,7 +48,7 @@ function LiveProgress({ progress }: { progress: SpeedTestProgress | null }) {
   );
 }
 
-export function SpeedTestCard({ location, result, isTesting, isWaiting, progress }: SpeedTestCardProps) {
+export function SpeedTestCard({ location, result, isTesting, isWaiting, progress, onRun, canRun }: SpeedTestCardProps) {
   const { provider, place, host } = NETWORK_LOCATION_INFO[location];
   const measure = isTesting || isWaiting || result?.errorCode ? null : result;
 
@@ -57,8 +60,11 @@ export function SpeedTestCard({ location, result, isTesting, isWaiting, progress
           {place}
         </CardTitle>
         <CardDescription className="truncate">{[provider, host, measure?.server].filter(Boolean).join(' · ')}</CardDescription>
-        <CardAction>
+        <CardAction className="flex items-center gap-2">
           <StatusBadge style={statusOf({ result, isTesting, isWaiting })} hasDot />
+          <Button size="icon-sm" variant="outlined" aria-label={`Test ${place} only`} title={`Test ${place} only`} disabled={!canRun} onClick={onRun}>
+            <PlayIcon aria-hidden />
+          </Button>
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

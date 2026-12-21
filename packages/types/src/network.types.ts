@@ -26,6 +26,8 @@ export interface SpeedTestRunView {
   createdAt: string;
   /** Still measuring; a run that stopped early (API restart) is not running and lacks results */
   isRunning: boolean;
+  /** Tested by the run, in test order */
+  locations: NetworkLocation[];
   results: SpeedTestResultView[];
 }
 
