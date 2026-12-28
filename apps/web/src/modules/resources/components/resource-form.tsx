@@ -9,19 +9,22 @@ import { ErrorState } from '@/shared/components/error-state';
 import { FieldError } from '@/shared/components/field-error';
 import { useCreateResource, useUpdateResource } from '../hooks/use-resources';
 import { RESOURCE_FIELD_ERRORS } from '../resources.constants';
-import { resourceSchema } from '../resources.schemas';
+import { resourceSchema, type ResourceInput } from '../resources.schemas';
 import { ResourceTypeSelect } from './resource-type-select';
 
 interface ResourceFormProps {
   resource?: ResourceView;
+  /** Prefills a new resource */
+  initialValues?: ResourceInput;
 }
 
-export function ResourceForm({ resource }: ResourceFormProps) {
+export function ResourceForm({ resource, initialValues }: ResourceFormProps) {
+  const defaults = resource ?? initialValues;
   const router = useRouter();
   const create = useCreateResource();
   const update = useUpdateResource(resource?.id ?? '');
   const { isPending, error: requestError } = resource ? update : create;
-  const [type, setType] = useState<ResourceType>(resource?.type ?? ResourceType.LOCAL_FILE);
+  const [type, setType] = useState<ResourceType>(defaults?.type ?? ResourceType.LOCAL_FILE);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaved, setIsSaved] = useState(false);
 
@@ -44,7 +47,7 @@ export function ResourceForm({ resource }: ResourceFormProps) {
     <form onSubmit={submit} onChange={() => setIsSaved(false)} noValidate className="flex flex-col gap-5 rounded-lg border bg-card p-6 shadow-card">
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Name</Label>
-        <Input id="name" name="name" defaultValue={resource?.name} placeholder="Frontend performance" maxLength={255} aria-invalid={Boolean(fieldErrors.name)} aria-describedby="name-error" required />
+        <Input id="name" name="name" defaultValue={defaults?.name} placeholder="Frontend performance" maxLength={255} aria-invalid={Boolean(fieldErrors.name)} aria-describedby="name-error" required />
         <FieldError id="name-error" message={fieldErrors.name} />
       </div>
       <ResourceTypeSelect
@@ -61,7 +64,7 @@ export function ResourceForm({ resource }: ResourceFormProps) {
         <Input
           id="filePattern"
           name="filePattern"
-          defaultValue={resource?.filePattern}
+          defaultValue={defaults?.filePattern}
           placeholder="var/log/frontend_performance/prod-{date}.log"
           className="font-mono"
           aria-invalid={Boolean(fieldErrors.filePattern)}
@@ -80,7 +83,7 @@ export function ResourceForm({ resource }: ResourceFormProps) {
           <Input
             id="dateFormat"
             name="dateFormat"
-            defaultValue={resource?.dateFormat ?? DEFAULT_LOG_DATE_FORMAT}
+            defaultValue={defaults?.dateFormat ?? DEFAULT_LOG_DATE_FORMAT}
             placeholder={DEFAULT_LOG_DATE_FORMAT}
             className="font-mono"
             aria-invalid={Boolean(fieldErrors.dateFormat)}
@@ -93,7 +96,7 @@ export function ResourceForm({ resource }: ResourceFormProps) {
           <Input
             id="timeFormat"
             name="timeFormat"
-            defaultValue={resource?.timeFormat ?? DEFAULT_LOG_TIME_FORMAT}
+            defaultValue={defaults?.timeFormat ?? DEFAULT_LOG_TIME_FORMAT}
             placeholder={DEFAULT_LOG_TIME_FORMAT}
             className="font-mono"
             aria-invalid={Boolean(fieldErrors.timeFormat)}

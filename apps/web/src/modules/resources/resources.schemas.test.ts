@@ -1,6 +1,6 @@
 import { ResourceType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
-import { resourceSchema } from './resources.schemas';
+import { resourceCreateParamsSchema, resourceSchema, toResourceCopy } from './resources.schemas';
 
 const messages = (input: unknown) => {
   const result = resourceSchema.safeParse(input);
@@ -34,5 +34,23 @@ describe('resourceSchema', () => {
 
   it('rejects a format with a slash', () => {
     expect(messages({ ...valid, dateFormat: 'Y/m/d' })).toEqual(['dateFormat:invalid_format']);
+  });
+});
+
+describe('toResourceCopy', () => {
+  it('copies the settings under a new name', () => {
+    expect(toResourceCopy(valid)).toEqual({ ...valid, name: 'Frontend performance (copy)' });
+  });
+
+  it('keeps a long name within the limit', () => {
+    const copy = toResourceCopy({ ...valid, name: 'a'.repeat(255) });
+    expect(copy.name).toHaveLength(255);
+    expect(messages(copy)).toEqual([]);
+  });
+});
+
+describe('resourceCreateParamsSchema', () => {
+  it('ignores an invalid source id', () => {
+    expect(resourceCreateParamsSchema.parse({ from: 'nope' })).toEqual({ from: undefined });
   });
 });

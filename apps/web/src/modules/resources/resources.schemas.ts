@@ -19,8 +19,12 @@ const dateFormat = (fallback: string) =>
     .transform((value) => value || fallback)
     .pipe(z.string().regex(PHP_DATE_FORMAT_PATTERN, 'invalid_format'));
 
+const MAX_NAME_LENGTH = 255;
+
+const COPY_SUFFIX = ' (copy)';
+
 export const resourceSchema = z.object({
-  name: z.string('required').trim().min(1, 'required').max(255, 'too_long'),
+  name: z.string('required').trim().min(1, 'required').max(MAX_NAME_LENGTH, 'too_long'),
   type: z.enum(Object.values(ResourceType), 'invalid'),
   filePattern: z
     .string('required')
@@ -33,6 +37,16 @@ export const resourceSchema = z.object({
 });
 
 export type ResourceInput = z.infer<typeof resourceSchema>;
+
+export const toResourceCopy = ({ name, type, filePattern, dateFormat, timeFormat }: ResourceInput): ResourceInput => ({
+  name: `${name.slice(0, MAX_NAME_LENGTH - COPY_SUFFIX.length)}${COPY_SUFFIX}`,
+  type,
+  filePattern,
+  dateFormat,
+  timeFormat,
+});
+
+export const resourceCreateParamsSchema = z.object({ from: z.uuid().optional().catch(undefined) });
 
 export const resourceListParamsSchema = z.object({ ordering: orderingParam(ResourceSortField) });
 

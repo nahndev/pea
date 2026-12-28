@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
-import { ResourceCreateView } from '@/modules/resources';
+import { ResourceCreateView, ResourceDuplicateView, resourceCreateParamsSchema } from '@/modules/resources';
 
 export const metadata: Metadata = { title: 'Add resource' };
 
-export default function CreateResourcePage() {
-  return <ResourceCreateView />;
+interface CreateResourcePageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function CreateResourcePage({ searchParams }: CreateResourcePageProps) {
+  const { from } = resourceCreateParamsSchema.parse(await searchParams);
+
+  return from ? <ResourceDuplicateView resourceId={from} /> : <ResourceCreateView />;
 }

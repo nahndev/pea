@@ -1,7 +1,8 @@
 'use client';
 
 import { ResourceSortField } from '@tomato/constants';
-import { Table, TableBody, TableCell, TableHeader, TableRow } from '@tomato/ui';
+import { buttonVariants, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tomato/ui';
+import { CopyIcon } from 'lucide-react';
 import Link from 'next/link';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ErrorState } from '@/shared/components/error-state';
@@ -44,6 +45,9 @@ export function ResourceListView({ params }: ResourceListViewProps) {
                 <SortableTableHead field={ResourceSortField.UPDATED_AT} cacheKey={SortTable.RESOURCES} ordering={params.ordering} href={sortHref}>
                   Updated
                 </SortableTableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -57,6 +61,16 @@ export function ResourceListView({ params }: ResourceListViewProps) {
                   <TableCell className="break-all font-mono text-xs text-muted-foreground">{filePattern}</TableCell>
                   <TableCell className="text-right tabular-nums">{jobCount}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(updatedAt)}</TableCell>
+                  <TableCell className="text-right">
+                    <Link
+                      href={buildHref('/resources/new', { from: id })}
+                      className={buttonVariants({ variant: 'ghost', intent: 'neutral', size: 'icon-sm' })}
+                      aria-label={`Duplicate ${name}`}
+                      title="Duplicate"
+                    >
+                      <CopyIcon aria-hidden />
+                    </Link>
+                  </TableCell>
                 </LinkTableRow>
               ))}
             </TableBody>
