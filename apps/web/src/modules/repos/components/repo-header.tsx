@@ -10,6 +10,7 @@ import { PageHeader } from '@/shared/components/page-header';
 import { buildHref } from '@/shared/lib/pagination';
 import { useRepo } from '../hooks/use-repos';
 import { DeleteRepoDialog } from './delete-repo-dialog';
+import { EditRepoDialog } from './edit-repo-dialog';
 
 interface RepoHeaderProps {
   repoId: string;
@@ -32,6 +33,7 @@ export function RepoHeader({ repoId, schema }: RepoHeaderProps) {
           <Link href={buildHref('/analyses/new', { repo: data.name, schema })} className={buttonVariants({ variant: 'outlined', size: 'sm' })}>
             New analysis
           </Link>
+          <EditRepoDialog repo={data} />
         </RequirePermission>
         <RequirePermission permission={Permission.REPO_DELETE}>
           <DeleteRepoDialog repo={data} />

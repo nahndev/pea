@@ -19,6 +19,8 @@ export const createRepoSchema = z.object({
 
 export type CreateRepoInput = z.infer<typeof createRepoSchema>;
 
+export type UpdateRepoInput = CreateRepoInput;
+
 export type RepoListParams = z.infer<typeof repoListParamsSchema>;
 
 export type RepoDetailParams = z.infer<typeof repoDetailParamsSchema>;

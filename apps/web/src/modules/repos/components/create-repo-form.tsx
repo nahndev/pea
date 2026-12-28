@@ -8,13 +8,9 @@ import { ErrorState } from '@/shared/components/error-state';
 import { PageHeader } from '@/shared/components/page-header';
 import { DEFAULT_ANALYSIS_SCHEMA } from '@/shared/lib/analysis-schema.constants';
 import { repoSchemaHref } from '../repo-schema-href';
+import { REPO_FIELD_ERRORS } from '../repos.constants';
 import { createRepoSchema } from '../repos.schemas';
 import { useCreateRepo } from '../hooks/use-repos';
-
-const FIELD_ERRORS: Record<string, string> = {
-  required: 'This field is required.',
-  too_long: 'Must be at most 255 characters.',
-};
 
 export function CreateRepoForm() {
   const router = useRouter();
@@ -25,7 +21,7 @@ export function CreateRepoForm() {
     event.preventDefault();
     const parsed = createRepoSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.success) {
-      setNameError(FIELD_ERRORS[parsed.error.issues[0]?.message ?? ''] ?? FIELD_ERRORS.required);
+      setNameError(REPO_FIELD_ERRORS[parsed.error.issues[0]?.message ?? ''] ?? REPO_FIELD_ERRORS.required);
       return;
     }
     setNameError(undefined);

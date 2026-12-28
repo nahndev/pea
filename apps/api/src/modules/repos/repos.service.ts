@@ -25,14 +25,14 @@ export class ReposService {
   }
 
   async create(name: string): Promise<Repo> {
-    try {
-      return await this.reposRepository.create(name, await this.freeSlug(toRepoSlug(name)));
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === UNIQUE_VIOLATION_CODE) {
-        throw new ConflictException({ code: ErrorCode.REPO_ALREADY_EXISTS });
-      }
-      throw error;
-    }
+    const slug = await this.freeSlug(toRepoSlug(name));
+    return this.save(() => this.reposRepository.create(name, slug));
+  }
+
+  /** Keeps the slug, so existing links still work */
+  async rename(idOrSlug: string, name: string): Promise<Repo> {
+    const { id } = await this.findOne(idOrSlug);
+    return this.save(() => this.reposRepository.updateName(id, name));
   }
 
   /** Finds the repo by uuid or slug */
@@ -61,6 +61,17 @@ export class ReposService {
       })),
       total,
     };
+  }
+
+  private async save(write: () => Promise<Repo>): Promise<Repo> {
+    try {
+      return await write();
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === UNIQUE_VIOLATION_CODE) {
+        throw new ConflictException({ code: ErrorCode.REPO_ALREADY_EXISTS });
+      }
+      throw error;
+    }
   }
 
   private async freeSlug(slug: string): Promise<string> {

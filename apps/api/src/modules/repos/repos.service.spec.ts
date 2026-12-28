@@ -75,6 +75,42 @@ describe('ReposService create', () => {
   });
 });
 
+describe('ReposService rename', () => {
+  let reposRepository: jest.Mocked<Pick<ReposRepository, 'findBySlug' | 'updateName'>>;
+  let reposService: ReposService;
+
+  beforeEach(() => {
+    reposRepository = { findBySlug: jest.fn().mockResolvedValue(REPO), updateName: jest.fn() };
+    reposService = new ReposService(reposRepository as unknown as ReposRepository, {} as UploadStorageService);
+  });
+
+  it('changes the name and keeps the slug', async () => {
+    const renamed = { ...REPO, name: 'feat/y' };
+    reposRepository.updateName.mockResolvedValue(renamed);
+    await expect(reposService.rename('feat-x', 'feat/y')).resolves.toEqual(renamed);
+    expect(reposRepository.updateName).toHaveBeenCalledWith(REPO_ID, 'feat/y');
+  });
+
+  it('throws REPO_ALREADY_EXISTS when the name is taken', async () => {
+    reposRepository.updateName.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('duplicate', { code: 'P2002', clientVersion: 'test' }),
+    );
+
+    const error = await reposService.rename('feat-x', 'feat/y').catch((e: ConflictException) => e);
+
+    expect((error as ConflictException).getResponse()).toEqual({ code: ErrorCode.REPO_ALREADY_EXISTS });
+  });
+
+  it('throws REPO_NOT_FOUND without renaming', async () => {
+    reposRepository.findBySlug.mockResolvedValue(null);
+
+    const error = await reposService.rename('missing', 'feat/y').catch((e: NotFoundException) => e);
+
+    expect((error as NotFoundException).getResponse()).toEqual({ code: ErrorCode.REPO_NOT_FOUND });
+    expect(reposRepository.updateName).not.toHaveBeenCalled();
+  });
+});
+
 describe('ReposService reads', () => {
   let reposRepository: jest.Mocked<Pick<ReposRepository, 'findById' | 'findBySlug' | 'findActivities'>>;
   let reposService: ReposService;

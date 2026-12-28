@@ -4,7 +4,7 @@ import { apiClient } from '@/shared/lib/api-client';
 import { toOffset } from '@/shared/lib/pagination';
 import { PAGE_SIZE } from '@/shared/lib/pagination.constants';
 import { REPO_OPTIONS_LIMIT } from '../repos.constants';
-import type { RepoListParams, CreateRepoInput } from '../repos.schemas';
+import type { RepoListParams, CreateRepoInput, UpdateRepoInput } from '../repos.schemas';
 
 export const reposService = {
   async list({ page, q, ordering }: RepoListParams) {
@@ -33,6 +33,11 @@ export const reposService = {
 
   async create(input: CreateRepoInput) {
     const { data } = await apiClient.post<Repo>('/repos', input);
+    return data;
+  },
+
+  async update(id: string, input: UpdateRepoInput) {
+    const { data } = await apiClient.patch<Repo>(`/repos/${id}`, input);
     return data;
   },
 

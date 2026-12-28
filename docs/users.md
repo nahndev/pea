@@ -10,7 +10,7 @@ what the user can do.
 | Permission           | Grants                                                                              |
 | -------------------- | ----------------------------------------------------------------------------------- |
 | `repo:view`          | Repos, analyses, issues, metric results and trends                                  |
-| `repo:analysis`      | Create repos, run and re-run analyses, change issue status, export to Jira; list add-ons |
+| `repo:analysis`      | Create and rename repos, run and re-run analyses, change issue status, export to Jira; list add-ons |
 | `repo:delete`        | Delete repos                                                                        |
 | `manager:rule`       | Rules menu                                                                          |
 | `manager:condition`  | Conditions menu (also lists metrics)                                                |
@@ -73,7 +73,7 @@ The cookie is marked `Secure` when the sign-in request's `Origin` is `https://`,
 
 - Each section has a `layout.tsx` with `RequirePermission` and `<ForbiddenState />` as fallback, so opening a URL
   without the permission shows "No access". `repos/new` and `analyses/new` need `repo:analysis`.
-- Header menus, create / new analysis / re-analyse (`repo:analysis`), delete repo (`repo:delete`) and the issue
+- Header menus, create / rename repo / new analysis / re-analyse (`repo:analysis`), delete repo (`repo:delete`) and the issue
   status select (a badge without `repo:analysis`) are gated. Links to rules and metrics from repo pages
   are plain text without the matching `manager:*` permission.
 

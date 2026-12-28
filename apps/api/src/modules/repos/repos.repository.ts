@@ -48,6 +48,10 @@ export class ReposRepository {
     return this.prismaService.repo.create({ data: { name, slug } });
   }
 
+  updateName(id: string, name: string): Promise<Repo> {
+    return this.prismaService.repo.update({ where: { id }, data: { name } });
+  }
+
   /** Deletes the repo with its analyses and returns their stored log paths */
   delete(id: string): Promise<{ path: string }[]> {
     return this.prismaService.$transaction(async (tx) => {

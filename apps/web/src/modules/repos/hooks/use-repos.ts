@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Repo } from '@tomato/types';
-import type { RepoListParams, CreateRepoInput } from '../repos.schemas';
+import type { RepoListParams, CreateRepoInput, UpdateRepoInput } from '../repos.schemas';
 import { reposService } from '../services/repos.service';
 
 export const useRepos = (params: RepoListParams) =>
@@ -22,6 +22,15 @@ export const useCreateRepo = () => {
   return useMutation({
     mutationFn: (input: CreateRepoInput) => reposService.create(input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['repos'] }),
+  });
+};
+
+/** Analyses, metrics and jobs also show the repo name, so every query is refreshed */
+export const useUpdateRepo = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateRepoInput) => reposService.update(id, input),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 };
 
