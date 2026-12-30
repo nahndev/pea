@@ -17,6 +17,8 @@ const DESKTOP_CONFIG: NextConfig = {
   output: 'standalone',
   distDir: '.next-desktop',
   outputFileTracingRoot: join(import.meta.dirname, '../..'),
+  // Its upgrade prompt gets no input under turbo and blocks the build
+  experimental: { agentUpgrade: false },
 };
 
 const nextConfig: NextConfig = {
