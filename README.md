@@ -82,7 +82,7 @@ pnpm test
 
 ```bash
 pnpm --filter @tomato/desktop start   # builds everything, then opens the app
-pnpm build:mac                        # apps/desktop/release/Pea-<version>-<arch>.dmg
+pnpm build:mac                        # apps/desktop/release/mac-<arch>/Pea.app
 ```
 
 - Each computer has its own data: the app starts an embedded PostgreSQL, applies the migrations, then runs the api and the web app. Docker is not needed.

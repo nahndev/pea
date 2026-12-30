@@ -1,4 +1,4 @@
-// Packages the output of build-app.mjs as release/Pea-<version>-<arch>.dmg
+// Packages the output of build-app.mjs as release/mac-<arch>/Pea.app
 import { nodeFileTrace } from '@vercel/nft';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, realpathSync, rmSync } from 'node:fs';
@@ -51,5 +51,3 @@ copy(join(ROOT_DIR, 'apps/web/.next-desktop/standalone'), join(STAGE_DIR, 'web')
 
 execFileSync('pnpm', ['exec', 'electron-builder', '--mac', '--publish', 'never'], { cwd: DESKTOP_DIR, stdio: 'inherit' });
 rmSync(STAGE_DIR, { recursive: true, force: true });
-// Large, and already in the dmg
-rmSync(join(DESKTOP_DIR, 'release', `mac-${process.arch}`), { recursive: true, force: true });
