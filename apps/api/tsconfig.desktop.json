@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "outDir": "./dist-desktop",
+    "tsBuildInfoFile": "./dist-desktop/tsconfig.desktop.tsbuildinfo"
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "dist-desktop", "test", "**/*.spec.ts", "**/*.fixtures.ts"]
+}

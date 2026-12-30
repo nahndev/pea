@@ -24,7 +24,9 @@ async function bootstrap() {
   SwaggerModule.setup("rest/docs", app, document);
 
   const configService = app.get<ConfigService<Env, true>>(ConfigService);
-  await app.listen(configService.get("PORT", { infer: true }));
+  const port = configService.get("PORT", { infer: true });
+  const host = configService.get("HOST", { infer: true });
+  await (host ? app.listen(port, host) : app.listen(port));
 }
 
 void bootstrap();

@@ -1,0 +1,22 @@
+appId: com.tomato.pea
+productName: Pea
+# The embedded PostgreSQL programs cannot run from an archive
+asar: false
+npmRebuild: false
+directories:
+  output: release
+files:
+  - dist
+  - static
+  - package.json
+# `extraResources` leaves out node_modules
+afterPack: scripts/copy-stage.mjs
+mac:
+  category: public.app-category.developer-tools
+  icon: assets/icon.png
+  target: dmg
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  # Ad-hoc signature: no Apple Developer certificate yet
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false

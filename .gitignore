@@ -7,6 +7,10 @@ dist
 uploads
 apps/api/src/generated
 .next
+.next-desktop
+dist-desktop
+apps/desktop/stage
+apps/desktop/release
 next-env.d.ts
 *.tsbuildinfo
 storage/*

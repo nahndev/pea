@@ -9,7 +9,7 @@ FROM base AS build
 ARG API_URL=http://api:3001
 ENV API_URL=$API_URL
 COPY . .
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --filter='!@tomato/desktop'
 RUN pnpm turbo run build --filter=@tomato/web
 
 FROM base

@@ -2,9 +2,12 @@ packages:
   - apps/*
   - packages/*
 allowBuilds:
+  '@embedded-postgres/darwin-arm64': true
+  '@embedded-postgres/darwin-x64': true
   '@parcel/watcher': false
   '@prisma/engines': true
   '@scarf/scarf': false
+  electron-winstaller: false
   esbuild: true
   prisma: true
   unrs-resolver: false

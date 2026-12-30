@@ -1,0 +1,30 @@
+{
+  "name": "@tomato/desktop",
+  "productName": "Pea",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.js",
+  "scripts": {
+    "build": "tsup",
+    "build:mac": "node scripts/build-app.mjs && node scripts/build-mac.mjs",
+    "start": "node scripts/build-app.mjs && electron .",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  },
+  "devDependencies": {
+    "@tomato/constants": "workspace:*",
+    "@tomato/eslint-config": "workspace:*",
+    "@tomato/tsconfig": "workspace:*",
+    "@types/node": "20.19.43",
+    "@vercel/nft": "1.11.23",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "eslint": "10.13.0",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3"
+  }
+}

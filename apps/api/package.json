@@ -12,6 +12,7 @@
     "dev": "nest start --watch",
     "prebuild": "prisma generate",
     "build": "nest build",
+    "build:desktop": "nest build --path tsconfig.desktop.json",
     "start": "node dist/main.js",
     "lint": "eslint .",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",

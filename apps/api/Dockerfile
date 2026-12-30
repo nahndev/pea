@@ -6,7 +6,7 @@ WORKDIR /app
 
 FROM base AS build
 COPY . .
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --filter='!@tomato/desktop'
 RUN pnpm turbo run build --filter=@tomato/api
 
 FROM base

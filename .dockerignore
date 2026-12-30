@@ -2,6 +2,10 @@
 **/.turbo
 **/dist
 **/.next
+**/.next-desktop
+**/dist-desktop
+apps/desktop/stage
+apps/desktop/release
 **/.env
 **/.env.*
 **/*.log

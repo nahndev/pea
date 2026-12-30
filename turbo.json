@@ -8,10 +8,21 @@
       "outputs": [
         "dist/**",
         ".next/**",
-        "!.next/cache/**"
+        "!.next/cache/**",
+        ".next-desktop/**",
+        "!.next-desktop/cache/**"
       ],
       "env": [
-        "API_URL"
+        "API_URL",
+        "BUILD_TARGET"
+      ]
+    },
+    "build:desktop": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist-desktop/**"
       ]
     },
     "dev": {

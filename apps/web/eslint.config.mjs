@@ -3,6 +3,6 @@ import react from '@tomato/eslint-config/react';
 
 export default [
   ...react,
-  { ignores: ['.next', 'next-env.d.ts'] },
+  { ignores: ['.next', '.next-desktop', 'next-env.d.ts'] },
   nextPlugin.configs['core-web-vitals'],
 ];
