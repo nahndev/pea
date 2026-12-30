@@ -15,6 +15,19 @@ interface IssueSubjectStatusSelectProps {
   isBorderless?: boolean;
 }
 
+function getStatusClassName(status: IssueSubjectStatus) {
+  switch (status) {
+    case IssueSubjectStatus.TO_REVIEW:
+      return 'text-warning';
+    case IssueSubjectStatus.PLANNING:
+      return 'text-info';
+    case IssueSubjectStatus.IN_PROGRESS:
+      return 'text-primary';
+    case IssueSubjectStatus.FIXED:
+      return 'text-success';
+  }
+}
+
 export function IssueSubjectStatusSelect({ issueSubject, size, isBorderless = false }: IssueSubjectStatusSelectProps) {
   const { mutate, isPending, error } = useUpdateIssueSubject(issueSubject.id);
 
@@ -27,7 +40,7 @@ export function IssueSubjectStatusSelect({ issueSubject, size, isBorderless = fa
         <SelectContent>
           {Object.values(IssueSubjectStatus).map((status) => (
             <SelectItem key={status} value={status}>
-              {ISSUE_SUBJECT_STATUS_STYLE[status].label}
+              <span className={cn('font-semibold', getStatusClassName(status))}>{ISSUE_SUBJECT_STATUS_STYLE[status].label}</span>
             </SelectItem>
           ))}
         </SelectContent>
