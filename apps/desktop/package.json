@@ -10,10 +10,13 @@
     "build:mac": "node scripts/build-app.mjs && node scripts/build-mac.mjs",
     "start": "node scripts/build-app.mjs && electron .",
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
-    "embedded-postgres": "17.12.0-beta.19"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "embedded-postgres": "17.12.0-beta.19",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tomato/constants": "workspace:*",
@@ -25,6 +28,7 @@
     "electron-builder": "26.18.0",
     "eslint": "10.13.0",
     "tsup": "9.0.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
   }
 }

@@ -16,6 +16,7 @@ export const AppPath = {
   SEED_ENTRY: join(app.getAppPath(), 'dist/seed.cjs'),
   PRISMA_ENTRY: join(apiDir, 'node_modules/prisma/build/index.js'),
   PRISMA_CONFIG: join(apiDir, 'prisma.config.ts'),
+  MCP_BRIDGE: join(app.getAppPath(), 'dist/mcp-bridge.js'),
   SPLASH: join(app.getAppPath(), 'static/splash.html'),
 } as const;
 
@@ -33,4 +34,5 @@ export const DataPath = {
   STORAGE: join(dataDir, 'storage'),
   LOGS: join(dataDir, 'logs'),
   SECRETS: join(dataDir, 'secrets.json'),
+  MCP: join(dataDir, 'mcp.json'),
 } as const;

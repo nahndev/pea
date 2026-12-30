@@ -87,9 +87,10 @@ pnpm build:mac                        # apps/desktop/release/Pea-<version>-<arch
 
 - Each computer has its own data: the app starts an embedded PostgreSQL, applies the migrations, then runs the api and the web app. Docker is not needed.
 - First sign-in: `admin` / `admin`; change the password on the account page. The seed runs only when the database has no user.
-- Everything listens on `127.0.0.1` only: web `47310`, api `47311` (written in the web build, so fixed), PostgreSQL on a free port.
+- Everything listens on `127.0.0.1` only: web `43110`, api `43111` (written in the web build, so fixed), PostgreSQL on a free port.
 - Data folder: `~/Library/Application Support/Pea` on macOS, with `postgres/`, `uploads/`, `storage/` (jobs read log files only inside it), `logs/` and `secrets.json`. Keep `secrets.json` with `postgres/`: without it the database and the saved platform tokens cannot be read.
 - The builds go to `apps/api/dist-desktop` and `apps/web/.next-desktop`, apart from the ones of `pnpm dev`.
+- AI tools can use the app through MCP, when allowed in the menu **AI**: see [docs/mcp.md](docs/mcp.md).
 - Cron triggers run only while the app is open. The AI features are off: the app does not set `GEMINI_API_KEY`.
 - `pnpm build:mac` runs on macOS and builds for the chip of that Mac. The app has an ad-hoc signature, no Apple certificate: on another Mac, open it once, then allow it in System Settings → Privacy & Security.
 - Only the files the api and the web app need are packaged; `.env` files never are.

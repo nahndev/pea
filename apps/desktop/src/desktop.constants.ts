@@ -1,10 +1,11 @@
 export const LOCAL_HOST = '127.0.0.1';
 /** Fixed: cookies and local storage belong to this origin */
-export const WEB_PORT = 47310;
+export const WEB_PORT = 43110;
 /** Fixed: written in the web build, see scripts/build-app.mjs */
-export const API_PORT = 47311;
+export const API_PORT = 43111;
 export const WEB_URL = `http://${LOCAL_HOST}:${WEB_PORT}`;
-export const API_HEALTH_URL = `http://${LOCAL_HOST}:${API_PORT}/rest/health`;
+export const API_URL = `http://${LOCAL_HOST}:${API_PORT}`;
+export const API_HEALTH_URL = `${API_URL}/rest/health`;
 
 export const DATABASE_NAME = 'pea';
 export const DATABASE_USER = 'pea';

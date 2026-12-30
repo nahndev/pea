@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const ROOT_DIR = join(import.meta.dirname, '../../..');
 const WEB_DIR = join(ROOT_DIR, 'apps/web');
 /** Same port as `API_PORT` in src/desktop.constants.ts: Next.js writes it in the build */
-const API_URL = 'http://127.0.0.1:47311';
+const API_URL = 'http://127.0.0.1:43111';
 
 const build = (task, filter, env = {}) =>
   execFileSync('pnpm', ['turbo', 'run', task, `--filter=${filter}`], {
